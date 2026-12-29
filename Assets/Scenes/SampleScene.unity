@@ -50841,11 +50841,11 @@ MonoBehaviour:
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 0
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
-      count: 125
+      count: 70
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
-      count: 0
+      count: 15
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
-      count: 0
+      count: 5
     - enemyPrefab: {fileID: 3667457610066102231, guid: baeac745db0169642a8736ca92b1156f, type: 3}
       count: 1
     bossPrefab: {fileID: 0}
@@ -50878,7 +50878,7 @@ MonoBehaviour:
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 100
+      count: 5
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 0
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}

@@ -58,6 +58,13 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Regresii de verificat între valurile 11 și 21
 
-- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 10.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Doar acest atac are `scaleWithWave` dezactivat.
+- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 10.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Shark Boss și Orca Boss au `scaleWithWave` dezactivat pentru atacul prin contact.
 - În valurile 16–19 verifică absența boșilor. În valul 20, Ghost Boss are 40.000 HP și ghiulele de 200 de daune, minimum 50 după armură.
 - Urmărește barele `ShBossBar` și `GBossBar`. Verifică valoarea inițială, actualizarea după lovituri și dispariția după victorie. În valul 21 nu trebuie să rămână întăriri ale lui Ghost Boss.
+
+### Regresii de verificat între valurile 21 și 26
+
+- Valul 21 conține 125 de rechini. În valul 22 verifică apariția a 70 de rechini, 15 nave gri, 5 nave fantomă și un cufăr.
+- În valul 25 verifică escorta de 5 orci și cele două cufere. Orca Boss apare când mai rămân cel mult trei inamici, indiferent de cufere. Are 150.000 HP și viteza 2,4.
+- Testează separat contactul cu bossul. La 0, 100 și 430 de armură, nava trebuie să piardă 300, 200 și respectiv 75 HP. O orcă obișnuită din acest val păstrează cele 480 de daune brute.
+- Verifică actualizarea barei `OBossBar`, dispariția ei la victorie, acordarea celor 3.000 XP de bază cu multiplicatorul expediției și apariția inamicilor valului 26.

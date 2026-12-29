@@ -5011,6 +5011,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 300
+  scaleWithWave: 0
+  minimumDamage: 75
   playerHealth: {fileID: 0}
   waveManager: {fileID: 0}
 --- !u!1 &2365904801321496254
@@ -5196,7 +5198,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c127d068c2954f84f8a1f31dd055903c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 2
+  speed: 2.4
   player: {fileID: 0}
 --- !u!60 &5776125248676098288
 PolygonCollider2D:
@@ -5267,9 +5269,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01924e01607202f488d3cfe496765e15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseHealth: 60000
+  baseHealth: 150000
   xpValue: 3000
-  currentHealth: 60000
+  currentHealth: 150000
   coinPrefab: {fileID: 1802321396517906589, guid: d485e01ecfa628e4caa421c7ced0fcab, type: 3}
   minCoins: 70
   maxCoins: 80
