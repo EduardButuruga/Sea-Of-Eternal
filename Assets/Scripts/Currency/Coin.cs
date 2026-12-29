@@ -5,6 +5,7 @@ public class Coin : MonoBehaviour
     private Transform playerTransform;
     public float magnetSpeed = 5f; // Viteza cu care moneda se apropie de jucător
     private bool isBeingAttracted = false; // Dacă moneda este atrasă către jucător
+    private bool collected;
 
     private Rigidbody2D rb;
 
@@ -36,9 +37,14 @@ public class Coin : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
-        {
-            CoinManager.instance.AddCoin(1); // Adaugă o monedă la CoinManager
-            Destroy(gameObject); // Distruge moneda
-        }
+            Collect();
+    }
+
+    public void Collect()
+    {
+        if (collected) return;
+        collected = true;
+        CoinManager.instance.AddCoin(1);
+        Destroy(gameObject);
     }
 }

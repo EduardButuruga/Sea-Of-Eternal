@@ -111,8 +111,16 @@ public class WaveManager : MonoBehaviour
             }
 
             bossSpawned = false;
-            currentWave++;
             isBossWave = false;
+            if (currentWave == waves.Count - 1)
+            {
+                // Let the player finish any level-up choice triggered by the last kill.
+                while (Time.timeScale == 0f)
+                    yield return null;
+                PlayerHealth.Instance.CompleteVoyage();
+                yield break;
+            }
+            currentWave++;
             UpdateWaveText();
         }
     }

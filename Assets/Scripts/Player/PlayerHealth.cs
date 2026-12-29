@@ -8,6 +8,9 @@ public class PlayerHealth : MonoBehaviour
     public PlayerStats playerStats;
     public DamageFlicker damageFlicker;
     public GameObject respawnUI;
+    [SerializeField] private GameObject victoryUI;
+    [SerializeField] private UnityEngine.UI.Text victorySummary;
+    public bool HasWon { get; private set; }
     public PlayerXp playerXp;
 
     public static PlayerHealth Instance { get; private set; }
@@ -55,7 +58,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage, Vector3 enemypos, int minimumDamage = 1)
     {
-        if (isInvulnerable || isDead)
+        if (isInvulnerable || isDead || HasWon)
             return;
 
         if (damage <= 0) return;
@@ -102,15 +105,48 @@ public class PlayerHealth : MonoBehaviour
         }     
     }
 
+    public void CompleteVoyage()
+    {
+        if (isDead || HasWon) return;
+        HasWon = true;
+        Time.timeScale = 0f;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        cannonController.OnDeath();
+        foreach (var projectile in FindObjectsByType<EnemyBullet>())
+            Destroy(projectile.gameObject);
+        foreach (var coin in FindObjectsByType<Coin>())
+            coin.Collect();
+
+        victorySummary.text = $"Hell Boss defeated   /   {WaveManager.Instance.waves.Count} waves cleared\n" +
+            $"Level {playerXp.currentLevel}     <color=#FFCF65>{CoinManager.instance.coins} coins</color>";
+        victoryUI.SetActive(true);
+    }
+
+    public void ReturnToPort()
+    {
+        if (!HasWon) return;
+        victoryUI.SetActive(false);
+        HasWon = false;
+        WaveManager.Instance.ResetWaves();
+        transform.rotation = Quaternion.identity;
+        RestoreInPort();
+    }
+
     public void Respawn()
     {
         if (!isDead) return;
+        RestoreInPort();
+    }
 
+    private void RestoreInPort()
+    {
         playerStats.CopyStatsFromPermanent();
         playerXp.ResetLevel();
         Time.timeScale = 1f;      
         // Reinițializează sănătatea jucătorului
         playerStats.currentHealth = playerStats.maxHealth;
+        healthBar.SetMaxHealth(playerStats.maxHealth);
         healthBar.SetHealth(playerStats.currentHealth);
 
         // Reinițializează poziția jucătorului în port

@@ -66,14 +66,28 @@ public class BossSpawner : MonoBehaviour
     private void SpawnEnemies()
     {
         reinforcements.RemoveAll(enemy => enemy == null);
+        var available = new List<Transform>(spawnPoints);
+        available.RemoveAll(point => point == null);
+        int ring = 0;
+        if (available.Count == 0) return;
         foreach (var config in enemySpawnConfigs)
         {
             for (int i = 0; i < config.enemyCount; i++)
             {
-                // Alege aleatoriu un punct de spawn
-                Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-                reinforcements.Add(Instantiate(config.enemyPrefab, spawnPoint.position, spawnPoint.rotation));
-                Debug.Log("Spawned " + config.enemyPrefab.name + " at " + spawnPoint.position);
+                // Larger groups reuse the anchors on a wider ring.
+                if (available.Count == 0)
+                {
+                    ring++;
+                    foreach (var point in spawnPoints)
+                        if (point != null) available.Add(point);
+                }
+                int index = Random.Range(0, available.Count);
+                Transform spawnPoint = available[index];
+                available.RemoveAt(index);
+                Vector3 outward = (spawnPoint.position - transform.position).normalized;
+                Vector3 position = spawnPoint.position + outward * (ring * 6f);
+                reinforcements.Add(Instantiate(config.enemyPrefab, position, spawnPoint.rotation));
+                Debug.Log("Spawned " + config.enemyPrefab.name + " at " + position);
             }
         }
     }

@@ -68,3 +68,10 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 - În valul 25 verifică escorta de 5 orci și cele două cufere. Orca Boss apare când mai rămân cel mult trei inamici, indiferent de cufere. Are 150.000 HP și viteza 2,4.
 - Testează separat contactul cu bossul. La 0, 100 și 430 de armură, nava trebuie să piardă 300, 200 și respectiv 75 HP. O orcă obișnuită din acest val păstrează cele 480 de daune brute.
 - Verifică actualizarea barei `OBossBar`, dispariția ei la victorie, acordarea celor 3.000 XP de bază cu multiplicatorul expediției și apariția inamicilor valului 26.
+
+### Valurile 26–30 și finalul expediției
+
+- În valul 30, Hell Boss are 400.000 HP și viteza 1,65. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 75 după armură.
+- Cele două nave de întărire trebuie să apară în puncte distincte și să dispară la distrugerea bossului. Verifică acordarea celor 5.000 XP de bază și a bonusului de experiență.
+- După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică rezumatul, pauza și absența unui val 31.
+- Butonul Return to Port păstrează monedele și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.

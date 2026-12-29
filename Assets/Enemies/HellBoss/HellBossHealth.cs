@@ -21,7 +21,6 @@ public class HellBossHealth : MonoBehaviour
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
         currentHealth = baseHealth;
 
-        // Find the health bar parent object with the tag "GBossBar"
         healthBarParent = GameObject.FindWithTag("HBossBar");
         if (healthBarParent != null)
         {
