@@ -6,6 +6,9 @@ public sealed class SeaAtmosphere : MonoBehaviour
     [SerializeField] private SpriteRenderer sea;
     [SerializeField] private Shader waterShader;
     [SerializeField] private Shader mistShader;
+    [SerializeField] private Transform coast;
+    [SerializeField] private Shader maskShader;
+    private RenderTexture coastMask;
 
     private Camera view;
     private Material original, water, mist;
@@ -18,9 +21,38 @@ public sealed class SeaAtmosphere : MonoBehaviour
             original = sea.sharedMaterial;
             water = new Material(waterShader);
             sea.sharedMaterial = water;
+            if (coast && maskShader && maskShader.isSupported) BakeCoast();
         }
         if (mistShader && mistShader.isSupported)
             mist = new Material(mistShader);
+    }
+
+    private void BakeCoast()
+    {
+        // The beach is static. Its mip levels give progressively wider bands of surf.
+        Bounds bounds = sea.bounds;
+        Vector4 map = new Vector4(bounds.min.x, bounds.min.y, 1 / bounds.size.x, 1 / bounds.size.y);
+        coastMask = new RenderTexture(2048, 1024, 0, RenderTextureFormat.R8)
+        {
+            useMipMap = true, autoGenerateMips = false,
+            filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
+        };
+        coastMask.Create();
+        var mask = new Material(maskShader);
+        mask.SetVector("_Map", map);
+        using (var commands = new UnityEngine.Rendering.CommandBuffer())
+        {
+            commands.SetRenderTarget(coastMask);
+            commands.ClearRenderTarget(false, true, Color.clear);
+            foreach (var beach in coast.GetComponentsInChildren<SpriteRenderer>())
+                if (beach.enabled && beach.sprite)
+                    commands.DrawRenderer(beach, mask);
+            commands.GenerateMips(coastMask);
+            Graphics.ExecuteCommandBuffer(commands);
+        }
+        Destroy(mask);
+        water.SetVector("_Map", map);
+        water.SetTexture("_Coast", coastMask);
     }
 
     private void OnRenderImage(RenderTexture source, RenderTexture destination)
@@ -42,6 +74,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;
         Destroy(water);
+        Destroy(coastMask);
         Destroy(mist);
     }
 }

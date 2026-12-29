@@ -6,6 +6,8 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 În Assets/Water, componenta SeaAtmosphere de pe Main Camera aplică Swells pe sprite-ul Square în timpul jocului și restaurează materialul la dezactivare. Mist folosește OnRenderImage în Built-in Render Pipeline pentru ceață, tonuri reci și vignetare. Ambele shadere folosesc SeaNoise.cginc și coordonate din lumea jocului.
 
+La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile statice din Bounds într-o textură. Swells folosește nivelurile mipmap pentru a anima valurile de la mal. AuxiliarObjects emite spumă din sistemul de particule al navei în funcție de distanța parcursă, în coordonate globale.
+
 ## Pachete 2D
 
 Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachetele 2D sunt declarate individual în `Packages/manifest.json`. Grupul `com.unity.feature.2d` include și `com.unity.2d.animation` 17.0.4, care în Unity 6000.7.1f1 lasă două alocări persistente la închiderea editorului, chiar și fără componente Sprite Skin. Dacă introduci animații scheletice 2D, verifică din nou închiderea editorului cu detectarea alocărilor activată.

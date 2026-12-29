@@ -13,6 +13,8 @@ Shader "Sea/Swells"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "SeaNoise.cginc"
+            sampler2D _Coast;
+            float4 _Map;
             struct Varyings { float4 position : SV_POSITION; float2 world : TEXCOORD0; };
             Varyings vert(float4 vertex : POSITION)
             {
@@ -41,6 +43,17 @@ Shader "Sea/Swells"
                 float glint = pow(saturate(.64+.36*slope),12);
                 float foam = smoothstep(.71,.86,h+.39*(chop-.5)+.27*(ripple-.5)) * (1-smoothstep(.04,.38,abs(slope+.15)));
                 sea += float3(.18,.36,.39)*(glint*(.24+.76*ripple)+foam*(.56+.84*ripple));
+                float2 uv = (p-_Map.xy)*_Map.zw;
+                float shore = tex2Dlod(_Coast,float4(uv,0,5.45)).r*.54
+                            + tex2Dlod(_Coast,float4(uv,0,4.15)).r*.32
+                            + tex2Dlod(_Coast,float4(uv,0,2)).r*.14;
+                float band = saturate(shore*2);
+                float cycle = band*6.8 - t*1.94 + depth*3 + bend*.95 + chop*.49;
+                float crest = smoothstep(.57,.98,cos(cycle)+.32*(ripple-.5));
+                float wash = smoothstep(.46,.96,band+.15*sin(cycle)+.2*(chop-.5));
+                float surf = smoothstep(.025,.34,band)*crest;
+                sea += band*float3(.012,.13,.115);
+                sea = lerp(sea,float3(.69,.92,.93),saturate(.94*surf+.68*wash)*(.36+.83*ripple));
                 return half4(sea,1);
             }
             ENDCG

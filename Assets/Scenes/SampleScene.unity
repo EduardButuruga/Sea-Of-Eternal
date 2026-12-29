@@ -14918,6 +14918,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   sea: {fileID: 1500003654}
+  coast: {fileID: 1142426906}
+  maskShader: {fileID: 4800000, guid: 570f0e9b08c94260b65bfc7f3b8ff9f0, type: 3}
   waterShader: {fileID: 4800000, guid: 4059197904844225be085e102dcd1652, type: 3}
   mistShader: {fileID: 4800000, guid: ac924877edaa49b9bb5ee797374cf03d, type: 3}
 --- !u!81 &519420029
@@ -17067,6 +17069,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   foam: {fileID: 234314674}
+  wakeShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}
   playerCtrl: {fileID: 565056945}
 --- !u!114 &565056956
 MonoBehaviour:

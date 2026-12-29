@@ -1,25 +1,96 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class AuxiliarObjects : MonoBehaviour
 {
-    // Start is called before the first frame update
     public GameObject foam;
     public PlayerCtrl playerCtrl;
-    void Start()
-    {
+    [SerializeField] private Shader wakeShader;
+    private Material wakeMaterial;
+    private ParticleSystem wake;
+    private Vector2 previous;
+    private float remainder;
+    private Unity.Mathematics.Random random;
 
+    private void Start()
+    {
+        previous = transform.position;
+        random = new Unity.Mathematics.Random(1739);
+        if (!foam) return;
+        // The animated foam object uses mesh particles. Keep its saved settings intact.
+        foam.SetActive(false);
+        var emitter = new GameObject("Wake");
+        emitter.transform.SetParent(transform, false);
+        wake = emitter.AddComponent<ParticleSystem>();
+        wake.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = wake.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 900;
+        main.gravityModifier = 0;
+        var shape = wake.shape;
+        shape.enabled = false;
+        var emission = wake.emission;
+        emission.enabled = false;
+        var size = wake.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(
+            new Keyframe(0, .45f), new Keyframe(.24f, 1), new Keyframe(1, .2f)));
+        var fade = wake.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+            new[] { new GradientAlphaKey(.85f, 0), new GradientAlphaKey(.5f, .4f), new GradientAlphaKey(0, 1) });
+        fade.color = gradient;
+        var particles = wake.GetComponent<ParticleSystemRenderer>();
+        if (wakeShader && wakeShader.isSupported)
+        {
+            wakeMaterial = new Material(wakeShader);
+            particles.sharedMaterial = wakeMaterial;
+        }
+        particles.renderMode = ParticleSystemRenderMode.Billboard;
+        particles.alignment = ParticleSystemRenderSpace.View;
+        particles.sortingOrder = -1;
+        wake.Play();
     }
 
-    void Update()
+    private void OnDestroy()
     {
-        if(playerCtrl != null && !playerCtrl.isInPort)
+        if (wake) Destroy(wake.gameObject);
+        Destroy(wakeMaterial);
+    }
+
+    private void LateUpdate()
+    {
+        Vector2 position = transform.position;
+        Vector2 delta = position - previous;
+        previous = position;
+        float distance = delta.magnitude;
+        if (!wake || !playerCtrl || playerCtrl.isInPort || Time.deltaTime <= 0 ||
+            distance < .04f * Time.deltaTime || distance > 1f) return;
+
+        Vector2 forward = delta / distance;
+        Vector2 side = new Vector2(-forward.y, forward.x);
+        float speed = Mathf.Clamp01(distance / Time.deltaTime / 2f);
+        // Emit by distance so the trail stays continuous at different frame rates.
+        remainder += distance;
+        while (remainder >= .026f)
         {
-            foam.SetActive(true);
-        }else
-        {
-            foam.SetActive(false);
+            remainder -= .026f;
+            Vector2 origin = position - forward * (remainder + .55f) + Vector2.down * .18f;
+            for (int lane = -1; lane <= 1; lane++)
+            {
+                float offset = lane * .30f + random.NextFloat(-.11f, .11f);
+                var bubble = new ParticleSystem.EmitParams
+                {
+                    rotation3D = Vector3.zero,
+                    position = origin + side * offset,
+                    velocity = side * (lane * random.NextFloat(.22f, .45f) + random.NextFloat(-.1f, .1f))
+                               - forward * random.NextFloat(.04f, .24f),
+                    startSize = random.NextFloat(.09f, .31f) * (.6f + .4f * speed),
+                    startLifetime = random.NextFloat(1.05f, 2.45f),
+                    startColor = new Color(.73f, .96f, 1, lane == 0 ? .32f : .73f)
+                };
+                wake.Emit(bubble, 1);
+            }
         }
     }
 }
