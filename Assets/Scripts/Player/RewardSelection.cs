@@ -19,14 +19,14 @@ public class RewardSelection : MonoBehaviour
     public WeaponUnlocks weaponUnlocks;
     public checkboxCtrl checkboxCtrl;
     public StateOfUI stateOfUI;
-    private Card? currentChosenCard;
+    private Card currentChosenCard;
     public bool cardChosen = false;
 
     private void Start()
     {
         if(playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         rewardPanel.SetActive(false);
     }

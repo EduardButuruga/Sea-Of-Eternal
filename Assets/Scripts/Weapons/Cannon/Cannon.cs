@@ -26,7 +26,7 @@ public class Cannon : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         StartFiring();
         if (audioSource == null)
@@ -99,7 +99,7 @@ public class Cannon : MonoBehaviour
             }
         }
 
-        rb.velocity = direction * playerStats.cannonballSpeed;
+        rb.linearVelocity = direction * playerStats.cannonballSpeed;
     }
 
     private IEnumerator AutoFire()

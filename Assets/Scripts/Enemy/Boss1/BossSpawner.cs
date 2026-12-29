@@ -43,7 +43,7 @@ public class BossSpawner : MonoBehaviour
         // Verifică dacă mai sunt inamici de tipurile specificate pe hartă
         foreach (var config in enemySpawnConfigs)
         {
-            if (FindObjectsOfType(config.enemyPrefab.GetComponent<Enemy>().GetType()).Length > 0)
+            if (FindAnyObjectByType(config.enemyPrefab.GetComponent<Enemy>().GetType()) != null)
             {
                 Debug.Log("Enemies found: " + config.enemyPrefab.name);
                 return true;

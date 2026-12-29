@@ -18,7 +18,7 @@ public class ExplosiveBarrel : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
@@ -36,7 +36,7 @@ public class ExplosiveBarrel : MonoBehaviour
     void Update()
     {
         // Declanșează animația de plutire dacă butoiul s-a oprit
-        if (rb.velocity.magnitude < 0.1f && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Float"))
+        if (rb.linearVelocity.magnitude < 0.1f && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Float"))
         {
             animator.SetTrigger("Float");
         }
@@ -45,7 +45,7 @@ public class ExplosiveBarrel : MonoBehaviour
     private IEnumerator StopAfterTime()
     {
         yield return new WaitForSeconds(stopTime);
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
     }
 

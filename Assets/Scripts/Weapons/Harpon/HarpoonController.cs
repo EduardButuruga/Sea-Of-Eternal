@@ -21,7 +21,7 @@ public class HarpoonController : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         harpoon.SetActive(false);
         lineRenderer = harpoon.GetComponent<LineRenderer>();

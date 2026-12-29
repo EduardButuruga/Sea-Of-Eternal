@@ -41,7 +41,7 @@ public class BossCannon : MonoBehaviour
         Transform bulletTransform = Instantiate(bulletPrefab, spawnPoint.position, rotation).transform;
 
         Rigidbody2D rb = bulletTransform.GetComponent<Rigidbody2D>();
-        rb.velocity = direction * bulletSpeed;
+        rb.linearVelocity = direction * bulletSpeed;
 
         EnemyBullet cannonballScript = bulletTransform.GetComponent<EnemyBullet>();
         if (cannonballScript != null)

@@ -32,12 +32,12 @@ public class PlayerCtrl : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         rb = GetComponent<Rigidbody2D>();
         currentDirection = Vector2.right;
-        rb.drag = 2;
-        rb.angularDrag = 2;
+        rb.linearDamping = 2;
+        rb.angularDamping = 2;
         horizontalParamHash = Animator.StringToHash("Horizontal");
         verticalParamHash = Animator.StringToHash("Vertical");
         lastInputDirection = Vector2.right;
@@ -78,7 +78,7 @@ public class PlayerCtrl : MonoBehaviour
 
         animator.SetFloat(horizontalParamHash, lastInputDirection.x);
         animator.SetFloat(verticalParamHash, lastInputDirection.y);
-        animator.SetFloat("Speed", rb.velocity.magnitude);
+        animator.SetFloat("Speed", rb.linearVelocity.magnitude);
 
         UpdateCannonPoint();
 
@@ -97,9 +97,9 @@ public class PlayerCtrl : MonoBehaviour
 
         rb.AddForce(currentDirection * playerStats.moveSpeed);
 
-        if (rb.velocity.magnitude > maxSpeed)
+        if (rb.linearVelocity.magnitude > maxSpeed)
         {
-            rb.velocity = rb.velocity.normalized * maxSpeed;
+            rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
         }
     }
 
@@ -113,7 +113,7 @@ public class PlayerCtrl : MonoBehaviour
 
         var barrel = Instantiate(explosiveBarrelPrefab, barrelSpawnPoint.position, barrelSpawnPoint.rotation);
         Rigidbody2D barrelRb = barrel.GetComponent<Rigidbody2D>();
-        barrelRb.velocity = -currentDirection * barrelLaunchSpeed;
+        barrelRb.linearVelocity = -currentDirection * barrelLaunchSpeed;
 
         if (audioSource != null && shootSound != null)
         {

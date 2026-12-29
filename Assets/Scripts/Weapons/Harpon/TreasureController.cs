@@ -15,7 +15,7 @@ public class TreasureController : MonoBehaviour
 
         harpoon = harpoonTransform;
         // Dezactivează fizica obiectului pentru a preveni interferențele
-        GetComponent<Rigidbody2D>().isKinematic = true;
+        GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
         // Atașează obiectul de harpon
         transform.parent = harpoon;
     }
@@ -27,7 +27,7 @@ public class TreasureController : MonoBehaviour
         // Eliberează referința la harpon
         harpoon = null;
         // Reactivatează fizica obiectului
-        GetComponent<Rigidbody2D>().isKinematic = false;
+        GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
         // Dezparentă cufărul
         transform.parent = null;
     }

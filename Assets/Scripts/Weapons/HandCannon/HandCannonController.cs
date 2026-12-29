@@ -16,7 +16,6 @@ public class CannonController : MonoBehaviour
     public AudioSource audioSource; // Componenta AudioSource
     public AudioClip shootSound; // Sunetul de împușcare
 
-    private bool isFiring = false; // Indicator pentru a verifica dacă tunul trage
     private bool canFire = true;
     private Coroutine firingCoroutine;
     private bool isCriticalHit; // Variabilă pentru a stoca dacă lovitura este critică
@@ -25,7 +24,7 @@ public class CannonController : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         mainCamera = Camera.main;
         if (audioSource == null)
@@ -104,8 +103,8 @@ public class CannonController : MonoBehaviour
         if (rb != null)
         {
             // Compensează viteza bărcii
-            Vector2 boatVelocity = playerController != null ? playerController.GetComponent<Rigidbody2D>().velocity : Vector2.zero;
-            rb.velocity = direction * playerStats.HandCannonCannonballSpeed + boatVelocity;
+            Vector2 boatVelocity = playerController != null ? playerController.GetComponent<Rigidbody2D>().linearVelocity : Vector2.zero;
+            rb.linearVelocity = direction * playerStats.HandCannonCannonballSpeed + boatVelocity;
         }
 
         // Setează parametrul isCritical în Animatorul cannonball-ului

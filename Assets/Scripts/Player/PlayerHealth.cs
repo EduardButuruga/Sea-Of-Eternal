@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -47,7 +46,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (playerStats == null)
         {
-            playerStats = FindObjectOfType<PlayerStats>();
+            playerStats = FindAnyObjectByType<PlayerStats>();
         }
         playerStats.currentHealth = playerStats.maxHealth;
         healthBar.SetMaxHealth(playerStats.maxHealth);
@@ -87,12 +86,12 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
-        Enemy[] enemies = FindObjectsOfType<Enemy>();
+        Enemy[] enemies = FindObjectsByType<Enemy>();
         foreach (Enemy enemy in enemies)
         {
             Destroy(enemy.gameObject);
         }
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
         transform.rotation = Quaternion.Euler(0, 0, 0);
         cannonController.OnDeath();
@@ -102,17 +101,13 @@ public class PlayerHealth : MonoBehaviour
         if (respawnUI != null)
         {
             respawnUI.SetActive(true);
-            // Afișează numărul de inamici omorâți
-            Text enemiesKilledText = respawnUI.transform.Find("EnemiesKilledText").GetComponent<Text>();
-            enemiesKilledText.text = "Enemies killed: " + EnemyManager.Instance.GetEnemiesKilledCount();
-
-            Button respawnButton = respawnUI.transform.Find("RespawnButton").GetComponent<Button>();
-            respawnButton.onClick.AddListener(() => Respawn());
         }     
     }
 
     public void Respawn()
     {
+        if (!isDead) return;
+
         playerStats.CopyStatsFromPermanent();
         playerXp.ResetLevel();
         Time.timeScale = 1f;      
@@ -143,8 +138,6 @@ public class PlayerHealth : MonoBehaviour
         {
             startWaves.ResetActiv();
         }
-        // Reîncepe regenerarea sănătății
-        StartCoroutine(HealthRegenCoroutine());
         port.SetActive(true); 
         cannonController.ResetCannon();      
     }

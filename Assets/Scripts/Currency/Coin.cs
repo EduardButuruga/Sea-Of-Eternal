@@ -30,7 +30,7 @@ public class Coin : MonoBehaviour
     private void MoveTowardsPlayer()
     {
         Vector2 direction = (playerTransform.position - transform.position).normalized;
-        rb.velocity = direction * magnetSpeed;
+        rb.linearVelocity = direction * magnetSpeed;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

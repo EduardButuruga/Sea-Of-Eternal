@@ -24,4 +24,8 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 ## Verificarea unei expediții
 
+Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică dacă Escape deschide și închide meniul fără să reia lupta în timpul alegerii unei cărți sau pe ecranul de moarte.
+
+Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
+
 Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.

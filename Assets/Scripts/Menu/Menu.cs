@@ -1,39 +1,46 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Menu : MonoBehaviour
 {
     public GameObject mainMenuUI;
     public GameObject settingsUI;
-    public static bool GameIsPaused = false;
+    private bool paused;
+
     void Start()
     {
-        mainMenuUI.SetActive(true);
-        Time.timeScale = 0f;
+        Pause();
     }
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (GameIsPaused)
-            {
-                StartGame();
-            }
-            else
-            {
-                Pause();
-            }
-        }
+            TogglePause();
     }
+
+    private void TogglePause()
+    {
+        if (settingsUI != null && settingsUI.activeSelf)
+        {
+            OptionsUIClose();
+            return;
+        }
+
+        if (paused)
+            StartGame();
+        else if (Time.timeScale > 0f)
+            Pause();
+    }
+
     public void StartGame()
     {
+        paused = false;
         mainMenuUI.SetActive(false);
         Time.timeScale = 1f;
     }
 
     void Pause()
     {
+        paused = true;
         mainMenuUI.SetActive(true);
         Time.timeScale = 0f;
     }
