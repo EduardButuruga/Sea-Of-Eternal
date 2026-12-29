@@ -64,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
             trueDamage = 1;
         }
         Debug.Log(trueDamage);
-        playerStats.currentHealth -= trueDamage;
+        playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
         
         StartCoroutine(InvulnerabilityCoroutine());

@@ -4,11 +4,14 @@ public class Menu : MonoBehaviour
 {
     public GameObject mainMenuUI;
     public GameObject settingsUI;
-    private bool paused;
+    [SerializeField] private GameObject pauseMenuUI;
 
     void Start()
     {
-        Pause();
+        mainMenuUI.SetActive(true);
+        pauseMenuUI.SetActive(false);
+        settingsUI.SetActive(false);
+        Time.timeScale = 0f;
     }
 
     void Update()
@@ -25,24 +28,20 @@ public class Menu : MonoBehaviour
             return;
         }
 
-        if (paused)
+        if (pauseMenuUI.activeSelf)
             StartGame();
-        else if (Time.timeScale > 0f)
-            Pause();
+        else if (!mainMenuUI.activeSelf && Time.timeScale > 0f)
+        {
+            pauseMenuUI.SetActive(true);
+            Time.timeScale = 0f;
+        }
     }
 
     public void StartGame()
     {
-        paused = false;
+        pauseMenuUI.SetActive(false);
         mainMenuUI.SetActive(false);
         Time.timeScale = 1f;
-    }
-
-    void Pause()
-    {
-        paused = true;
-        mainMenuUI.SetActive(true);
-        Time.timeScale = 0f;
     }
 
     public void OpenOptions()
