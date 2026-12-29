@@ -42,3 +42,9 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 - Verifică două lovituri aplicate aceluiași inamic în timpul animației de moarte. XP-ul și monedele se acordă o singură dată. O lovitură pozitivă primită de navă produce cel puțin un punct de daună în afara perioadei de invulnerabilitate.
 - Verifică apariția inamicilor în afara cadrului, inclusiv departe de originea hărții. Valul 4 conține 25 de orci, 65 de rechini și un cufăr.
 - În valul 5, BossPiranha trebuie să apară și dacă ultima salvă elimină simultan toți inamicii rămași. Verifică dispariția barei bossului atât la revenirea în port după moarte, cât și la trecerea în valul 6 după victorie.
+
+### Regresii de verificat între valurile 6 și 11
+
+- Continuă expediția cu bonusurile acumulate. În valul 10 verifică apariția navei negre cu 10.000 HP, bara de viață activă și consola fără excepții. Viața este inițializată de `BossHealth`.
+- Cu cel puțin 100 de armură, o ghiulea de 100 de daune a navei negre trebuie să scadă viața cu 25 HP în afara invulnerabilității. Pragul `minimumDamage` este configurat pe `BossCannon` în prefab. Pentru tunurile obișnuite rămâne 1 HP și nu poate depăși dauna brută.
+- Învinge bossul cât timp are întăriri active. Înainte de apariția inamicilor valului 11, verifică dispariția întăririlor și a barei, acordarea experienței și continuarea valurilor.

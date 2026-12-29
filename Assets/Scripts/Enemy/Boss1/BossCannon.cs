@@ -17,6 +17,7 @@ public class BossCannon : MonoBehaviour
     public CannonSettings leftCannon;
     public CannonSettings rightCannon;
     public GameObject bulletPrefab;
+    [SerializeField, Min(1)] private int minimumDamage = 1;
     private bool isFiring = false;
     public Animator boatAnimator; // Referința la Animator-ul bărcii
 
@@ -46,7 +47,7 @@ public class BossCannon : MonoBehaviour
         EnemyBullet cannonballScript = bulletTransform.GetComponent<EnemyBullet>();
         if (cannonballScript != null)
         {
-            cannonballScript.SetDamage(damage);
+            cannonballScript.SetDamage(damage, minimumDamage);
         }
     }
 

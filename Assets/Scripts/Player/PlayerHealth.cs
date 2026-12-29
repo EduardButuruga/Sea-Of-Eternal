@@ -53,13 +53,13 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HealthRegenCoroutine());
     }
 
-    public void TakeDamage(int damage, Vector3 enemypos)
+    public void TakeDamage(int damage, Vector3 enemypos, int minimumDamage = 1)
     {
         if (isInvulnerable || isDead)
             return;
 
         if (damage <= 0) return;
-        int trueDamage = Mathf.Max(1, damage - (int)playerStats.armor);
+        int trueDamage = Mathf.Max(Mathf.Clamp(minimumDamage, 1, damage), damage - (int)playerStats.armor);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
         

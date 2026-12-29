@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BossSpawner : MonoBehaviour
@@ -14,6 +15,16 @@ public class BossSpawner : MonoBehaviour
     public Transform[] spawnPoints; // Punctele din care pot fi generați inamicii
     public float spawnInterval = 5f; // Intervalul de timp între verificări și generări
     private bool canSpawn = true;
+    private readonly List<GameObject> reinforcements = new();
+
+    private void OnDestroy()
+    {
+        foreach (var reinforcement in reinforcements)
+        {
+            if (reinforcement != null)
+                Destroy(reinforcement);
+        }
+    }
 
     void Start()
     {
@@ -54,13 +65,14 @@ public class BossSpawner : MonoBehaviour
 
     private void SpawnEnemies()
     {
+        reinforcements.RemoveAll(enemy => enemy == null);
         foreach (var config in enemySpawnConfigs)
         {
             for (int i = 0; i < config.enemyCount; i++)
             {
                 // Alege aleatoriu un punct de spawn
                 Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-                Instantiate(config.enemyPrefab, spawnPoint.position, spawnPoint.rotation);
+                reinforcements.Add(Instantiate(config.enemyPrefab, spawnPoint.position, spawnPoint.rotation));
                 Debug.Log("Spawned " + config.enemyPrefab.name + " at " + spawnPoint.position);
             }
         }

@@ -7,7 +7,6 @@ public class BossChase : MonoBehaviour
     public GameObject player;
     public Animator animator;
     private Vector2 currentDirection;
-    private maxHealth health;
 
     public EnemyColliderManager colliderManager; // Referință la DirectionalColliderManager
     public SpriteRenderer spriteRenderer; // Referință la SpriteRenderer
@@ -15,7 +14,6 @@ public class BossChase : MonoBehaviour
     void Start()
     {
         player = GameObject.FindWithTag("Player");
-        health = GetComponent<maxHealth>();
 
         if (player == null)
         {
@@ -31,8 +29,6 @@ public class BossChase : MonoBehaviour
         {
             rb.freezeRotation = true;
         }
-
-        health.IncreaseHealth(1);
     }
 
     void Update()
