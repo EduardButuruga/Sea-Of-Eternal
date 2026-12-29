@@ -5214,7 +5214,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4734fc1034921714486340787a31c7f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseHealth: 10000
+  baseHealth: 21000
   xpValue: 1000
   currentHealth: 10000
   coinPrefab: {fileID: 1802321396517906589, guid: d485e01ecfa628e4caa421c7ced0fcab, type: 3}

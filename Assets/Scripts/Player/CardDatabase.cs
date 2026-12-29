@@ -26,6 +26,7 @@ public class CardDatabase : ScriptableObject
     private static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
     {
         if ((card.cardName == "Rabbit's Paw" || card.cardName == "Lucky Pact") && stats.luck >= 1000f) return false;
+        if (card.cardName == "Heavy Balls" && stats.HandCannonCriticalStrikeChance <= 0f) return false;
         if (card.cardName == "Fire balls" && stats.HandCannonCriticalStrikeChance >= 1f) return false;
         if (card.cardName == "Fine pipe" && stats.criticalStrikeChance >= 1f) return false;
         if (card.cardName == "Barrel Mania" && stats.barrelCooldown <= 0.5f) return false;

@@ -40,7 +40,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 - În prima expediție, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
 - Verifică bonusul de bază OneManArmy înainte de multiplicatori. În ordinea rarității, valorile sunt 6, 12, 18 și 24. FASTERRR adaugă lovituri pe secundă. Confirmările repetate nu trebuie să aplice aceeași alegere de două ori.
-- Huge Cannons adaugă 0,15, 0,30, 0,45 sau 0,60 la multiplicator, iar Hell Cannons adaugă 1,20. Painful Tastes acordă 50 de armură pentru 20 HP. După atingerea pragului de 1.000 de noroc, cărțile care adaugă noroc trebuie să dispară din oferte.
+- Huge Cannons adaugă 0,15, 0,30, 0,45 sau 0,60 la multiplicator, iar Hell Cannons adaugă 1,20. Painful Tastes acordă 50 de armură pentru 20 HP. După atingerea pragului de 1.000 de noroc, cărțile care adaugă noroc trebuie să dispară din oferte. Heavy Balls apare doar dacă tunul manual are o șansă de lovitură critică mai mare decât zero.
 - Black Magic scade viteza și viața maximă cu câte 40. Penalizările cărților păstrează cel puțin 1 HP și viteza 3. Timpul de reîncărcare al butoaielor nu coboară sub 0,5 secunde.
 
 ### Regresii de verificat până la primul boss
@@ -58,7 +58,8 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Regresii de verificat între valurile 11 și 21
 
-- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 10.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Shark Boss și Orca Boss au `scaleWithWave` dezactivat pentru atacul prin contact.
+- În valul 13 verifică apariția a 30 de orci, 10 piranha, 35 de rechini și 10 nave gri, la intervale de 0,18 secunde.
+- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 21.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Shark Boss și Orca Boss au `scaleWithWave` dezactivat pentru atacul prin contact.
 - În valurile 16–19 verifică absența boșilor. În valul 20, Ghost Boss are 40.000 HP și ghiulele de 200 de daune, minimum 50 după armură.
 - Urmărește barele `ShBossBar` și `GBossBar`. Verifică valoarea inițială, actualizarea după lovituri și dispariția după victorie. În valul 21 nu trebuie să rămână întăriri ale lui Ghost Boss.
 
@@ -71,7 +72,8 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Valurile 26–30 și finalul expediției
 
-- În valul 30, Hell Boss are 400.000 HP și viteza 1,65. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 75 după armură.
+- Navele HellBoat au 800 HP de bază și o creștere de 13,5% pe val. Ghiulelele produc 40 de daune înainte de armură, minimum 22 după armură.
+- În valul 30, Hell Boss are 340.000 HP și viteza 1,65. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 55 după armură.
 - Cele două nave de întărire trebuie să apară în puncte distincte și să dispară la distrugerea bossului. Verifică acordarea celor 5.000 XP de bază și a bonusului de experiență.
 - După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică rezumatul, pauza și absența unui val 31.
 - Butonul Return to Port păstrează monedele și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.
