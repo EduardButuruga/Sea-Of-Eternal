@@ -9,6 +9,7 @@
 
 ## Dezvoltare și verificare
 
+- Creează toate copiile temporare pentru testare exclusiv în `Temp/CodexQA/` din rădăcina proiectului, într-un subdirector unic pentru fiecare rulare. După testare, chiar dacă testele eșuează, șterge doar subdirectorul creat pentru rularea curentă și verifică dispariția lui. Dacă ștergerea e blocată, raportează calea rămasă.
 - Lucrează în proiectul Unity din rădăcină cu versiunea din `ProjectSettings/ProjectVersion.txt`. Urmează [ghidul de arhitectură](ARCHITECTURE.md).
 - Îmbunătățește jocul incremental. Reutilizează componentele existente și izolează modificările de comportament de refactorizări. Păstrează configurația de input și randare dacă sarcina nu cere migrarea.
 - Folosește nume în engleză, PascalCase pentru tipuri, metode și directoare, camelCase pentru variabile și parametri.
