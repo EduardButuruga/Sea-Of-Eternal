@@ -1,0 +1,27 @@
+# Sea of Eternal · Organizarea proiectului
+
+Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build este `Assets/Scenes/SampleScene.unity`. Verifică obiectele active și referințele din Inspector înainte de a modifica un sistem. Există și componente direct în `Assets/`, inclusiv `StartWaves.cs` și scripturi pentru boși.
+
+## Unde lucrăm
+
+| Director din Assets/Scripts | Responsabilitate |
+| --- | --- |
+| Movement | Controlul navei și deplasarea |
+| Weapons | Tragere, proiectile și comportamentul fiecărei arme |
+| Enemy | Urmărire, atacuri, viața inamicilor și boși |
+| Wave | Configurarea valurilor, apariția inamicilor și trecerea la valul următor |
+| Player | Viață, statistici, experiență și alegerea cărților |
+| Currency | Monede, prețuri, deblocări și îmbunătățiri în port |
+| Save | Date persistente, citire și scriere |
+| Menu | Meniuri, sunet și interacțiuni cu interfața |
+
+## Reguli pentru refactorizare
+
+- Adaugă codul lângă sistemul responsabil. Extrage calculele independente de Unity în clase C# testabile. Lasă interacțiunile cu scena în componente Unity.
+- Separă bonusurile unei expediții de progresul permanent din port. Înainte de a modifica schema de salvare, verifică încărcarea unei copii a unei salvări vechi și comportamentul la prima pornire.
+- Păstrează configurațiile cărților din `Assets/Cards/` și referințele serializate ale valurilor. La redenumirea câmpurilor folosește `FormerlySerializedAs` când este compatibil. Mută resursele împreună cu fișierele `.meta` și păstrează GUID-urile.
+- Generează buildurile de test în afara resurselor Unity. Păstrează intacte arhivele istorice și directorul `GameJam Build/`.
+
+## Verificarea unei expediții
+
+Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
