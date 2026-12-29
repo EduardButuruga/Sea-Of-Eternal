@@ -1,0 +1,14 @@
+float seaHash(float2 p)
+{
+    float3 q = frac(p.xyx * float3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return frac((q.x + q.y) * q.z);
+}
+
+float seaNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f*f*(3-2*f);
+    return lerp(lerp(seaHash(i), seaHash(i+float2(1,0)), f.x),
+                lerp(seaHash(i+float2(0,1)), seaHash(i+1), f.x), f.y);
+}
