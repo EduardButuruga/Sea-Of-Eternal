@@ -70,15 +70,17 @@ public class AuxiliarObjects : MonoBehaviour
         Vector2 forward = delta / distance;
         Vector2 side = new Vector2(-forward.y, forward.x);
         float speed = Mathf.Clamp01(distance / Time.deltaTime / 2f);
+        // The hull sits below the sprite pivot, especially in the broadside views.
+        float waterline = Mathf.Lerp(.5f, .98f, forward.x * forward.x);
         // Emit by distance so the trail stays continuous at different frame rates.
         remainder += distance;
         while (remainder >= .026f)
         {
             remainder -= .026f;
-            Vector2 origin = position - forward * (remainder + .55f) + Vector2.down * .18f;
+            Vector2 origin = position - forward * (remainder + .55f) + Vector2.down * waterline;
             for (int lane = -1; lane <= 1; lane++)
             {
-                float offset = lane * .30f + random.NextFloat(-.11f, .11f);
+                float offset = lane * .24f + random.NextFloat(-.16f, .16f);
                 var bubble = new ParticleSystem.EmitParams
                 {
                     rotation3D = Vector3.zero,
@@ -87,7 +89,7 @@ public class AuxiliarObjects : MonoBehaviour
                                - forward * random.NextFloat(.04f, .24f),
                     startSize = random.NextFloat(.09f, .31f) * (.6f + .4f * speed),
                     startLifetime = random.NextFloat(1.05f, 2.45f),
-                    startColor = new Color(.73f, .96f, 1, lane == 0 ? .32f : .73f)
+                    startColor = new Color(.73f, .96f, 1, lane == 0 ? .42f : .61f)
                 };
                 wake.Emit(bubble, 1);
             }

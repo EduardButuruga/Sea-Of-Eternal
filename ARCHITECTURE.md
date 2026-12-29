@@ -10,6 +10,8 @@ La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile s
 
 Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Păstrează dimensiunile, pivotul și referințele celor opt direcții la actualizarea graficii.
 
+WaterContact de pe Player folosește contururile locale ale pontonului și navei pentru spumă și stropi. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `BreakWaves` din `Assets/Water/WaterContact.cs`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
