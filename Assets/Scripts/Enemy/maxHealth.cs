@@ -11,6 +11,7 @@ public class maxHealth : MonoBehaviour
 
     public float currentHealth;
     private float Health;
+    private bool isDead;
     public GameObject coinPrefab;
     public int minCoins = 1; // Numărul minim de monede droppate
     public int maxCoins = 5;
@@ -31,6 +32,7 @@ public class maxHealth : MonoBehaviour
 
     public void TakeDamage(float amount, bool isCriticalHit)
     {
+        if (isDead) return;
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 
@@ -42,6 +44,7 @@ public class maxHealth : MonoBehaviour
 
     public void TakeFlatDamage(float amount)
     {
+        if (isDead) return;
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, damagePopupOffset);
 
@@ -60,6 +63,7 @@ public class maxHealth : MonoBehaviour
 
     private void Die()
     {
+        isDead = true;
         animator.SetTrigger("Die");
         if (playerXp != null)
         {

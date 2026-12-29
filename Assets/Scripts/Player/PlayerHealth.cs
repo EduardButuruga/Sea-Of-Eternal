@@ -58,12 +58,8 @@ public class PlayerHealth : MonoBehaviour
         if (isInvulnerable || isDead)
             return;
 
-        int trueDamage = damage - (int)playerStats.armor;
-        if (trueDamage < 0)
-        {
-            trueDamage = 1;
-        }
-        Debug.Log(trueDamage);
+        if (damage <= 0) return;
+        int trueDamage = Mathf.Max(1, damage - (int)playerStats.armor);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
         

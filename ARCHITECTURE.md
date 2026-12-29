@@ -31,3 +31,10 @@ Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersio
 Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
 
 Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
+
+### Regresii de verificat până la primul boss
+
+- În port, cumpără o îmbunătățire a vitezei de tragere a tunurilor laterale. Verifică debitarea prețului și creșterea frecvenței cu 0,1 salve pe secundă.
+- Verifică două lovituri aplicate aceluiași inamic în timpul animației de moarte. XP-ul și monedele se acordă o singură dată. O lovitură pozitivă primită de navă produce cel puțin un punct de daună în afara perioadei de invulnerabilitate.
+- Verifică apariția inamicilor în afara cadrului, inclusiv departe de originea hărții. Valul 4 conține 25 de orci, 65 de rechini și un cufăr.
+- În valul 5, BossPiranha trebuie să apară și dacă ultima salvă elimină simultan toți inamicii rămași. Verifică dispariția barei bossului atât la revenirea în port după moarte, cât și la trecerea în valul 6 după victorie.

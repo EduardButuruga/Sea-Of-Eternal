@@ -22,7 +22,7 @@ public class UpgradeManager : MonoBehaviour
     public int harpoonMaxDistanceIncrease;
 
     public int arsenalDamageIncrease;
-    public int arsenalAttackSpeedIncrease;
+    [Min(0.01f)] public float arsenalAttackSpeedIncrease = 0.1f;
     public int arsenalCritChanceIncrease;
     public float arsenalCritMultiplierIncrease;
     public int arsenalBulletsPerSideIncrease;
@@ -169,7 +169,7 @@ public class UpgradeManager : MonoBehaviour
 
     public void BuyArsenalAttackSpeed()
     {
-        if (CanAfford(prices.arsenalHubUpgrades.attackSpeedPrice))
+        if (arsenalAttackSpeedIncrease > 0f && CanAfford(prices.arsenalHubUpgrades.attackSpeedPrice))
         {
             CoinManager.instance.AddCoin(-prices.arsenalHubUpgrades.attackSpeedPrice);
             playerStats.attackSpeed += arsenalAttackSpeedIncrease;

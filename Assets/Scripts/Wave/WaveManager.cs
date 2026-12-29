@@ -91,19 +91,20 @@ public class WaveManager : MonoBehaviour
             {
                 activeEnemies.RemoveAll(enemy => enemy == null);
 
-                // Filtrează obiectele cu tag-ul "Treasure"
-                List<GameObject> nonTreasureEnemies = activeEnemies.FindAll(enemy => enemy.tag != "Treasure");
+                int remaining = 0;
+                foreach (var enemy in activeEnemies)
+                    if (!enemy.CompareTag("Treasure")) remaining++;
 
-                if (nonTreasureEnemies.Count == 0)
-                {
-                    break;
-                }
-
-                if (!bossSpawned && nonTreasureEnemies.Count <= 3 && waveConfig.bossPrefab != null)
+                // A final volley can kill the last few enemies in the same frame.
+                if (!bossSpawned && remaining <= 3 && waveConfig.bossPrefab != null)
                 {
                     SpawnBoss(waveConfig.bossPrefab);
                     bossSpawned = true;
                     isBossWave = true;
+                }
+                else if (remaining == 0)
+                {
+                    break;
                 }
 
                 yield return null;
@@ -132,29 +133,12 @@ public class WaveManager : MonoBehaviour
 
     private Vector2 GetRandomSpawnPosition()
     {
-        Vector2 screenBounds = mainCamera.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height, mainCamera.transform.position.z));
-        Vector2 spawnPosition;
-
-        switch (UnityEngine.Random.Range(0, 4))
-        {
-            case 0:
-                spawnPosition = new Vector2(-screenBounds.x - spawnDistance, UnityEngine.Random.Range(-screenBounds.y, screenBounds.y));
-                break;
-            case 1:
-                spawnPosition = new Vector2(screenBounds.x + spawnDistance, UnityEngine.Random.Range(-screenBounds.y, screenBounds.y));
-                break;
-            case 2:
-                spawnPosition = new Vector2(UnityEngine.Random.Range(-screenBounds.x, screenBounds.x), screenBounds.y + spawnDistance);
-                break;
-            case 3:
-                spawnPosition = new Vector2(UnityEngine.Random.Range(-screenBounds.x, screenBounds.x), -screenBounds.y - spawnDistance);
-                break;
-            default:
-                spawnPosition = Vector2.zero;
-                break;
-        }
-
-        return spawnPosition;
+        // A circle beyond the viewport corners keeps travel distances uniform.
+        float halfHeight = mainCamera.orthographicSize;
+        float halfWidth = halfHeight * mainCamera.aspect;
+        float radius = Mathf.Sqrt(halfWidth * halfWidth + halfHeight * halfHeight) + spawnDistance;
+        float angle = UnityEngine.Random.value * Mathf.PI * 2f;
+        return (Vector2)mainCamera.transform.position + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
     }
 
     private void UpdateWaveText()
@@ -210,6 +194,10 @@ public class WaveManager : MonoBehaviour
     public void ResetWaves()
     {
         StopAllCoroutines();
+        bossSpawned = false;
+        isBossWave = false;
+        waveAnnouncementText.gameObject.SetActive(false);
+        warningText.gameObject.SetActive(false);
         currentWave = 0;
         activeEnemies.ForEach(enemy => Destroy(enemy));
         activeEnemies.Clear();

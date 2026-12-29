@@ -98,12 +98,13 @@ public class PiranhaBossHealth : MonoBehaviour
 
         DropCoins();
 
-        if (healthBarParent != null)
-        {
-            SetChildrenActive(healthBarParent, false);
-        }
-
         Destroy(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        if (healthBarParent != null)
+            SetChildrenActive(healthBarParent, false);
     }
 
     void DropCoins()
