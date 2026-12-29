@@ -28,15 +28,6 @@ Shader "Sea/TidalSand"
                 float alpha = tex2D(_MainTex,i.uv).a;
                 float2 p = i.world;
                 float shore = coastField(p);
-                // Small gaps between beach tiles must not behave like open water.
-                float2 uv = (p-_Map.xy)*_Map.zw;
-                float2 dx = float2(1.05*_Map.z,0);
-                float2 dy = float2(0,1.05*_Map.w);
-                float nearSea = min(min(tex2Dlod(_Coast,float4(uv+dx,0,2)).r,
-                                        tex2Dlod(_Coast,float4(uv-dx,0,2)).r),
-                                    min(tex2Dlod(_Coast,float4(uv+dy,0,2)).r,
-                                        tex2Dlod(_Coast,float4(uv-dy,0,2)).r));
-                shore = lerp(shore,1,smoothstep(.12,.48,nearSea));
                 float dune = seaNoise(p*.54);
                 float detail = seaNoise(p*3.1 + dune*2);
                 float grain = seaNoise(p*23);
@@ -53,7 +44,9 @@ Shader "Sea/TidalSand"
                 float stone = 1-smoothstep(radius,radius+.036,length(q));
                 sand *= 1-.38*(1-smoothstep(radius,radius+.08,length(q+float2(-.04,.07))))*step(.01,radius);
                 sand = lerp(sand,lerp(float3(.105,.078,.054),float3(.62,.5,.36),saturate(.49+q.y*3-q.x)),stone*step(.01,radius));
-                float wet = 1-smoothstep(.58,.88,shore+.046*(detail-.5));
+                float film = swashFront(p,_Time.y-.52);
+                float wet = 1-smoothstep(.52,.87,shore+.046*(detail-.5)-.24*(film-.55));
+                alpha *= smoothstep(.39,.62,shore);
                 sand = lerp(sand,sand*.42+float3(.014,.032,.04),wet);
                 return half4(breakingSurf(sand,p,shore,_Time.y),alpha);
             }

@@ -6,7 +6,7 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 În Assets/Water, componenta SeaAtmosphere de pe Main Camera aplică Swells pe sprite-ul Square în timpul jocului și restaurează materialul la dezactivare. Mist folosește OnRenderImage în Built-in Render Pipeline pentru ceață, tonuri reci și vignetare. Ambele shadere folosesc SeaNoise.cginc și coordonate din lumea jocului.
 
-La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile statice din Bounds într-o textură. Swells și TidalSand folosesc aceeași funcție din `Assets/Water/Surf.cginc` pentru crestele care se sparg pe nisip și apa care se retrage. TidalSand generează textura în coordonate globale, păstrând transparența sprite-urilor de plajă. AuxiliarObjects emite spumă din sistemul de particule al navei în funcție de distanța parcursă, în coordonate globale.
+La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile statice din Bounds într-o textură. Swells și TidalSand folosesc aceeași funcție din `Assets/Water/Surf.cginc` pentru crestele care se sparg pe nisip și apa care se retrage. TidalSand estompează marginea nisipului și calculează umezeala după poziția anterioară a valului. AuxiliarObjects emite spumă din sistemul de particule al navei în funcție de distanța parcursă, în coordonate globale.
 
 Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Păstrează dimensiunile, pivotul și referințele celor opt direcții la actualizarea graficii.
 
