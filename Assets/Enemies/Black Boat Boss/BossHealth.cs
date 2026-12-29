@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class BossHealth : MonoBehaviour
+public class BossHealth : MonoBehaviour, IFlatDamageTarget
 {
     public float baseHealth = 100f;
     public int xpValue = 20;

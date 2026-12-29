@@ -10,11 +10,23 @@ public class CardDatabase : ScriptableObject
     {
         var pool = allCards.FindAll(card => card != null && IsAvailable(card, unlocks, toggles, stats));
         var rewards = new List<Card>();
+        int weaponCount = (unlocks.isHandCannonUnlocked && toggles.HandCannon.isOn ? 1 : 0)
+            + (unlocks.isDoubleCannonUnlocked && toggles.DoubleCannon.isOn ? 1 : 0)
+            + (unlocks.isBarrelUnlocked && toggles.Barrel.isOn ? 1 : 0);
         while (rewards.Count < count && pool.Count > 0)
         {
             CardRarity rarity = RollRarity(luck);
-            var choices = pool.FindAll(card => card.rarity == rarity);
-            if (choices.Count == 0) choices = pool;
+            var candidates = pool;
+            if (weaponCount > 1 && count >= 2 && rewards.Count < 2)
+            {
+                // Reserve one ship upgrade and one weapon option for mixed loadouts.
+                bool shipUpgrade = rewards.Count == 0;
+                var subset = pool.FindAll(card => (card.category == CardCategory.OverallStats) == shipUpgrade);
+                if (subset.Count > 0) candidates = subset;
+            }
+
+            var choices = candidates.FindAll(card => card.rarity == rarity);
+            if (choices.Count == 0) choices = candidates;
 
             var selected = choices[Random.Range(0, choices.Count)];
             rewards.Add(selected);
@@ -28,6 +40,7 @@ public class CardDatabase : ScriptableObject
         if ((card.cardName == "Rabbit's Paw" || card.cardName == "Lucky Pact") && stats.luck >= 1000f) return false;
         if (card.cardName == "Heavy Balls" && stats.HandCannonCriticalStrikeChance <= 0f) return false;
         if (card.cardName == "Fire balls" && stats.HandCannonCriticalStrikeChance >= 1f) return false;
+        if (card.cardName == "Ship Destroyer" && stats.criticalStrikeChance <= 0f) return false;
         if (card.cardName == "Fine pipe" && stats.criticalStrikeChance >= 1f) return false;
         if (card.cardName == "Barrel Mania" && stats.barrelCooldown <= 0.5f) return false;
 

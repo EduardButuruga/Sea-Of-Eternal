@@ -5198,7 +5198,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c127d068c2954f84f8a1f31dd055903c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 2.4
+  speed: 2.65
   player: {fileID: 0}
 --- !u!60 &5776125248676098288
 PolygonCollider2D:
@@ -5269,9 +5269,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01924e01607202f488d3cfe496765e15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseHealth: 150000
+  baseHealth: 110000
   xpValue: 3000
-  currentHealth: 150000
+  currentHealth: 110000
   coinPrefab: {fileID: 1802321396517906589, guid: d485e01ecfa628e4caa421c7ced0fcab, type: 3}
   minCoins: 70
   maxCoins: 80

@@ -50646,13 +50646,13 @@ MonoBehaviour:
     timeBetweenEnemies: 0.01
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 50
+      count: 38
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
-      count: 20
+      count: 32
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
       count: 50
     bossPrefab: {fileID: 5209949044535476393, guid: 78b177a3a6bcb0c42a3ba0dc0c23e63c, type: 3}
-    timeBetweenEnemies: 0.1
+    timeBetweenEnemies: 0.13
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
       count: 50
@@ -50732,15 +50732,15 @@ MonoBehaviour:
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 30
+      count: 22
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 10
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
-      count: 35
+      count: 43
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
       count: 10
     bossPrefab: {fileID: 0}
-    timeBetweenEnemies: 0.18
+    timeBetweenEnemies: 0.2
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
       count: 25
@@ -50776,17 +50776,17 @@ MonoBehaviour:
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 25
+      count: 15
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 10
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
-      count: 10
+      count: 20
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
       count: 20
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
       count: 20
     bossPrefab: {fileID: 0}
-    timeBetweenEnemies: 0.1
+    timeBetweenEnemies: 0.18
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
       count: 10
@@ -50869,20 +50869,20 @@ MonoBehaviour:
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 15
+      count: 9
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 15
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
-      count: 15
+      count: 21
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
       count: 15
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
       count: 20
     bossPrefab: {fileID: 0}
-    timeBetweenEnemies: 0.1
+    timeBetweenEnemies: 0.18
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
-      count: 5
+      count: 4
     - enemyPrefab: {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
       count: 0
     - enemyPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
@@ -50894,7 +50894,7 @@ MonoBehaviour:
     - enemyPrefab: {fileID: 3667457610066102231, guid: baeac745db0169642a8736ca92b1156f, type: 3}
       count: 2
     bossPrefab: {fileID: 3675171749127889336, guid: 91ff82b38d19bac40b00480b2fce365c, type: 3}
-    timeBetweenEnemies: 0.1
+    timeBetweenEnemies: 0.45
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
       count: 0

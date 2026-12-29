@@ -336,7 +336,7 @@ MonoBehaviour:
     damage: 200
     bulletSpread: 175
   bulletPrefab: {fileID: 6678981804312863122, guid: 900557e28d85dff4ab165f7b351b153b, type: 3}
-  minimumDamage: 55
+  minimumDamage: 60
   boatAnimator: {fileID: 2536213964320186629}
 --- !u!114 &5931080322664060388
 MonoBehaviour:
@@ -379,7 +379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d22c28abafbabc4ca0fb959d40f6208, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 1.65
+  speed: 1.85
   rotationSpeed: 0.3
   player: {fileID: 0}
   animator: {fileID: 2536213964320186629}
@@ -442,9 +442,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f75a730090a6504c9644056492e03a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseHealth: 340000
+  baseHealth: 265000
   xpValue: 5000
-  currentHealth: 400000
+  currentHealth: 265000
   coinPrefab: {fileID: 1802321396517906589, guid: d485e01ecfa628e4caa421c7ced0fcab, type: 3}
   minCoins: 125
   maxCoins: 150

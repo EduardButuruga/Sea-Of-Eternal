@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PiranhaBossHealth : MonoBehaviour
+public class PiranhaBossHealth : MonoBehaviour, IFlatDamageTarget
 {
     public float baseHealth = 100f;
     public int xpValue = 20;

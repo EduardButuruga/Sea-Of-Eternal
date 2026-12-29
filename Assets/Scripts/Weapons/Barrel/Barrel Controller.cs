@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ExplosiveBarrel : MonoBehaviour
 {
+    private const float Lifetime = 30f;
+    private bool exploded;
     private Animator animator;
     private Rigidbody2D rb;
 
@@ -14,7 +16,7 @@ public class ExplosiveBarrel : MonoBehaviour
     public AudioClip shootSound;
     public PlayerStats playerStats;
 
-    void Start()
+    void Awake()
     {
         if (playerStats == null)
         {
@@ -23,6 +25,7 @@ public class ExplosiveBarrel : MonoBehaviour
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         StartCoroutine(StopAfterTime());
+        Destroy(gameObject, Lifetime);
 
         // Declanșează animația de splash când butoiul este aruncat
         animator.SetTrigger("Splash");
@@ -36,7 +39,7 @@ public class ExplosiveBarrel : MonoBehaviour
     void Update()
     {
         // Declanșează animația de plutire dacă butoiul s-a oprit
-        if (rb.linearVelocity.magnitude < 0.1f && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Float"))
+        if (!exploded && rb.linearVelocity.magnitude < 0.1f && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Float"))
         {
             animator.SetTrigger("Float");
         }
@@ -60,18 +63,20 @@ public class ExplosiveBarrel : MonoBehaviour
     void Explode()
     {
         // Declanșează animația de explozie
+        if (exploded) return;
+        exploded = true;
+        rb.simulated = false;
         animator.SetTrigger("Explode");
 
         // Adaugă logica pentru explozie (efecte vizuale, sunete, damage)
         Collider2D[] objectsToDestroy = Physics2D.OverlapCircleAll(transform.position, playerStats.BarrelExplosionRadius, destroyableLayer);
 
+        var damaged = new HashSet<IFlatDamageTarget>();
         foreach (var obj in objectsToDestroy)
         {
-            maxHealth enemyHealth = obj.GetComponent<maxHealth>();
-            if (enemyHealth != null)
-            {
-                enemyHealth.TakeFlatDamage(playerStats.BarrelDamage);
-            }
+            var target = obj.GetComponentInParent<IFlatDamageTarget>();
+            if (target != null && damaged.Add(target))
+                target.TakeFlatDamage(playerStats.BarrelDamage);
         }
 
         if (audioSource != null && shootSound != null)
@@ -93,6 +98,7 @@ public class ExplosiveBarrel : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
+        if (playerStats == null) return;
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, playerStats.BarrelExplosionRadius);
     }

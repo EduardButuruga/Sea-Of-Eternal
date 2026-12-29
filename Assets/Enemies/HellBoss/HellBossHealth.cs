@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class HellBossHealth : MonoBehaviour
+public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
 {
     public float baseHealth = 100f;
     public int xpValue = 20;
@@ -15,11 +15,13 @@ public class HellBossHealth : MonoBehaviour
     private GameObject healthBarParent;
     private BossHealthBar healthBar;
     private bool isDead = false;
+    private bool overheated;
 
     void Start()
     {
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
         currentHealth = baseHealth;
+        Invoke(nameof(Overheat), 45f);
 
         healthBarParent = GameObject.FindWithTag("HBossBar");
         if (healthBarParent != null)
@@ -38,10 +40,24 @@ public class HellBossHealth : MonoBehaviour
         }
     }
 
+    private void Overheat()
+    {
+        if (isDead || overheated) return;
+        overheated = true;
+        if (TryGetComponent(out BossCannon cannons))
+        {
+            cannons.leftCannon.attackSpeed *= 1.4f;
+            cannons.rightCannon.attackSpeed *= 1.4f;
+        }
+        if (TryGetComponent(out SpriteRenderer hull))
+            hull.color = new Color(1f, 0.35f, 0.1f, hull.color.a);
+    }
+
     public void TakeDamage(float amount, bool isCriticalHit)
     {
         if (isDead) return;
 
+        if (overheated) amount *= 2.5f;
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 
@@ -58,20 +74,7 @@ public class HellBossHealth : MonoBehaviour
 
     public void TakeFlatDamage(float amount)
     {
-        if (isDead) return;
-
-        currentHealth -= amount;
-        DamagePopUP.Create(transform.position, (int)amount, false, damagePopupOffset);
-
-        if (healthBar != null)
-        {
-            healthBar.SetHealth((int)currentHealth);
-        }
-
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
+        TakeDamage(amount, false);
     }
 
     public void IncreaseHealth(int waveNumber)

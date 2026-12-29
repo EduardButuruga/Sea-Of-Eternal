@@ -85,8 +85,18 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    private static void ClearBarrels()
+    {
+        foreach (var barrel in FindObjectsByType<ExplosiveBarrel>())
+        {
+            barrel.gameObject.SetActive(false);
+            Destroy(barrel.gameObject);
+        }
+    }
+
     private void Die()
     {
+        ClearBarrels();
         Enemy[] enemies = FindObjectsByType<Enemy>();
         foreach (Enemy enemy in enemies)
         {
@@ -109,6 +119,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || HasWon) return;
         HasWon = true;
+        ClearBarrels();
         Time.timeScale = 0f;
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;

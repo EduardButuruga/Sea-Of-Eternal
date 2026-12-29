@@ -114,10 +114,10 @@ public class UpgradeManager : MonoBehaviour
 
     public void BuyBarrelCooldown()
     {
-        if (CanAfford(prices.barrelFactoryUpgrades.barrelCooldownPrice))
+        if (playerStats.barrelCooldown > 0.5f && CanAfford(prices.barrelFactoryUpgrades.barrelCooldownPrice))
         {
             CoinManager.instance.AddCoin(-prices.barrelFactoryUpgrades.barrelCooldownPrice);
-            playerStats.barrelCooldown -= barrelCooldownDecrease;
+            playerStats.barrelCooldown = Mathf.Max(0.5f, playerStats.barrelCooldown - barrelCooldownDecrease);
             UpdateText(prices.barrelFactoryUpgrades.barrelCooldownPriceText, playerStats.barrelCooldown);
             IncreasePrice(ref prices.barrelFactoryUpgrades.barrelCooldownPrice, prices.barrelFactoryUpgrades.barrelCooldownPriceIncrease, prices.barrelFactoryUpgrades.isBarrelCooldownPriceIncreasePercentage);
         }

@@ -5243,6 +5243,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 20
+  maximumDamage: 320
   playerHealth: {fileID: 0}
   waveManager: {fileID: 0}
 --- !u!1 &5936653666912038544

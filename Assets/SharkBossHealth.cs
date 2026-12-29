@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SharkBossHealth : MonoBehaviour
+public class SharkBossHealth : MonoBehaviour, IFlatDamageTarget
 {
     public float baseHealth = 100f;
     public int xpValue = 20;

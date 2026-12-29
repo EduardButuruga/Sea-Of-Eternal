@@ -36,7 +36,14 @@ Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul config
 
 Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
 
+### Butoaie explozive
+
+- Verifică o explozie lângă un inamic obișnuit și lângă fiecare boss. Fiecare țintă primește o singură dată daunele butoiului prin `IFlatDamageTarget`, chiar dacă are mai multe coliziuni.
+- Butoaiele neexplodate dispar după 30 de secunde de joc. La înfrângere și victorie verifică imediat că nu mai există butoaie active.
+
 ### Verificarea cărților
+
+- Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 
 - În prima expediție, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
 - Verifică bonusul de bază OneManArmy înainte de multiplicatori. În ordinea rarității, valorile sunt 6, 12, 18 și 24. FASTERRR adaugă lovituri pe secundă. Confirmările repetate nu trebuie să aplice aceeași alegere de două ori.
@@ -48,7 +55,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 - În port, cumpără o îmbunătățire a vitezei de tragere a tunurilor laterale. Verifică debitarea prețului și creșterea frecvenței cu 0,1 salve pe secundă.
 - Verifică două lovituri aplicate aceluiași inamic în timpul animației de moarte. XP-ul și monedele se acordă o singură dată. O lovitură pozitivă primită de navă produce cel puțin un punct de daună în afara perioadei de invulnerabilitate.
 - Verifică apariția inamicilor în afara cadrului, inclusiv departe de originea hărții. Valul 4 conține 25 de orci, 65 de rechini și un cufăr.
-- În valul 5, BossPiranha trebuie să apară și dacă ultima salvă elimină simultan toți inamicii rămași. Verifică dispariția barei bossului atât la revenirea în port după moarte, cât și la trecerea în valul 6 după victorie.
+- În valul 5 apar 38 de orci, 32 de piranha și 50 de rechini la intervale de 0,13 secunde. BossPiranha trebuie să apară și dacă ultima salvă elimină simultan toți inamicii rămași. Verifică dispariția barei bossului atât la revenirea în port după moarte, cât și la trecerea în valul 6 după victorie.
 
 ### Regresii de verificat între valurile 6 și 11
 
@@ -58,22 +65,23 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Regresii de verificat între valurile 11 și 21
 
-- În valul 13 verifică apariția a 30 de orci, 10 piranha, 35 de rechini și 10 nave gri, la intervale de 0,18 secunde.
-- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 21.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Shark Boss și Orca Boss au `scaleWithWave` dezactivat pentru atacul prin contact.
+- În valul 13 verifică apariția a 22 de orci, 10 piranha, 43 de rechini și 10 nave gri, la intervale de 0,2 secunde. În valurile 17 și 24 apar 15 și respectiv 9 orci, la intervale de 0,18 secunde între inamici.
+- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 30.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Shark Boss și Orca Boss au `scaleWithWave` dezactivat pentru atacul prin contact.
 - În valurile 16–19 verifică absența boșilor. În valul 20, Ghost Boss are 40.000 HP și ghiulele de 200 de daune, minimum 50 după armură.
 - Urmărește barele `ShBossBar` și `GBossBar`. Verifică valoarea inițială, actualizarea după lovituri și dispariția după victorie. În valul 21 nu trebuie să rămână întăriri ale lui Ghost Boss.
 
 ### Regresii de verificat între valurile 21 și 26
 
 - Valul 21 conține 125 de rechini. În valul 22 verifică apariția a 70 de rechini, 15 nave gri, 5 nave fantomă și un cufăr.
-- În valul 25 verifică escorta de 5 orci și cele două cufere. Orca Boss apare când mai rămân cel mult trei inamici, indiferent de cufere. Are 150.000 HP și viteza 2,4.
-- Testează separat contactul cu bossul. La 0, 100 și 430 de armură, nava trebuie să piardă 300, 200 și respectiv 75 HP. O orcă obișnuită din acest val păstrează cele 480 de daune brute.
+- În valul 25 verifică escorta de 4 orci și cele două cufere. Orca Boss apare când mai rămân cel mult trei inamici, indiferent de cufere. Are 110.000 HP și viteza 2,65.
+- Testează separat contactul cu bossul. La 0, 100 și 430 de armură, nava trebuie să piardă 300, 200 și respectiv 75 HP. Daunele brute ale unei orci obișnuite sunt plafonate la 320 din valul 17 încolo.
 - Verifică actualizarea barei `OBossBar`, dispariția ei la victorie, acordarea celor 3.000 XP de bază cu multiplicatorul expediției și apariția inamicilor valului 26.
 
 ### Valurile 26–30 și finalul expediției
 
-- Navele HellBoat au 800 HP de bază și o creștere de 13,5% pe val. Ghiulelele produc 40 de daune înainte de armură, minimum 22 după armură.
-- În valul 30, Hell Boss are 340.000 HP și viteza 1,65. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 55 după armură.
+- Navele HellBoat au 800 HP de bază și o creștere de 13,5% pe val. Ghiulelele produc 40 de daune înainte de armură, minimum 26 după armură.
+- În valul 30, Hell Boss are 265.000 HP și viteza 1,85. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 60 după armură.
+- După 45 de secunde de joc, Hell Boss se supraîncălzește o singură dată. Nava devine portocalie, fiecare tun trece de la 0,7 la 0,98 salve pe secundă, iar bossul primește de 2,5 ori mai multe daune inclusiv de la butoaie.
 - Cele două nave de întărire trebuie să apară în puncte distincte și să dispară la distrugerea bossului. Verifică acordarea celor 5.000 XP de bază și a bonusului de experiență.
 - După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică rezumatul, pauza și absența unui val 31.
 - Butonul Return to Port păstrează monedele și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class OrcaBossHealth : MonoBehaviour
+public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
 {
     public float baseHealth = 100f;
     public int xpValue = 20;
