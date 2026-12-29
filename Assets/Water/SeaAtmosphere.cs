@@ -8,6 +8,10 @@ public sealed class SeaAtmosphere : MonoBehaviour
     [SerializeField] private Shader mistShader;
     [SerializeField] private Transform coast;
     [SerializeField] private Shader maskShader;
+    [SerializeField] private Shader sandShader;
+    private Material sand;
+    private SpriteRenderer[] beaches;
+    private Material[] beachMaterials;
     private RenderTexture coastMask;
 
     private Camera view;
@@ -53,6 +57,17 @@ public sealed class SeaAtmosphere : MonoBehaviour
         Destroy(mask);
         water.SetVector("_Map", map);
         water.SetTexture("_Coast", coastMask);
+        if (!sandShader || !sandShader.isSupported) return;
+        sand = new Material(sandShader);
+        sand.SetVector("_Map", map);
+        sand.SetTexture("_Coast", coastMask);
+        beaches = coast.GetComponentsInChildren<SpriteRenderer>();
+        beachMaterials = new Material[beaches.Length];
+        for (int i = 0; i < beaches.Length; i++)
+        {
+            beachMaterials[i] = beaches[i].sharedMaterial;
+            beaches[i].sharedMaterial = sand;
+        }
     }
 
     private void OnRenderImage(RenderTexture source, RenderTexture destination)
@@ -73,6 +88,13 @@ public sealed class SeaAtmosphere : MonoBehaviour
     {
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;
+        if (sand)
+        {
+            for (int i = 0; i < beaches.Length; i++)
+                if (beaches[i] && beaches[i].sharedMaterial == sand)
+                    beaches[i].sharedMaterial = beachMaterials[i];
+            Destroy(sand);
+        }
         Destroy(water);
         Destroy(coastMask);
         Destroy(mist);
