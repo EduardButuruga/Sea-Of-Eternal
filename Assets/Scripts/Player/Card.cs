@@ -118,7 +118,7 @@ public class Card : ScriptableObject
             case "Black Magic":
                 playerStats.IncreaseXpMultiplier(effect);
                 playerStats.IncreaseMoveSpeed(-40);
-                playerStats.IncreaseMoveSpeed(-40);
+                playerStats.IncreaseMaxHealth(-40);
                 break;
         }
     }

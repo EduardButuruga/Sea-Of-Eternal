@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,94 +5,56 @@ using UnityEngine;
 public class CardDatabase : ScriptableObject
 {
     public List<Card> allCards = new List<Card>();
-    public WeaponUnlocks weaponUnlocks;
-    public checkboxCtrl checkboxCtrl;
 
-    public List<Card> GetRandomCards(int count, float luck, WeaponUnlocks weaponUnlockss, checkboxCtrl checkboxCtrls)
+    public List<Card> GetRandomCards(int count, float luck, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
     {
-        weaponUnlocks = weaponUnlockss;
-        checkboxCtrl = checkboxCtrls;
-        List<Card> randomCards = new List<Card>();
-        for (int i = 0; i < count; i++)
+        var pool = allCards.FindAll(card => card != null && IsAvailable(card, unlocks, toggles, stats));
+        var rewards = new List<Card>();
+        while (rewards.Count < count && pool.Count > 0)
         {
-            Card randomCard = GetRandomCardByLuck(luck);
-            randomCards.Add(randomCard);
+            CardRarity rarity = RollRarity(luck);
+            var choices = pool.FindAll(card => card.rarity == rarity);
+            if (choices.Count == 0) choices = pool;
+
+            var selected = choices[Random.Range(0, choices.Count)];
+            rewards.Add(selected);
+            pool.RemoveAll(card => card.cardName == selected.cardName);
         }
-        return randomCards;
+        return rewards;
     }
 
-    private Card GetRandomCardByLuck(float luck)
+    private static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
     {
-        if (luck > 1000)
-            luck = 1000;
-        // Probabilități de bază pentru fiecare raritate
-        float baseCommonProbability = 0.7f;
-        float baseRareProbability = 0.25f;
-        float baseEpicProbability = 0.04f;
-        float baseLegendaryProbability = 0.01f;
+        if ((card.cardName == "Rabbit's Paw" || card.cardName == "Lucky Pact") && stats.luck >= 1000f) return false;
+        if (card.cardName == "Fire balls" && stats.HandCannonCriticalStrikeChance >= 1f) return false;
+        if (card.cardName == "Fine pipe" && stats.criticalStrikeChance >= 1f) return false;
+        if (card.cardName == "Barrel Mania" && stats.barrelCooldown <= 0.5f) return false;
 
-        // Ajustare în funcție de luck
-        float adjustedCommonProbability = Mathf.Max(baseCommonProbability - luck * 0.00069f, 0.01f);
-        float adjustedRareProbability = Mathf.Min(baseRareProbability - luck * 0.00021f, 1f);
-        float adjustedEpicProbability = Mathf.Min(baseEpicProbability + luck * 0.00021f, 1f);
-        float adjustedLegendaryProbability = Mathf.Min(baseLegendaryProbability + luck * 0.00069f, 1f);
-
-        // Normalizare a probabilităților
-        float totalProbability = adjustedCommonProbability + adjustedRareProbability + adjustedEpicProbability + adjustedLegendaryProbability;
-        adjustedCommonProbability /= totalProbability;
-        adjustedRareProbability /= totalProbability;
-        adjustedEpicProbability /= totalProbability;
-        adjustedLegendaryProbability /= totalProbability;
-
-        // Generăm o valoare random și selectăm cardul bazat pe probabilități
-        float randomValue = Random.value;
-        if (randomValue < adjustedCommonProbability)
+        switch (card.category)
         {
-            return GetRandomCardByRarity(CardRarity.Common);
-        }
-        else if (randomValue < adjustedCommonProbability + adjustedRareProbability)
-        {
-            return GetRandomCardByRarity(CardRarity.Rare);
-        }
-        else if (randomValue < adjustedCommonProbability + adjustedRareProbability + adjustedEpicProbability)
-        {
-            return GetRandomCardByRarity(CardRarity.Epic);
-        }
-        else
-        {
-            return GetRandomCardByRarity(CardRarity.Legendary);
+            case CardCategory.OverallStats:
+                return true;
+            case CardCategory.HandCannon:
+                return unlocks.isHandCannonUnlocked && toggles.HandCannon.isOn;
+            case CardCategory.DoubleCannon:
+                return unlocks.isDoubleCannonUnlocked && toggles.DoubleCannon.isOn;
+            case CardCategory.Barrel:
+                return unlocks.isBarrelUnlocked && toggles.Barrel.isOn;
+            default:
+                return false;
         }
     }
 
-    private Card GetRandomCardByRarity(CardRarity rarity)
+    private static CardRarity RollRarity(float luck)
     {
-        List<Card> cardsOfRarity = allCards.FindAll(card => card.rarity == rarity);
-        if (cardsOfRarity.Count > 0)
-        {
-            Debug.Log("CN e fals" + checkboxCtrl.isDoubleCannonEnabled);
-            Card x;
-            while(true)
-            { x = cardsOfRarity[Random.Range(0, cardsOfRarity.Count)];
-                if (x.category.ToString() == "OverallStats")
-                {
-                    return x;
-                }
-                if (x.category.ToString() == "Barrel" && weaponUnlocks.isBarrelUnlocked && checkboxCtrl.isBarrelEnabled)
-                {
-                    return x;
-
-                }
-                if (x.category.ToString() == "DoubleCannon" && weaponUnlocks.isDoubleCannonUnlocked && checkboxCtrl.isDoubleCannonEnabled)
-                {
-                    return x;
-
-                }
-                if (x.category.ToString() == "HandCannon" && weaponUnlocks.isHandCannonUnlocked && checkboxCtrl.isHandCannonEnabled)
-                {
-                    return x;
-                }
-            }
-        }
-        return null;
+        luck = Mathf.Clamp(luck, 0f, 1000f);
+        float common = 0.70f - luck * 0.00069f;
+        float rare = 0.25f - luck * 0.00021f;
+        float epic = 0.04f + luck * 0.00021f;
+        float roll = Random.value;
+        if (roll < common) return CardRarity.Common;
+        if (roll < common + rare) return CardRarity.Rare;
+        if (roll < common + rare + epic) return CardRarity.Epic;
+        return CardRarity.Legendary;
     }
 }

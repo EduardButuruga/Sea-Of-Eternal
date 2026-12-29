@@ -75,8 +75,8 @@ public class PlayerStats : MonoBehaviour
 
     public void IncreaseMaxHealth(int amount)
     {
-        maxHealth += amount;
-        currentHealth += amount; // Opțional: Ajustați și sănătatea curentă
+        maxHealth = Mathf.Max(1, maxHealth + amount);
+        currentHealth = Mathf.Clamp(currentHealth + amount, 1, maxHealth);
     }
 
     public void DecreaseBarrelCooldown(float amount)
@@ -156,16 +156,12 @@ public class PlayerStats : MonoBehaviour
 
     public void IncreaseBarrelCooldown(float amount)
     {
-        barrelCooldown += amount;
-        if(barrelCooldown < 0f)
-            barrelCooldown = 0.5f;
+        barrelCooldown = Mathf.Max(0.5f, barrelCooldown + amount);
     }
 
     public void IncreaseMoveSpeed(float amount)
     {
-        moveSpeed += amount;
-        if(moveSpeed < 0f) 
-            moveSpeed = 3f;
+        moveSpeed = Mathf.Max(3f, moveSpeed + amount);
     }
 
     public void IncreaseRerolls(int amount)

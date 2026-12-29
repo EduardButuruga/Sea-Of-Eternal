@@ -36,6 +36,13 @@ Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul config
 
 Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
 
+### Verificarea cărților
+
+- În prima expediție, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
+- Verifică bonusul de bază OneManArmy înainte de multiplicatori. În ordinea rarității, valorile sunt 6, 12, 18 și 24. FASTERRR adaugă lovituri pe secundă. Confirmările repetate nu trebuie să aplice aceeași alegere de două ori.
+- Huge Cannons adaugă 0,15, 0,30, 0,45 sau 0,60 la multiplicator, iar Hell Cannons adaugă 1,20. Painful Tastes acordă 50 de armură pentru 20 HP. După atingerea pragului de 1.000 de noroc, cărțile care adaugă noroc trebuie să dispară din oferte.
+- Black Magic scade viteza și viața maximă cu câte 40. Penalizările cărților păstrează cel puțin 1 HP și viteza 3. Timpul de reîncărcare al butoaielor nu coboară sub 0,5 secunde.
+
 ### Regresii de verificat până la primul boss
 
 - În port, cumpără o îmbunătățire a vitezei de tragere a tunurilor laterale. Verifică debitarea prețului și creșterea frecvenței cu 0,1 salve pe secundă.

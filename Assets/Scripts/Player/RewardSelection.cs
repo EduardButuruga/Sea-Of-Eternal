@@ -38,10 +38,13 @@ public class RewardSelection : MonoBehaviour
         stateOfUI.SetLvlInterfaceTrue();
         Time.timeScale = 0f;
 
-        List<Card> randomCards = cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl);
+        currentChosenCard = null;
+        List<Card> randomCards = cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
 
         for (int i = 0; i < rewardButtons.Length; i++)
         {
+            rewardButtons[i].gameObject.SetActive(i < randomCards.Count);
+            if (i >= randomCards.Count) continue;
             rewardDescriptions[i].text = randomCards[i].description;
             rewardButtons[i].image.sprite = randomCards[i].icon;
             names[i].text = randomCards[i].cardName;
@@ -66,6 +69,7 @@ public class RewardSelection : MonoBehaviour
     {
         if(cardChosen)
         {
+            cardChosen = false;
             currentChosenCard.ApplyEffect(playerStats);
             stateOfUI.SetGameTrue();
             rewardPanel.SetActive(false);

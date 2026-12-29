@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: HCDamage 3
   m_EditorClassIdentifier: 
   cardName: OneManArmy
-  description: Increase the damage of your HandCannon by 65
-  effect: 65
+  description: Increase hand cannon damage by 24.
+  effect: 24
   rarity: 3
   icon: {fileID: 21300000, guid: 82ccadb4d4b30d0459719159a920a1a3, type: 3}
   category: 0
