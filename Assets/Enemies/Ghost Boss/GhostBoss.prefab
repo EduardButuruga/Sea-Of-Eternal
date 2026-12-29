@@ -5504,6 +5504,7 @@ MonoBehaviour:
     damage: 200
     bulletSpread: 75
   bulletPrefab: {fileID: 281009902616506376, guid: b1d72792ee4fa434583492cc497790bc, type: 3}
+  minimumDamage: 50
   boatAnimator: {fileID: 7806691032453027493}
 --- !u!114 &19782915117827303
 MonoBehaviour:

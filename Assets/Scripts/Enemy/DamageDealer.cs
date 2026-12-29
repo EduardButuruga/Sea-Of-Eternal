@@ -3,13 +3,15 @@
 public class DamageDealer : MonoBehaviour
 {
     public int damage; // Cantitatea de damage dată jucătorului
+    [SerializeField] private bool scaleWithWave = true;
+    [SerializeField, Min(1)] private int minimumDamage = 1;
     public PlayerHealth playerHealth; // Referință la componenta PlayerHealth a jucătorului
     public WaveManager waveManager;
 
     private void Start()
     {
         waveManager = GameObject.FindWithTag("WaveManager").GetComponent<WaveManager>();
-        if(waveManager.currentWave > 1)
+        if (scaleWithWave && waveManager.currentWave > 1)
             damage = damage * waveManager.currentWave;
         // Dacă referința nu este setată în Inspector, încearcă să o găsești automat
         if (playerHealth == null)
@@ -28,7 +30,7 @@ public class DamageDealer : MonoBehaviour
         {
             if (playerHealth != null)
             {
-                playerHealth.TakeDamage(damage, transform.position);
+                playerHealth.TakeDamage(damage, transform.position, minimumDamage);
             }
         }
     }

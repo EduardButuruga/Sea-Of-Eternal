@@ -50757,7 +50757,7 @@ MonoBehaviour:
       count: 125
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
       count: 0
-    bossPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+    bossPrefab: {fileID: 7020698317911211443, guid: 74c46dba9acee2a4fa963dee0a10a369, type: 3}
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
@@ -50768,7 +50768,7 @@ MonoBehaviour:
       count: 10
     - enemyPrefab: {fileID: 1195864594365841073, guid: f909d6c22d899f549ad6cf88478a4065, type: 3}
       count: 20
-    bossPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+    bossPrefab: {fileID: 0}
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
@@ -50781,7 +50781,7 @@ MonoBehaviour:
       count: 20
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
       count: 20
-    bossPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+    bossPrefab: {fileID: 0}
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
@@ -50794,7 +50794,7 @@ MonoBehaviour:
       count: 20
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
       count: 30
-    bossPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+    bossPrefab: {fileID: 0}
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
@@ -50807,7 +50807,7 @@ MonoBehaviour:
       count: 20
     - enemyPrefab: {fileID: 503073971030696471, guid: e517423a9ce10cc4faf12b25362e23d2, type: 3}
       count: 40
-    bossPrefab: {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+    bossPrefab: {fileID: 0}
     timeBetweenEnemies: 0.1
   - enemyConfigs:
     - enemyPrefab: {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}

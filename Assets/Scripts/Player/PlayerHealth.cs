@@ -59,7 +59,9 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         if (damage <= 0) return;
-        int trueDamage = Mathf.Max(Mathf.Clamp(minimumDamage, 1, damage), damage - (int)playerStats.armor);
+        // Armor can absorb at most 90% of a hit. Individual attacks may pierce more.
+        int damageFloor = Mathf.Max(Mathf.CeilToInt(damage * 0.1f), minimumDamage);
+        int trueDamage = Mathf.Clamp(damage - (int)playerStats.armor, Mathf.Min(damageFloor, damage), damage);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
         

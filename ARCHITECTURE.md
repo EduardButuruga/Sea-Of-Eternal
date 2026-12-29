@@ -53,5 +53,11 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 ### Regresii de verificat între valurile 6 și 11
 
 - Continuă expediția cu bonusurile acumulate. În valul 10 verifică apariția navei negre cu 10.000 HP, bara de viață activă și consola fără excepții. Viața este inițializată de `BossHealth`.
-- Cu cel puțin 100 de armură, o ghiulea de 100 de daune a navei negre trebuie să scadă viața cu 25 HP în afara invulnerabilității. Pragul `minimumDamage` este configurat pe `BossCannon` în prefab. Pentru tunurile obișnuite rămâne 1 HP și nu poate depăși dauna brută.
+- Cu cel puțin 100 de armură, o ghiulea de 100 de daune a navei negre trebuie să scadă viața cu 25 HP în afara invulnerabilității. Armura absoarbe cel mult 90% din daună. Dauna minimă se rotunjește în sus, iar pragul `minimumDamage` al atacului o poate crește până la valoarea brută.
 - Învinge bossul cât timp are întăriri active. Înainte de apariția inamicilor valului 11, verifică dispariția întăririlor și a barei, acordarea experienței și continuarea valurilor.
+
+### Regresii de verificat între valurile 11 și 21
+
+- În valul 15, după cei 125 de rechini obișnuiți sau când mai rămân cel mult trei, verifică apariția unui singur Shark Boss cu 10.000 HP. Contactul produce 150 de daune înainte de armură, minimum 38 după armură. Doar acest atac are `scaleWithWave` dezactivat.
+- În valurile 16–19 verifică absența boșilor. În valul 20, Ghost Boss are 40.000 HP și ghiulele de 200 de daune, minimum 50 după armură.
+- Urmărește barele `ShBossBar` și `GBossBar`. Verifică valoarea inițială, actualizarea după lovituri și dispariția după victorie. În valul 21 nu trebuie să rămână întăriri ale lui Ghost Boss.

@@ -21,8 +21,7 @@ public class GhostBossHealth : MonoBehaviour
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
         currentHealth = baseHealth;
 
-        // Find the health bar parent object with the tag "GBossBar"
-        healthBarParent = GameObject.FindWithTag("HBossBar");
+        healthBarParent = GameObject.FindWithTag("GBossBar");
         if (healthBarParent != null)
         {
             SetChildrenActive(healthBarParent, true);

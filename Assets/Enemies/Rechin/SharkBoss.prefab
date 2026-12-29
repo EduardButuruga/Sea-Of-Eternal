@@ -112,6 +112,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 150
+  scaleWithWave: 0
+  minimumDamage: 38
   playerHealth: {fileID: 0}
   waveManager: {fileID: 0}
 --- !u!1 &1142855277997776372
