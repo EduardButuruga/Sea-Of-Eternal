@@ -123,6 +123,7 @@ public class VoyageCardTests
         CollectionAssert.AreEqual(System.Enum.GetValues(typeof(CardRarity)), tiers.Select(t => t.Minimum));
         Assert.AreEqual(4, tiers.Select(t => t.Icon).Distinct().Count());
         Assert.NotNull(Resources.Load<Texture2D>("Merchant/Chests"));
+        Assert.NotNull(Resources.Load<Shader>("Merchant/Waterline"));
     }
 
     [Test]

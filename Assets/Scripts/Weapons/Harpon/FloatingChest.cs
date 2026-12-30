@@ -5,7 +5,7 @@ public sealed class FloatingChest : MonoBehaviour
 {
     public VoyageChest Reward { get; private set; }
     private Sprite sprite;
-    private Transform reflection;
+    private Material waterline;
     private Vector3 anchor;
     private float age;
     private Transform hook;
@@ -37,20 +37,13 @@ public sealed class FloatingChest : MonoBehaviour
         var atlas = Resources.Load<Texture2D>("Merchant/Chests");
         int width = atlas.width / 4;
         sprite = Sprite.Create(atlas, new Rect(reward.Icon * width, 0, width, atlas.height),
-            new Vector2(.5f, .5f), 18f, 0, SpriteMeshType.FullRect);
+            new Vector2(.5f, .5f), 27f, 0, SpriteMeshType.FullRect);
         var chest = gameObject.AddComponent<SpriteRenderer>();
         chest.sprite = sprite;
         chest.sortingLayerID = ship.sortingLayerID;
         chest.sortingOrder = ship.sortingOrder + 1;
-        var mirror = new GameObject("Reflection").AddComponent<SpriteRenderer>();
-        mirror.sprite = sprite;
-        mirror.flipY = true;
-        mirror.sortingLayerID = chest.sortingLayerID;
-        mirror.sortingOrder = chest.sortingOrder - 1;
-        mirror.color = new Color(.46f, .72f, .88f, .35f);
-        reflection = mirror.transform;
-        reflection.SetParent(transform, false);
-        reflection.localPosition = Vector3.down * 1.08f;
+        waterline = new Material(Resources.Load<Shader>("Merchant/Waterline"));
+        chest.sharedMaterial = waterline;
         transform.localScale = Vector3.zero;
     }
 
@@ -60,14 +53,14 @@ public sealed class FloatingChest : MonoBehaviour
     {
         age += Time.deltaTime;
         float bob = Mathf.Sin(age * 3);
-        transform.position = hook ? hook.position : anchor + Vector3.up * (.12f * bob);
+        transform.position = hook ? hook.position : anchor + Vector3.up * (.06f * bob);
         transform.rotation = Quaternion.Euler(0, 0, 4 * Mathf.Sin(age * 2.4f));
         transform.localScale = Vector3.one * Mathf.SmoothStep(0, 1, age / .35f);
-        reflection.localScale = new Vector3(.95f, .34f + .07f * bob, 1);
     }
 
     private void OnDestroy()
     {
         if (sprite) Destroy(sprite);
+        if (waterline) Destroy(waterline);
     }
 }
