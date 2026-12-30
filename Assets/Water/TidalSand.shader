@@ -27,6 +27,34 @@ Shader "Sea/TidalSand"
                 return tex2D(_ShoreGarden,(origin+tile*128+pixel)/float2(2048,1536));
             }
 
+            float3 beachCrab(float3 sand, float2 grid, float shore)
+            {
+                // Patrol the clear strip between successive rows of rock and palm clusters.
+                float2 id = floor(grid + float2(0,.5));
+                float2 local = (grid - id) * 128;
+                float seed = seaHash(id + 41);
+                if (abs(local.y) > 24 || shore < .78 || (id.x != -1 && seed < .67))
+                    return sand;
+
+                float cycle = frac(_Time.y * (.12 + .055*seed) + seaHash(id+17));
+                float trip = frac(2*cycle);
+                float progress = smoothstep(0,.76,trip);
+                float side = cycle < .5 ? 1 : -1;
+                float x = side * (progress*2-1);
+                float2 center = float2(64 + x*(39+6*seed),
+                    5*sin(x*3.14+seed*6.28) + 8*(seed-.5));
+                float2 pixel = floor(local - floor(center) + float2(16,12));
+                if (any(pixel < 0) || any(pixel >= float2(32,24))) return sand;
+
+                // The walking cycle follows distance, so feet stop when the crab slows down.
+                float frame = fmod(floor((x+1)*20),8);
+                if (trip >= .76)
+                    frame = 8 + min(3,floor((trip-.76)*(4/.24)));
+                float2 uv = (float2(frame*32,328) + pixel + .5)/float2(2048,1536);
+                float4 crab = tex2D(_ShoreGarden,uv);
+                return lerp(sand,crab.rgb,crab.a*smoothstep(.78,.89,shore));
+            }
+
             float3 decorate(float3 sand, float2 p, float shore)
             {
                 if (_GardenActive == 0) return sand;
@@ -42,6 +70,7 @@ Shader "Sea/TidalSand"
                 float2 id = floor(grid);
                 if (_PierMap.z > 0 && id.x >= 0 && id.x <= 1 && abs(id.y+.5)<1.9)
                     return sand;
+                sand = beachCrab(sand,grid,shore);
                 float2 center = p + (.5-frac(grid))*4;
                 float depth = tex2Dlod(_Coast,float4((center-_Map.xy)*_Map.zw,0,4)).r;
                 float row = depth > .91 ? 1 + floor(3*seaHash(id+23)) : 1;
@@ -50,8 +79,13 @@ Shader "Sea/TidalSand"
                 float4 plants = gardenTile(grid,row,beacon);
                 // Offset instead of mirroring so all projected shadows fall to the right.
                 float4 grass = gardenTile(grid+7,1,false);
-                sand = lerp(sand,grass.rgb,grass.a*smoothstep(.78,.93,shore));
-                return lerp(sand,plants.rgb,plants.a*step(.74,depth)*smoothstep(.66,.79,shore));
+                // Paint both translucent ground shadows before either opaque layer.
+                float grassAlpha = grass.a*smoothstep(.78,.93,shore);
+                float plantAlpha = plants.a*step(.74,depth)*smoothstep(.66,.79,shore);
+                if (plants.a < .99)
+                    sand = lerp(sand,plants.rgb,plantAlpha);
+                sand = lerp(sand,grass.rgb,grassAlpha);
+                return lerp(sand,plants.rgb,plantAlpha*step(.99,plants.a));
             }
             struct Varyings { float4 position : SV_POSITION; float2 world : TEXCOORD0; float2 uv : TEXCOORD1; };
             Varyings vert(appdata_img v)
