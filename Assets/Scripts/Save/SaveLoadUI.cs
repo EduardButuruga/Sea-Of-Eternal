@@ -14,6 +14,11 @@ public class SaveLoadUI : MonoBehaviour
     public Text confirmText;
     public float confirmTextDuration = 2f;
 
+    private void OnDisable()
+    {
+        confirmText.gameObject.SetActive(false);
+    }
+
     private void Start()
     {
         confirmText.gameObject.SetActive(false);
@@ -22,19 +27,21 @@ public class SaveLoadUI : MonoBehaviour
     {
         saveLoadManager.SaveGame(playerStats, unlockManager, prices, coinManager);
         confirmText.text = "Game Saved!";
+        StopAllCoroutines();
         StartCoroutine(ShowConfirmText());
     }
     public void LoadGame()
     {
         saveLoadManager.LoadGame(playerStats, unlockManager, prices, coinManager);
         confirmText.text = "Game Loaded!";
+        StopAllCoroutines();
         StartCoroutine(ShowConfirmText());
     }
 
     private IEnumerator ShowConfirmText()
     {
         confirmText.gameObject.SetActive(true);
-        yield return new WaitForSeconds(confirmTextDuration);
+        yield return new WaitForSecondsRealtime(confirmTextDuration);
         confirmText.gameObject.SetActive(false);
     }
 }
