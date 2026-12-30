@@ -33,17 +33,16 @@ public sealed class VoyagePanels : MonoBehaviour
         public Upgrade[] upgrades;
     }
 
-    [SerializeField] private Sprite frame, parchment;
+    [SerializeField] private Sprite parchment;
     [SerializeField] private Font classicFont;
     [SerializeField] private Texture2D classicIcons;
-    [SerializeField] private Font lettering;
     [SerializeField] private Texture2D icons;
     [SerializeField] private RectTransform purse;
     [SerializeField] private Panel[] panels;
 
-    private static readonly Color32 Cream = new(255, 242, 207, 255);
-    private static readonly Color32 Teal = new(113, 231, 210, 255);
-    private static readonly Color32 Gold = new(255, 205, 113, 255);
+    private static readonly Color32 Ink = new(49, 23, 16, 255);
+    private static readonly Color32 GreenInk = new(21, 76, 62, 255);
+    private static readonly Color32 RedInk = new(128, 40, 25, 255);
 
     private void Awake()
     {
@@ -66,7 +65,6 @@ public sealed class VoyagePanels : MonoBehaviour
         Place(key.rectTransform, 67, y, 100, 96, Vector2.up);
         var weapon = key.sprite;
         Frame(key, 1.15f);
-        key.sprite = parchment;
         if (panel.iconCell == 0)
         {
             var captain = New<RawImage>(key.transform, "Captain");
@@ -74,8 +72,7 @@ public sealed class VoyagePanels : MonoBehaviour
             captain.uvRect = new Rect(0, 0, 1f / 3f, 1);
             Place(captain.rectTransform, 0, 11, 63, 63);
             var label = key.GetComponentInChildren<Text>(true);
-            Print(label, "Stats", 0, -23, 84, 27, 24, new Color32(50, 23, 16, 255));
-            label.font = classicFont;
+            Print(label, "Stats", 0, -23, 84, 27, 24, Ink);
         }
         else
         {
@@ -85,20 +82,20 @@ public sealed class VoyagePanels : MonoBehaviour
             Place(image.rectTransform, 0, 0, 82, 82);
         }
 
-        int height = 99 + panel.rows.Length * 34;
+        int height = 112 + panel.rows.Length * 36;
         float center = Mathf.Min(y, -175 - height * .5f);
         var sheet = panel.stats;
-        Place(sheet.rectTransform, 308, center, 372, height, Vector2.up);
-        Frame(sheet, .36f);
+        Place(sheet.rectTransform, 331, center, 412, height, Vector2.up);
+        Frame(sheet, .83f);
         float top = height * .5f;
-        Print(panel.heading, panel.title + " stats", 0, top - 42, 325, 46, 34, Cream);
-        Rule(sheet.transform, top - 69, 307);
+        Print(panel.heading, panel.title + " stats", 0, top - 45, 332, 48, 36, RedInk);
+        Rule(sheet.transform, top - 73, 332);
         for (int i = 0; i < panel.rows.Length; i++)
         {
             var stat = panel.rows[i];
-            float line = top - 90 - i * 34;
-            Label(sheet.transform, stat.label, -49, line, 208, 32, 24, Cream, TextAnchor.MiddleLeft);
-            Print(stat.value, stat.value.text, 103, line, 98, 32, 24, Teal, TextAnchor.MiddleRight);
+            float line = top - 98 - i * 36;
+            Label(sheet.transform, stat.label, -53, line, 226, 36, 27, Ink, TextAnchor.MiddleLeft);
+            Print(stat.value, stat.value.text, 114, line, 104, 36, 28, GreenInk, TextAnchor.MiddleRight);
         }
     }
 
@@ -109,37 +106,37 @@ public sealed class VoyagePanels : MonoBehaviour
         root.anchorMax = Vector2.one;
         root.anchoredPosition = root.sizeDelta = Vector2.zero;
         panel.shop.sprite = null;
-        panel.shop.color = new Color32(4, 12, 24, 173);
+        panel.shop.color = new Color32(5, 13, 30, 196);
         // Replace the previous oversized decorative weapon images with a single header icon.
         foreach (Transform child in root)
             if (child.TryGetComponent<Image>(out var image) && !child.GetComponent<Button>())
                 image.enabled = false;
 
         float height = 292 + 76 * panel.upgrades.Length;
-        var sheet = New<Image>(root, "Upgrade frame");
+        var sheet = New<Image>(root, "Upgrade parchment");
         Place(sheet.rectTransform, 0, 0, 810, height);
         sheet.transform.SetAsFirstSibling();
-        Frame(sheet, .25f);
+        Frame(sheet, .51f);
         float top = height * .5f;
         Icon(root, panel.iconCell, -302, top - 76, 92);
-        Print(panel.shopHeading, panel.title, 33, top - 79, 566, 78, 46, Cream);
-        Rule(root, top - 133, 662);
-        Label(root, "Upgrade", -160, top - 159, 304, 36, 25, Gold, TextAnchor.MiddleLeft);
-        Label(root, "Current", 77, top - 159, 160, 36, 25, Gold);
-        Label(root, "Cost", 245, top - 159, 132, 36, 25, Gold);
+        Print(panel.shopHeading, panel.title, 33, top - 79, 566, 78, 54, RedInk);
+        Rule(root, top - 123, 666);
+        Label(root, "Upgrade", -160, top - 148, 304, 40, 29, RedInk, TextAnchor.MiddleLeft);
+        Label(root, "Current", 77, top - 148, 160, 40, 29, RedInk);
+        Label(root, "Cost", 245, top - 148, 132, 40, 29, RedInk);
         for (int i = 0; i < panel.upgrades.Length; i++)
         {
             var item = panel.upgrades[i];
             var row = item.button.transform;
-            ButtonStyle(item.button, 0, top - 205 - i * 76, 694, 70);
-            Print(item.caption, panel.rows[item.row].label, -160, 0, 304, 50, 32, Cream, TextAnchor.MiddleLeft);
-            item.current = Label(row, "", 77, 0, 147, 48, 30, Teal);
-            Print(item.cost, item.cost.text, 269, 0, 111, 46, 30, Cream);
+            ButtonStyle(item.button, 0, top - 207 - i * 76, 694, 70);
+            Print(item.caption, panel.rows[item.row].label, -160, 0, 304, 50, 33, Ink, TextAnchor.MiddleLeft);
+            item.current = Label(row, "", 77, 0, 147, 48, 34, GreenInk);
+            Print(item.cost, item.cost.text, 266, 0, 111, 48, 32, Ink);
             item.cost.GetComponentInChildren<Image>(true).enabled = false;
             Icon(row, 1, 192, 0, 42);
         }
         ButtonStyle(panel.close, 0, -top + 68, 242, 68);
-        Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, Cream);
+        Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, RedInk);
     }
 
     private void LateUpdate()
@@ -155,18 +152,18 @@ public sealed class VoyagePanels : MonoBehaviour
     private void ButtonStyle(Button button, float x, float y, float w, float h)
     {
         Place((RectTransform)button.transform, x, y, w, h);
-        Frame(button.image, .48f);
+        Frame(button.image, 1.12f);
         var colors = button.colors;
-        colors.normalColor = new Color32(212, 224, 242, 255);
-        colors.highlightedColor = Color.white;
-        colors.selectedColor = new Color32(255, 238, 204, 255);
+        colors.normalColor = new Color32(244, 211, 165, 255);
+        colors.highlightedColor = new Color(1.12f, 1.09f, 1.05f);
+        colors.selectedColor = new Color32(255, 237, 199, 255);
         colors.pressedColor = new Color32(202, 158, 109, 255);
         button.colors = colors;
     }
 
     private void Frame(Image image, float scale)
     {
-        image.sprite = frame;
+        image.sprite = parchment;
         image.type = Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = scale;
         image.color = Color.white;
@@ -191,9 +188,16 @@ public sealed class VoyagePanels : MonoBehaviour
 
     private static void Rule(Transform parent, float y, float width)
     {
-        var line = New<Image>(parent, "Cream line");
-        line.color = Gold;
-        Place(line.rectTransform, 0, y, width, 3);
+        var line = New<Image>(parent, "Ink line");
+        line.color = RedInk;
+        Place(line.rectTransform, 0, y, width, 2);
+        foreach (int side in new[] { -1, 1 })
+        {
+            var end = New<Image>(parent, "Diamond");
+            end.color = RedInk;
+            Place(end.rectTransform, side * width * .5f, y, 8, 8);
+            end.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        }
     }
 
     private Text Label(Transform parent, string caption, float x, float y, float w, float h, int size,
@@ -209,7 +213,7 @@ public sealed class VoyagePanels : MonoBehaviour
     {
         Place(text.rectTransform, x, y, w, h);
         text.text = caption;
-        text.font = lettering;
+        text.font = classicFont;
         text.fontStyle = FontStyle.Normal;
         text.alignment = alignment;
         text.color = color;
