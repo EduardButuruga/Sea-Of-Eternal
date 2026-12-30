@@ -45,6 +45,7 @@ public class Coin : MonoBehaviour
         if (collected) return;
         collected = true;
         CoinManager.instance.AddCoin(1);
+        VoyageSounds.Current?.CollectCoin();
         Destroy(gameObject);
     }
 }

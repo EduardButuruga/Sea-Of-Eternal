@@ -69,7 +69,8 @@ public class PlayerHealth : MonoBehaviour
         int trueDamage = Mathf.Clamp(damage - (int)playerStats.armor, Mathf.Min(damageFloor, damage), damage);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
-        
+        VoyageSounds.Current?.TakeDamage();
+
         StartCoroutine(InvulnerabilityCoroutine());
 
         if (playerStats.currentHealth <= 0 && !isDead)

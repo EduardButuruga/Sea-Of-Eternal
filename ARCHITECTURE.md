@@ -32,7 +32,9 @@ La distrugerea unei nave inamice, Die apelează ShipMotion.Sink o singură dată
 
 ## Muzica și sunetele mării
 
-`Assets/MusicManager.cs` alternează tema de mare din Inspector cu MoonlitPursuit și Fogbound. Două surse suprapun piesele timp de două secunde și urmăresc volumul sursei din meniu. În port se aude portMusic. La apariția unui șef, componenta de viață de pe prefab selectează tema. Nava neagră folosește bossMusic, iar ceilalți cinci șefi au piese în `Assets/Music/Resources/Voyage`.
+`Assets/MusicManager.cs` redă ciclic cinci piese pe mare. După seaMusic urmează MoonlitPursuit, Fogbound, TradeWinds și RedPennant. Două surse suprapun piesele timp de două secunde și urmăresc volumul sursei din meniu. În port se aude portMusic. La apariția unui șef, componenta de viață de pe prefab selectează tema. Nava neagră folosește bossMusic, iar ceilalți cinci șefi au piese în `Assets/Music/Resources/Voyage`.
+
+`Assets/VoyageSounds.cs` păstrează sursele audio pe obiectul MusicManager și le conectează la glisorul de efecte. Bullet și EnemyBullet semnalează lovirea bordajului și expirarea zborului separat. Verifică dacă o ghiulea oprită în bordaj se aude fără plescăit, iar una care străpunge nava și își continuă zborul se aude și la căderea în apă. PlayerHealth semnalează dauna după verificarea invulnerabilității. Coin.Collect declanșează clinchetul doar la colectare.
 
 La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pescăruși. Shipwreck.Begin anunță scufundarea. Verifică dacă scufundarea jucătorului reduce muzica timp de patru secunde și dacă glisorul de efecte controlează atât ambianța, cât și epavele.
 

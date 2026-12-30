@@ -33,6 +33,7 @@ public class Bullet : MonoBehaviour
         if (spent) return;
         spent = true;
         Destroy(gameObject);
+        VoyageSounds.Current?.SplashDown(transform.position);
         if (CannonballEffects.Current)
             CannonballEffects.Current.Splash(transform.position, body.linearVelocity.normalized);
     }
@@ -50,9 +51,13 @@ public class Bullet : MonoBehaviour
         {
             Debug.Log("Bullet hit enemy with damage: " + this.damage); // Debug message
 
-            if (CannonballEffects.Current && collision.TryGetComponent<BossCannon>(out _))
-                CannonballEffects.Current.HitHull(collision, transform.position, body.linearVelocity,
-                    pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
+            if (collision.TryGetComponent<BossCannon>(out _))
+            {
+                VoyageSounds.Current?.HitHull(transform.position);
+                if (CannonballEffects.Current)
+                    CannonballEffects.Current.HitHull(collision, transform.position, body.linearVelocity,
+                        pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
+            }
 
             if (collision.TryGetComponent(out PredatorMotion predator))
                 predator.RecordHit(collision.ClosestPoint(transform.position),body.linearVelocity);

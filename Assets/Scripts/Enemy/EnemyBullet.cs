@@ -7,6 +7,7 @@ public class EnemyBullet : MonoBehaviour
     public float life = 3;
     private float damage;
     private int minimumDamage = 1;
+    private bool spent;
     public PlayerHealth playerHealth; // Referință la componenta PlayerHealth a jucătorului
 
     private void Awake()
@@ -20,7 +21,15 @@ public class EnemyBullet : MonoBehaviour
                     playerHealth = player.GetComponent<PlayerHealth>();
                 }
             }       
-        Destroy(gameObject, life);
+        Invoke(nameof(SplashDown), life);
+    }
+
+    private void SplashDown()
+    {
+        if (spent) return;
+        spent = true;
+        VoyageSounds.Current?.SplashDown(transform.position);
+        Destroy(gameObject);
     }
 
     private void Start()
@@ -39,14 +48,19 @@ public class EnemyBullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (!spent && collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {          
+            spent = true;
             if (playerHealth != null)
             {
                 int before = playerHealth.playerStats.currentHealth;
                 playerHealth.TakeDamage((int)damage, transform.position, minimumDamage);
-                if (CannonballEffects.Current && playerHealth.playerStats.currentHealth < before)
-                    CannonballEffects.Current.HitHull(collision, transform.position, GetComponent<Rigidbody2D>().linearVelocity, true);
+                if (playerHealth.playerStats.currentHealth < before)
+                {
+                    VoyageSounds.Current?.HitHull(transform.position);
+                    if (CannonballEffects.Current)
+                        CannonballEffects.Current.HitHull(collision, transform.position, GetComponent<Rigidbody2D>().linearVelocity, true);
+                }
             }
             Destroy(gameObject);
         }

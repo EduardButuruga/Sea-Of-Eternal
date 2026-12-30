@@ -24,7 +24,10 @@ public class MusicManager : MonoBehaviour
 
     void Start()
     {
-        playlist = new[] { seaMusic, Load("MoonlitPursuit"), Load("Fogbound") };
+        playlist = new[]
+        {
+            seaMusic, Load("MoonlitPursuit"), Load("Fogbound"), Load("TradeWinds"), Load("RedPennant")
+        };
         ambience = new[] { Load("Surf"), Load("Wind"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
         foreach (var wave in waveManager.waves)
@@ -37,6 +40,7 @@ public class MusicManager : MonoBehaviour
         weather = NewSource(false);
         wrecks = NewSource(false);
         var settings = FindAnyObjectByType<AudioManager>(FindObjectsInactive.Include);
+        gameObject.AddComponent<VoyageSounds>().Initialize(playerCtrl.transform, settings);
         if (settings)
         {
             settings.sfxSources.Add(weather);
