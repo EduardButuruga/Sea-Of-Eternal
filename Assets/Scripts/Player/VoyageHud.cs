@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(HealthBar))]
-public sealed class VoyageHud : MonoBehaviour
+public sealed partial class VoyageHud : MonoBehaviour
 {
     [SerializeField] private Sprite parchment, frame;
     [SerializeField] private Font pixelFont;
@@ -157,6 +157,7 @@ public sealed class VoyageHud : MonoBehaviour
     private void UpdatePreparation()
     {
         var manager = WaveManager.Instance;
+        UpdateMerchant(manager);
         var timer = manager ? manager.Preparation : null;
         if (timer == null || !timer.Active || timer.Shopping || Time.timeScale == 0f)
         {
@@ -260,6 +261,9 @@ public sealed class VoyageHud : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseShop();
+        if (merchantShip) merchantShip.gameObject.SetActive(false);
+        if (shopTarget) shopTarget.gameObject.SetActive(false);
         if (notice) notice.gameObject.SetActive(false);
         if (preparation) preparation.gameObject.SetActive(false);
     }
@@ -403,6 +407,9 @@ public sealed class VoyageHud : MonoBehaviour
         if (player) player.LevelGained -= ShowBonuses;
         if (notice) Destroy(notice.gameObject);
         if (preparation) Destroy(preparation.gameObject);
+        if (merchantShip) Destroy(merchantShip.gameObject);
+        if (shopTarget) Destroy(shopTarget.gameObject);
+        if (shop) Destroy(shop.gameObject);
         Destroy(glass);
     }
 }

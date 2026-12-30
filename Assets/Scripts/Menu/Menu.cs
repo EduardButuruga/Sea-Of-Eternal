@@ -29,6 +29,7 @@ public class Menu : MonoBehaviour
 
     void Update()
     {
+        if (WaveManager.Instance?.Preparation.Shopping == true) return;
         if (Input.GetKeyDown(KeyCode.Escape))
             TogglePause();
     }

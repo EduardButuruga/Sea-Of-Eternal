@@ -168,9 +168,17 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [WaveManager](Assets/Scripts/Wave/WaveManager.cs) păstrează anunțul de trei secunde la plecare. După eliminarea ultimului inamic din valurile 1–29 acordă recompensa și pornește [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs). Nava poate continua să se deplaseze și să colecteze monede. Numărul valului se schimbă la pornirea următorului val, după șase secunde de joc sau la apăsarea butonului „Start now”. După valul 30 urmează direct victoria.
 
-[VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează recompensa primită pentru terminarea valului, timpul rămas și avertismentul pentru un boss. Pauza ascunde panoul și oprește numărătoarea. La deschiderea magazinului din etapa 12, apelează `WaveManager.Instance.Preparation.SetShopping(true)`. Închide sesiunea cu `SetShopping(false)` inclusiv la anulare. Cât timp magazinul este deschis, contorul rămâne fix și `TryStartNow()` refuză pornirea. Încheierea expediției resetează pregătirea.
+[VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează recompensa primită pentru terminarea valului, timpul rămas și avertismentul pentru un boss. Pauza ascunde panoul și oprește numărătoarea. Cât timp magazinul este deschis, contorul rămâne fix și `TryStartNow()` refuză pornirea. Încheierea expediției resetează pregătirea.
 
 [Testele Edit Mode](Assets/Editor/WavePreparationTests.cs) verifică expirarea, reluarea după cumpărături și resetarea. În Play Mode verifică trecerea automată între valurile 3 și 4, pornirea imediată a valului 5 fără încă un anunț și victoria fără panou intermediar.
+
+### Pirate Merchant
+
+[MerchantShip](Assets/Scripts/Wave/MerchantShip.cs) intră din dreapta la începutul pregătirii. Nava și reflexia ei sunt vizuale, fără coliziuni sau înregistrare în lista de inamici. Texturile pixel art [Galleon](Assets/UI/Resources/Merchant/Galleon.png), [Timber](Assets/UI/Resources/Merchant/Timber.png) și [Goods](Assets/UI/Resources/Merchant/Goods.png) folosesc filtrarea Point.
+
+[VoyageHud.Merchant](Assets/Scripts/Player/VoyageHud.Merchant.cs) deschide magazinul la click pe navă sau pe indicatorul „Shop”. Activează `Preparation.SetShopping(true)`, păstrează viteza simulării și oprește timpul. „Return to sea” sau Escape restabilește viteza și reia numărătoarea de unde a rămas. Verifică dacă o apăsare pe Escape închide doar magazinul, iar selectarea unei oferte nu trage cu tunul.
+
+Cele șase produse sunt exemple pentru previzualizare. Selecția schimbă pictograma, descrierea și prețul. Soldul provine din `Run.Gold.Balance`. În etapa 13, înlocuiește lista de exemple cu oferte generate o singură dată pe val, inclusiv la redeschiderea magazinului. Plățile apar în etapa 14.
 
 ## Verificarea unei expediții
 

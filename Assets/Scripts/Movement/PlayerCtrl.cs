@@ -60,6 +60,7 @@ public class PlayerCtrl : MonoBehaviour
 
     void Update()
     {
+        if (WaveManager.Instance?.Preparation.Shopping == true) return;
         if (isInPort) return;
 
         float speedX = Input.GetAxis("Horizontal");

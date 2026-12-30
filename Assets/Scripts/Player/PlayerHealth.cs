@@ -28,6 +28,7 @@ public class PlayerHealth : MonoBehaviour
 
     void Update()
     {
+        if (WaveManager.Instance?.Preparation.Shopping == true) return;
         if (Input.GetKeyDown(KeyCode.R))
         {
             TakeDamage(10000, Vector3.zero);
