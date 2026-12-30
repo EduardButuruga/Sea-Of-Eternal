@@ -92,11 +92,12 @@ public sealed class VoyageHud : MonoBehaviour
         Label(coins, purse, 30, 0, 110, 52, 30);
         coins.font = pixelFont;
         coins.color = new Color32(255, 223, 145, 255);
-        soulFrame = Paper(purse, -208, 0, 200, 74);
+        soulFrame = Paper(purse, -233, 0, 250, 74);
         soulFrame.name = "Port souls";
         soulFrame.sprite = frame;
         soulFrame.pixelsPerUnitMultiplier = coinFrame.pixelsPerUnitMultiplier;
-        soulBalance = Caption(soulFrame.transform, "Souls", 0, 0, 158, 52, 29);
+        Block(soulFrame.transform, "Sea spirit", -84, 0, 52, 52, Color.white).texture = VoyageTextures.Soul();
+        soulBalance = Caption(soulFrame.transform, "Souls", 27, 0, 156, 52, 29);
         soulBalance.font = pixelFont;
         soulBalance.color = new Color32(133, 255, 232, 255);
         Style(announcement, 54, true);

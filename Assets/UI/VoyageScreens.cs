@@ -20,7 +20,7 @@ public sealed class VoyageScreens
     private static readonly Color32 Ink = new(49, 23, 16, 255);
     private static readonly Color32 RedInk = new(142, 35, 29, 255);
     private static readonly Color32 GreenInk = new(21, 76, 62, 255);
-    private Text duration, wave, level, coins, experience, cards, healthLost, maxHealth, armor, damage, luck, speed;
+    private Text duration, wave, level, coins, souls, experience, cards, healthLost, maxHealth, armor, damage, luck, speed;
     private RawImage[] tokens;
     private Image[] rules;
     private Text heading, count;
@@ -69,10 +69,16 @@ public sealed class VoyageScreens
         Label(deathPanel.transform, "Ship sunk", 67, 277, 440, 90, 72, RedInk);
 
         Rule(sheet, 202);
-        duration = Metric(sheet, "Time at sea", -324);
-        wave = Metric(sheet, "Wave", -108);
-        level = Metric(sheet, "Level", 108);
-        coins = Metric(sheet, "Gold earned", 324);
+        duration = Metric(sheet, "Time at sea", -346);
+        wave = Metric(sheet, "Wave", -165);
+        level = Metric(sheet, "Level", -22);
+        coins = Metric(sheet, "Gold earned", 139);
+        souls = Metric(sheet, "Souls earned", 335);
+        souls.color = GreenInk;
+        var spirit = Add<RawImage>(sheet, "Sea spirit");
+        spirit.texture = VoyageTextures.Soul();
+        Place(spirit, 290, 115, 56, 56);
+        Place(souls, 366, 115, 115, 58);
         Rule(sheet, 76);
 
         experience = Row(sheet, "XP earned", -224, 29);
@@ -126,7 +132,7 @@ public sealed class VoyageScreens
     private Text Metric(Transform sheet, string caption, float x)
     {
         Label(sheet, caption, x, 165, 208, 40, 29, Ink);
-        return Label(sheet, caption + " value", x, 115, 208, 58, 46, RedInk);
+        return Label(sheet, caption + " value", x, 115, 174, 58, 46, RedInk);
     }
 
     private Text Row(Transform sheet, string caption, float x, float y)
@@ -140,7 +146,7 @@ public sealed class VoyageScreens
 
     public void ShowReport(PlayerHealth player)
     {
-        // Both outcomes use the same parchment and the same twelve fields.
+        // Read the voyage earnings, independently of any previous port balance.
         sheet.SetParent(player.HasWon ? victoryPanel.transform : deathPanel.transform, false);
         sheet.SetAsFirstSibling();
         var waves = WaveManager.Instance;
@@ -158,6 +164,7 @@ public sealed class VoyageScreens
         wave.text = (run == null ? 0 : waves.currentWave + 1).ToString();
         level.text = player.playerXp.currentLevel.ToString();
         coins.text = (run?.Gold.Earned ?? 0).ToString();
+        souls.text = (run?.Souls.Earned ?? 0).ToString();
         experience.text = (run?.Experience ?? 0).ToString();
         cards.text = (run?.Cards ?? 0).ToString();
         healthLost.text = (run?.HealthLost ?? 0).ToString();

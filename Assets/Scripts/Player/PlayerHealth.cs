@@ -102,6 +102,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         // Capture the final values before resetting waves or waiting for the wreck.
+        WaveManager.Instance.Run?.Souls.Finish(false);
         VoyageEnded?.Invoke(this);
         foreach (var coin in FindObjectsByType<Coin>())
             Destroy(coin.gameObject);
@@ -162,6 +163,7 @@ public class PlayerHealth : MonoBehaviour
             coin.Collect();
 
         // Include the final drops before WaveManager clears the run.
+        WaveManager.Instance.Run?.Souls.Finish(true);
         VoyageEnded?.Invoke(this);
         WaveManager.Instance.FinishVoyage();
         victoryUI.SetActive(true);

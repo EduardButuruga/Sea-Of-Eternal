@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 7/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează recompensele Souls în etapa 08. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 8/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează reducerea prețurilor din port în etapa 09. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -27,11 +27,25 @@
 
 - [x] **06. Souls.** Introdu soldul permanent pentru îmbunătățiri și deblocări în port.
 - [x] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
-- [ ] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
+- [x] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
 - [ ] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
 - [ ] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.
 
 În etapele 06–09 păstrează citirea datelor vechi. Verifică migrarea pe copii înainte ca noua economie să poată suprascrie o salvare existentă.
+
+### Recompensele expediției
+
+[VoyageSouls](Assets/Scripts/Currency/VoyageSouls.cs) creditează soldul permanent la fiecare recompensă. Ambele rapoarte afișează sub „Souls earned” numai suma creditată în expediția curentă. Pictograma spiritului turcoaz indică în port soldul total. Salvarea pe disc folosește în continuare butonul de salvare.
+
+| Eveniment | Souls |
+| --- | ---: |
+| Fiecare grup de 50 de eliminări, inclusiv boșii | 1 |
+| Fiecare val terminat | 2 |
+| Boșii valurilor 5, 10, 15, 20, 25 și 30 | 10, 14, 18, 22, 26, 30 |
+| Victoria, înainte de afișarea raportului | 100 |
+| Contract îndeplinit într-un val obișnuit, după integrarea scrollurilor | 5–25 |
+
+La scufundare rămân toate recompensele deja acordate. Progresul către următoarele 50 de eliminări se resetează la plecare. În etapa 32, apelează `TryCompleteContract` la confirmarea obiectivului, cu numărul valului începând de la 1 și recompensa convenită. [Testele Edit Mode](Assets/Editor/VoyageSoulsTests.cs) verifică limitele și prevenirea plăților duplicate.
 
 ## Faza 3 — Magazinul dintre valuri
 

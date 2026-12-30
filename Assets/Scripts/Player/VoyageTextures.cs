@@ -2,6 +2,46 @@ using UnityEngine;
 
 internal static class VoyageTextures
 {
+    private static Texture2D soul;
+
+    internal static Texture2D Soul()
+    {
+        if (soul) return soul;
+        // A sea spirit with a curling flame and a dark rim for both HUD backgrounds.
+        string[] rows =
+        {
+            "............##......",
+            "..........##b#......",
+            ".........#bt#.......",
+            ".......##btt#.......",
+            ".....##bttwt##......",
+            "....#bttwwwwtt##....",
+            "...#btwwwwwwwwtt#...",
+            "...#twwwwwwwwwwt#...",
+            "..#btwwwwwwwwwwtb#..",
+            "..#btww##wwww##tb#..",
+            "..#btww##wwww##tb#..",
+            "..#bttw##wwww##tb#..",
+            "..#bbttwwwwwwwwtb#..",
+            "..#bbttttwwwwtttb#..",
+            ".#bbtttttttttttb#...",
+            ".#btttbbtttbbttb#...",
+            "#btbb###btb##btb#...",
+            "###....#bb#..#bb#...",
+            "........##....###...",
+            "...................."
+        };
+        soul = Bake("Soul", 20, 20, (x, y) => rows[19 - (int)y][(int)x] switch
+        {
+            '#' => new Color32(18, 19, 52, 255),
+            'b' => new Color32(18, 126, 166, 255),
+            't' => new Color32(43, 246, 213, 255),
+            'w' => new Color32(209, 255, 246, 255),
+            _ => Color.clear
+        });
+        return soul;
+    }
+
     private static Texture2D Bake(string name, int w, int h, System.Func<float, float, Color> sample)
     {
         var texture = new Texture2D(w, h, TextureFormat.RGBA32, true)

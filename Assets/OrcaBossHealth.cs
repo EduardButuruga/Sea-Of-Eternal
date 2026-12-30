@@ -90,6 +90,7 @@ public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
         if (isDead) return;
 
         isDead = true;
+        WaveManager.Instance?.RecordBossKill();
 
         if (playerXp != null)
         {

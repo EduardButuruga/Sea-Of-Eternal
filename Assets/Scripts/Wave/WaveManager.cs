@@ -61,10 +61,16 @@ public class WaveManager : MonoBehaviour
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
         public VoyageGold Gold { get; } = new();
+        public VoyageSouls Souls { get; } = new(CoinManager.instance.Souls);
         public int Experience, Cards, HealthLost;
     }
 
     public VoyageTotals Run { get; private set; }
+
+    public void RecordBossKill()
+    {
+        Run?.Souls.RecordBossKill(currentWave + 1);
+    }
 
     public void StartWaves()
     {
@@ -120,6 +126,7 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
+            Run.Souls.CompleteWave(currentWave + 1);
             bossSpawned = false;
             isBossWave = false;
             if (currentWave == waves.Count - 1)
@@ -219,6 +226,7 @@ public class WaveManager : MonoBehaviour
 
     public void FinishVoyage()
     {
+        Run?.Souls.Finish(false);
         Run?.Gold.Close();
         Run = null;
     }
