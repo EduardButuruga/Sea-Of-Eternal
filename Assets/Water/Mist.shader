@@ -67,8 +67,10 @@ Shader "Hidden/Sea/Mist"
                 cold = lerp(cold,scene.rgb,.65*light);
                 float3 mist = lerp(float3(.038,.065,.09),float3(.16,.214,.245),density);
                 cold = lerp(cold,mist,fog*(1-.45*light));
-                float3 sunny = scene.rgb*float3(1.19,1.08,.84);
-                sunny += float3(.064,.042,.009)*saturate(.6+uv.y-.45*uv.x);
+                float sunlight = saturate(.6+uv.y-.45*uv.x);
+                float3 sunny = scene.rgb*float3(1.19,1.08,.84) + float3(.064,.042,.009)*sunlight;
+                // Above breeze intensity, soften the warm cast without dimming the scene.
+                sunny = lerp(sunny,scene.rgb*1.08+.044*sunlight,.25*smoothstep(.68,1,_Weather.w));
                 cold = lerp(cold,sunny,_Weather.w);
                 float night = _VoyageSky.x;
                 float dawn = _VoyageSky.y;
