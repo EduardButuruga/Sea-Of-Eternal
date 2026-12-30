@@ -13,10 +13,10 @@ public class MusicManager : MonoBehaviour
     const float FadeSeconds = 2f;
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
-    AudioClip[] playlist, ambience;
+    AudioClip[] ambience;
     AudioClip sinking;
     AudioSource current, previous, weather, wrecks;
-    int track, lastSound = -1;
+    int lastSound = -1;
     float fade, nextSound, nextWreck, duckUntil;
     float previousGain;
 
@@ -24,10 +24,6 @@ public class MusicManager : MonoBehaviour
 
     void Start()
     {
-        playlist = new[]
-        {
-            seaMusic, Load("MoonlitPursuit"), Load("Fogbound"), Load("TradeWinds"), Load("RedPennant")
-        };
         ambience = new[] { Load("Surf"), Load("Wind"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
         foreach (var wave in waveManager.waves)
@@ -78,9 +74,7 @@ public class MusicManager : MonoBehaviour
             if (boss && themes.TryGetValue(boss, out var theme) && theme) return theme;
             return bossMusic;
         }
-        if (current.clip == playlist[track] && current.time >= current.clip.length - FadeSeconds)
-            track = (track + 1) % playlist.Length;
-        return playlist[track];
+        return seaMusic;
     }
 
     void Play(AudioClip clip)
@@ -96,11 +90,7 @@ public class MusicManager : MonoBehaviour
     void Update()
     {
         var clip = DesiredTrack();
-        if (clip != current.clip)
-        {
-            if (current.clip == playlist[track]) track = (track + 1) % playlist.Length;
-            Play(clip);
-        }
+        if (clip != current.clip) Play(clip);
         fade = Mathf.MoveTowards(fade, 1, Time.unscaledDeltaTime / FadeSeconds);
         float volume = audioSource.volume * (Time.time < duckUntil ? .35f : 1f);
         current.volume = volume * fade;
