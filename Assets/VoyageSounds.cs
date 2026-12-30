@@ -32,7 +32,8 @@ public sealed class VoyageSounds : MonoBehaviour
         }
     }
 
-    Cue hull, splash, damage, coin;
+    Cue hull, splash, damage, coin, menu, purchase;
+    AudioSource cardSound;
     Transform listener;
 
     public void Initialize(Transform player, AudioManager settings)
@@ -42,6 +43,11 @@ public sealed class VoyageSounds : MonoBehaviour
         splash = new Cue(gameObject, settings, "ShotSplash", .15f, .18f);
         damage = new Cue(gameObject, settings, "HullDamage", .36f, .15f);
         coin = new Cue(gameObject, settings, "Doubloon", .18f, .075f);
+        menu = new Cue(gameObject, settings, "MenuClick", .22f, .04f);
+        purchase = new Cue(gameObject, settings, "PortUpgrade", .26f, .08f);
+        cardSound = gameObject.AddComponent<AudioSource>();
+        cardSound.playOnAwake = false;
+        if (settings) settings.sfxSources.Add(cardSound);
         Current = this;
     }
 
@@ -54,4 +60,15 @@ public sealed class VoyageSounds : MonoBehaviour
     public void SplashDown(Vector2 position) => splash.Play(position.x - listener.position.x);
     public void TakeDamage() => damage.Play();
     public void CollectCoin() => coin.Play();
+    public void MenuClick() => menu.Play();
+    public void Purchase() => purchase.Play();
+
+    public void SelectCard(Card card)
+    {
+        var clip = Resources.Load<AudioClip>("Voyage/Card" + card.RarityLabel);
+        if (!clip) return;
+        // A new choice replaces the previous flourish while the game is paused.
+        cardSound.Stop();
+        cardSound.PlayOneShot(clip, .24f);
+    }
 }

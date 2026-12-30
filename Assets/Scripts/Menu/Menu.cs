@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Menu : MonoBehaviour
 {
@@ -8,10 +9,19 @@ public class Menu : MonoBehaviour
 
     void Start()
     {
+        BindClicks(mainMenuUI);
+        BindClicks(pauseMenuUI);
+        BindClicks(settingsUI);
         mainMenuUI.SetActive(true);
         pauseMenuUI.SetActive(false);
         settingsUI.SetActive(false);
         Time.timeScale = 0f;
+    }
+
+    static void BindClicks(GameObject panel)
+    {
+        foreach (var button in panel.GetComponentsInChildren<Button>(true))
+            button.onClick.AddListener(() => VoyageSounds.Current?.MenuClick());
     }
 
     void Update()

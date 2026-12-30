@@ -48,10 +48,7 @@ public class RewardSelection : MonoBehaviour
             rewardDescriptions[i].text = randomCards[i].description;
             rewardButtons[i].image.sprite = randomCards[i].icon;
             names[i].text = randomCards[i].cardName;
-            if (randomCards[i].name == "demonic")
-                rarity[i].text = "Demonic";
-            else
-                rarity[i].text = randomCards[i].rarity.ToString();
+            rarity[i].text = randomCards[i].RarityLabel;
             
             int index = i;
             rewardButtons[i].onClick.RemoveAllListeners();
@@ -61,6 +58,8 @@ public class RewardSelection : MonoBehaviour
 
     public void SelectReward(Card selectedCard)
     {
+        if (selectedCard && currentChosenCard != selectedCard)
+            VoyageSounds.Current?.SelectCard(selectedCard);
         currentChosenCard = selectedCard;
         cardChosen = true;
     }

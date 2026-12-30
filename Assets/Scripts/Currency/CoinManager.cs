@@ -32,6 +32,7 @@ public class CoinManager : MonoBehaviour
     public void AddCoin(int amount)
     {
         coins += amount;
+        if (amount < 0) VoyageSounds.Current?.Purchase();
         UpdateCoinText();
     }
 

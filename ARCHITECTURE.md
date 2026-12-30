@@ -38,6 +38,10 @@ La distrugerea unei nave inamice, Die apelează ShipMotion.Sink o singură dată
 
 La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pescăruși. Shipwreck.Begin anunță scufundarea. Verifică dacă scufundarea jucătorului reduce muzica timp de patru secunde și dacă glisorul de efecte controlează atât ambianța, cât și epavele.
 
+Menu.Start conectează butoanele din meniul principal, pauză și opțiuni la MenuClick. CoinManager.AddCoin redă PortUpgrade când o achiziție scade soldul. Verifică dacă o încercare fără fonduri rămâne silențioasă.
+
+La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pentru text, cât și pentru sunetul din `Assets/Music/Resources/Voyage`. Testează CardCommon, CardRare, CardEpic, CardLegendary și CardDemonic cu jocul în pauză. Cărțile cu numele intern `demonic` au sunet propriu chiar dacă raritatea serializată este Legendary. Confirmarea nu repetă sunetul.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
