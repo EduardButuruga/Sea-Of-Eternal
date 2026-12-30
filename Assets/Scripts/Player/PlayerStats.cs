@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum BonusSource { Voyage, Equipment, Temporary }
+public enum BonusSource { Voyage, Equipment, Temporary, Card }
 
 public enum ShipStat
 {
@@ -52,6 +52,7 @@ public class PlayerStats : ShipStats
 {
     public PlayerStatsPort permanentStats;
     public int rerolls = 2;
+    private int departureRerolls;
 
     private readonly List<StatBonus> bonuses = new();
     public float DamageTakenMultiplier { get; private set; } = 1f;
@@ -62,6 +63,7 @@ public class PlayerStats : ShipStats
     {
         if (InVoyage) return;
         permanentStats.CopyFrom(this);
+        departureRerolls = rerolls;
         InVoyage = true;
     }
 
@@ -69,6 +71,7 @@ public class PlayerStats : ShipStats
     {
         if (!InVoyage) return;
         bonuses.Clear();
+        rerolls = departureRerolls;
         DamageTakenMultiplier = 1f;
         CopyFrom(permanentStats);
         InVoyage = false;

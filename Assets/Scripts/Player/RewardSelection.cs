@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +22,9 @@ public class RewardSelection : MonoBehaviour
     public StateOfUI stateOfUI;
     private PlayerHealth health;
     private Card currentChosenCard;
+    private List<Card> offered;
+    private float previousSpeed;
+    private WaveManager.VoyageTotals voyage;
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
@@ -35,25 +36,44 @@ public class RewardSelection : MonoBehaviour
         }
         screens.Build(this);
         health = playerXP.GetComponent<PlayerHealth>();
-        health.VoyageEnded += screens.ShowReport;
+        health.VoyageEnded += EndSelection;
         rewardPanel.SetActive(false);
     }
 
     private void OnDestroy()
     {
-        if (health) health.VoyageEnded -= screens.ShowReport;
+        if (health) health.VoyageEnded -= EndSelection;
+    }
+
+    private void EndSelection(PlayerHealth player)
+    {
+        if (offered != null) CloseSelection();
+        screens.ShowReport(player);
     }
 
     public void ShowRewardSelection()
     {
+        if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return;
+        var choices = Draw();
+        if (choices.Count == 0) return;
+        previousSpeed = Time.timeScale;
+        voyage = WaveManager.Instance.Run;
         rewardPanel.SetActive(true);
-        cardChosen = false;
+        rewardPanel.transform.SetAsLastSibling();
         stateOfUI.SetLvlInterfaceTrue();
         Time.timeScale = 0f;
+        ShowCards(choices);
+    }
 
+    private List<Card> Draw() =>
+        cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
+
+    private void ShowCards(List<Card> randomCards)
+    {
+        offered = randomCards;
+        cardChosen = false;
         currentChosenCard = null;
         cardViews ??= new CardButtonBehavior[rewardButtons.Length];
-        List<Card> randomCards = cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
 
         screens.Offer(this, randomCards.Count);
         screens.Highlight(names, -1);
@@ -61,30 +81,32 @@ public class RewardSelection : MonoBehaviour
         {
             rewardButtons[i].gameObject.SetActive(i < randomCards.Count);
             if (i >= randomCards.Count) continue;
-            rewardDescriptions[i].text = randomCards[i].description;
+            rewardDescriptions[i].text = randomCards[i].Preview(playerStats);
             screens.ShowCard(i, randomCards[i], rarity[i]);
             if (!cardViews[i])
                 cardViews[i] = rewardButtons[i].gameObject.AddComponent<CardButtonBehavior>();
             cardViews[i].ShowOffer();
             names[i].text = randomCards[i].cardName;
-            rarity[i].text = randomCards[i].RarityLabel;
+            rarity[i].text = $"{randomCards[i].RarityLabel}   /   {randomCards[i].Target}";
             
             int index = i;
             rewardButtons[i].onClick.RemoveAllListeners();
             rewardButtons[i].onClick.AddListener(() =>
             {
                 SelectReward(randomCards[index]);
-                screens.Highlight(names, index);
-                foreach (var view in cardViews)
-                    if (view) view.SetSelection(view == cardViews[index]);
             });
         }
     }
 
     public void SelectReward(Card selectedCard)
     {
-        if (selectedCard && currentChosenCard != selectedCard)
+        if (offered == null || !offered.Contains(selectedCard)) return;
+        if (currentChosenCard != selectedCard)
             VoyageSounds.Current?.SelectCard(selectedCard);
+        int index = offered.IndexOf(selectedCard);
+        screens.Highlight(names, index);
+        foreach (var view in cardViews)
+            if (view) view.SetSelection(view == cardViews[index]);
         currentChosenCard = selectedCard;
         cardChosen = true;
         confirmButton.interactable = true;
@@ -92,24 +114,39 @@ public class RewardSelection : MonoBehaviour
 
     public void Confirm()
     {
-        if(cardChosen)
+        if (!cardChosen || offered == null || voyage != WaveManager.Instance?.Run) return;
+        var card = currentChosenCard;
+        if (!CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats))
         {
-            cardChosen = false;
-            currentChosenCard.ApplyEffect(playerStats);
-            if (WaveManager.Instance?.Run is { } run) run.Cards++;
-            CardConfirmed?.Invoke(currentChosenCard);
-            stateOfUI.SetGameTrue();
-            rewardPanel.SetActive(false);
-            Time.timeScale = 1f;
+            var choices = Draw();
+            if (choices.Count > 0) ShowCards(choices);
+            else CloseSelection();
+            return;
         }
+        if (!card.ApplyEffect(playerStats)) return;
+        voyage.Cards++;
+        CloseSelection();
+        CardConfirmed?.Invoke(card);
+    }
+
+    private void CloseSelection()
+    {
+        offered = null;
+        voyage = null;
+        currentChosenCard = null;
+        cardChosen = false;
+        confirmButton.interactable = false;
+        stateOfUI.SetGameTrue();
+        rewardPanel.SetActive(false);
+        Time.timeScale = previousSpeed;
     }
 
     public void Reroll()
     {
-        if(playerStats.rerolls > 0)
-        {
-            playerStats.rerolls--;
-            ShowRewardSelection();
-        }
+        if (offered == null || voyage != WaveManager.Instance?.Run || playerStats.rerolls <= 0) return;
+        var choices = Draw();
+        if (choices.Count == 0) return;
+        playerStats.rerolls--;
+        ShowCards(choices);
     }
 }

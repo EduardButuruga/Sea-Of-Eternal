@@ -13,114 +13,107 @@ public class Card : ScriptableObject
     public string RarityLabel => name == "demonic" ? "Demonic" : rarity.ToString();
     public Sprite icon;
     public CardCategory category;
-    public Card(string name, string desc, float eff, CardRarity rar, Sprite icn, CardCategory cat)
+
+    public string Target => category switch
     {
-        cardName = name;
-        description = desc;
-        effect = eff;
-        rarity = rar;
-        icon = icn;
-        category = cat;
-    }
-    public void ApplyEffect(PlayerStats playerStats)
+        CardCategory.HandCannon => "Hand cannon",
+        CardCategory.DoubleCannon => "Side cannons",
+        CardCategory.Barrel => "Barrels",
+        _ => "Ship"
+    };
+
+    // The preview and the applied bonuses share the same amounts, including demonic costs.
+    private readonly struct Change
     {
-        Debug.Log(effect);
-        Debug.Log(playerStats);
-        switch (cardName)
-        {//TO DO: De luat fiecare fisier la rand si scris codul pentru fiecare in parte
-            case "Stone Skin":
-                playerStats.IncreaseArmor(effect);
-                break;
-            case "Painful Tastes":
-                playerStats.IncreaseArmor(effect);
-                playerStats.IncreaseMaxHealth(-20);
-                break;
-            case "Barrel Mania":
-                playerStats.IncreaseBarrelCooldown(-effect);
-                break;
-            case "Barrel DMG":
-                playerStats.IncreaseBarrelDamage(effect);
-                break;
-            case "Bomba Range":
-                playerStats.IncreaseBarrelExplosionRadius(effect);
-                break;
-            case "Huge Cannons":
-                playerStats.IncreaseDmgMultiplier(effect);
-                break;
-            case "Hell Cannons":
-                playerStats.IncreaseDmgMultiplier(effect);
-                playerStats.IncreaseMaxHealth(-20);
-                playerStats.IncreaseMoveSpeed(-40);
-                break;
-            case "Polished pipe":
-                playerStats.IncreaseDoubleCannonAttackSpeed(effect);
-                break;
-            case "Ball Speed":
-                playerStats.IncreaseDoubleCannonCannonballSpeed(effect);
-                break;
-            case "Multi Cannon":
-                playerStats.IncreaseDoubleCannonBulletsPerSide((int)effect);
-                break;
-            case "Fine pipe":
-                playerStats.IncreaseDoubleCannonCriticalStrikeChance(effect);
-                break;
-            case "Ship Destroyer":
-                playerStats.IncreaseDoubleCannonCriticalDamageMultiplier(effect);
-                break;
-            case "Sharp Eyes":
-                playerStats.IncreaseDoubleCannonDamage(effect);
-                break;
-            case "FASTERRR":
-                playerStats.IncreaseHandCannonAttackSpeed(effect);
-                break;
-            case "XLR8":
-                playerStats.IncreaseHandCannonCannonballSpeed(effect);
-                break;
-            case "Fire balls":
-                playerStats.IncreaseHandCannonCriticalStrikeChance(effect);
-                break;
-            case "Heavy Balls":
-                playerStats.IncreaseHandCannonCriticalDamageMultiplier(effect);
-                break;
-            case "OneManArmy":
-                playerStats.IncreaseHandCannonDamage(effect);
-                break;
-            case "Scorbut Imunity":
-                playerStats.IncreaseMaxHealth((int)effect);
-                break;
-            case "Hell Gambler":
-                playerStats.IncreaseMaxHealth((int)effect);
-                playerStats.IncreaseLuck(-150);
-                break;
-            case "Quicksilver":
-                playerStats.IncreaseLifeRegen((int)effect);
-                break;
-            case "Blood Bag":
-                playerStats.IncreaseLifeRegen((int)effect);
-                playerStats.IncreaseMoveSpeed(-40);
-                break;
-            case "Rabbit's Paw":
-                playerStats.IncreaseLuck(effect);
-                break;
-            case "Lucky Pact":
-                playerStats.IncreaseLuck(effect);
-                playerStats.IncreaseMaxHealth(-20);
-                break;
-            case "HyperEngine":
-                playerStats.IncreaseMoveSpeed(effect);
-                break;
-            case "IShowSpeed":
-                playerStats.IncreaseMoveSpeed(effect);
-                playerStats.IncreaseMaxHealth(-20);
-                break;
-            case "Fast Learner":
-                playerStats.IncreaseXpMultiplier(effect);
-                break;
-            case "Black Magic":
-                playerStats.IncreaseXpMultiplier(effect);
-                playerStats.IncreaseMoveSpeed(-40);
-                playerStats.IncreaseMaxHealth(-40);
-                break;
+        public readonly ShipStat Stat;
+        public readonly float Amount;
+        private readonly string label;
+        private readonly float before;
+
+        public Change(ShipStat stat, string label, float before, float amount)
+        {
+            Stat = stat;
+            this.label = label;
+            this.before = before;
+            Amount = amount;
         }
+
+        public override string ToString()
+        {
+            float after = before + Amount;
+            return Stat switch
+            {
+                ShipStat.DoubleCannonCriticalStrikeChance or ShipStat.HandCannonCriticalStrikeChance
+                    => $"{label}  {before * 100:0.#}% to {Mathf.Min(1, after) * 100:0.#}%",
+                ShipStat.MaxHealth => $"{label}  {before} to {Mathf.Max(1, after)}",
+                ShipStat.MoveSpeed => $"{label}  {before:0.##} to {Mathf.Max(3, after):0.##}",
+                ShipStat.BarrelCooldown => $"{label}  {before:0.##}s to {Mathf.Max(.5f, after):0.##}s",
+                _ => $"{label}  {before:0.##} to {after:0.##}"
+            };
+        }
+    }
+
+    private Change Primary(PlayerStats p) => cardName switch
+    {
+        "Stone Skin" or "Painful Tastes" => new(ShipStat.Armor, "Armor", p.armor, effect),
+        "Barrel Mania" => new(ShipStat.BarrelCooldown, "Cooldown", p.barrelCooldown, -effect),
+        "Barrel DMG" => new(ShipStat.BarrelDamage, "Damage", p.BarrelDamage, effect),
+        "Bomba Range" => new(ShipStat.BarrelExplosionRadius, "Blast radius", p.BarrelExplosionRadius, effect),
+        "Huge Cannons" or "Hell Cannons" => new(ShipStat.DmgMultiplier, "Damage multiplier", p.dmgMultiplier, effect),
+        "Polished pipe" => new(ShipStat.DoubleCannonAttackSpeed, "Fire rate", p.attackSpeed, effect),
+        "Ball Speed" => new(ShipStat.DoubleCannonCannonballSpeed, "Shot speed", p.cannonballSpeed, effect),
+        "Multi Cannon" => new(ShipStat.DoubleCannonBulletsPerSide, "Shots per side", p.bulletsPerSide, (int)effect),
+        "Fine pipe" => new(ShipStat.DoubleCannonCriticalStrikeChance, "Crit chance", p.criticalStrikeChance, effect),
+        "Ship Destroyer" => new(ShipStat.DoubleCannonCriticalDamageMultiplier, "Crit multiplier", p.criticalDamageMultiplier, effect),
+        "Sharp Eyes" => new(ShipStat.DoubleCannonDamage, "Damage", p.damage, effect),
+        "FASTERRR" => new(ShipStat.HandCannonAttackSpeed, "Fire rate", p.HandCannonAttackSpeed, effect),
+        "XLR8" => new(ShipStat.HandCannonCannonballSpeed, "Shot speed", p.HandCannonCannonballSpeed, effect),
+        "Fire balls" => new(ShipStat.HandCannonCriticalStrikeChance, "Crit chance", p.HandCannonCriticalStrikeChance, effect),
+        "Heavy Balls" => new(ShipStat.HandCannonCriticalDamageMultiplier, "Crit multiplier", p.HandCannonCriticalDamageMultiplier, effect),
+        "OneManArmy" => new(ShipStat.HandCannonDamage, "Damage", p.HandCannonDamage, effect),
+        "Scorbut Imunity" or "Hell Gambler" => new(ShipStat.MaxHealth, "Max HP", p.maxHealth, (int)effect),
+        "Quicksilver" or "Blood Bag" => new(ShipStat.LifeRegen, "HP per second", p.lifeRegen, (int)effect),
+        "Rabbit's Paw" or "Lucky Pact" => new(ShipStat.Luck, "Luck", p.luck, effect),
+        "HyperEngine" or "IShowSpeed" => new(ShipStat.MoveSpeed, "Speed", p.moveSpeed, effect),
+        "Fast Learner" or "Black Magic" => new(ShipStat.XpMultiplier, "XP multiplier", p.xpMultiplier, effect),
+        _ => default
+    };
+
+    private System.Collections.Generic.IEnumerable<Change> Changes(PlayerStats p)
+    {
+        yield return Primary(p);
+        if (cardName is "Painful Tastes" or "Hell Cannons" or "Lucky Pact" or "IShowSpeed" or "Black Magic")
+            yield return new Change(ShipStat.MaxHealth, "Max HP", p.maxHealth, cardName == "Black Magic" ? -40 : -20);
+        if (cardName is "Hell Cannons" or "Blood Bag" or "Black Magic")
+            yield return new Change(ShipStat.MoveSpeed, "Speed", p.moveSpeed, -40);
+        if (cardName == "Hell Gambler")
+            yield return new Change(ShipStat.Luck, "Luck", p.luck, -150);
+    }
+
+    public string Preview(PlayerStats stats) => string.Join("\n", Changes(stats));
+
+    public bool CanApply(PlayerStats stats)
+    {
+        if (!stats || !stats.InVoyage || stats.currentHealth <= 0) return false;
+        var change = Primary(stats);
+        if (change.Amount == 0) return false;
+        return change.Stat switch
+        {
+            ShipStat.Luck => stats.luck < 1000,
+            ShipStat.HandCannonCriticalDamageMultiplier => stats.HandCannonCriticalStrikeChance > 0,
+            ShipStat.HandCannonCriticalStrikeChance => stats.HandCannonCriticalStrikeChance < 1,
+            ShipStat.DoubleCannonCriticalDamageMultiplier => stats.criticalStrikeChance > 0,
+            ShipStat.DoubleCannonCriticalStrikeChance => stats.criticalStrikeChance < 1,
+            ShipStat.BarrelCooldown => stats.barrelCooldown > .5f,
+            _ => true
+        };
+    }
+
+    public bool ApplyEffect(PlayerStats stats)
+    {
+        if (!CanApply(stats)) return false;
+        foreach (var change in Changes(stats))
+            stats.AddBonus(change.Stat, change.Amount, BonusSource.Card);
+        return true;
     }
 }

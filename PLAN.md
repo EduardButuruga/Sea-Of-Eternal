@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 15/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează cărțile de statistici în etapa 16. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 16/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează tipurile de cufere în etapa 17. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -75,7 +75,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 4 — Cuferele și cărțile
 
-- [ ] **16. Cărți de statistici.** Adaptează efectele actuale pentru expediție și păstrează filtrele de compatibilitate.
+- [x] **16. Cărți de statistici.** Cele 76 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Cuferele vor deschide selecția în etapele 19–20.
 - [ ] **17. Tipuri de cufere.** Definește Wood, Iron, Gold și Legendary, cu prețuri și rarități minime distincte.
 - [ ] **18. Recompense.** Calibrează probabilitățile și influența Luck. Verifică garanțiile inclusiv când lipsesc cărți eligibile.
 - [ ] **19. Cufere plutitoare.** Integrează apariția pe apă și recuperarea cu harponul, fără a bloca finalul valului.

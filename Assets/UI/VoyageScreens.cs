@@ -29,10 +29,11 @@ public sealed class VoyageScreens
     {
         var root = rewards.rewardPanel.transform;
         Shade(root.GetComponent<Image>());
-        var banner = Add<Image>(root, "Level banner");
+        var banner = Add<Image>(root, "Card banner");
         Place(banner, 0, 336, 790, 94);
         Frame(banner, .88f, parchment);
-        heading = Label(banner.transform, "Level", 0, 0, 690, 70, 49, Ink);
+        heading = Label(banner.transform, "Card choice", 0, 13, 690, 50, 44, Ink);
+        Label(banner.transform, "Duration", 0, -23, 680, 32, 25, GreenInk).text = "Lasts until you return to port";
         var buttons = rewards.rewardButtons;
         tokens = new RawImage[buttons.Length];
         rules = new Image[buttons.Length];
@@ -177,7 +178,7 @@ public sealed class VoyageScreens
 
     public void Offer(RewardSelection rewards, int offered)
     {
-        heading.text = $"Level {rewards.playerXP.currentLevel}   •   Choose a card";
+        heading.text = "Choose a voyage card";
         int left = rewards.playerStats.rerolls;
         count.text = $"Reroll ({left})";
         reroll.interactable = left > 0;

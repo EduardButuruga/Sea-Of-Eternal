@@ -10,9 +10,9 @@ public class CardDatabase : ScriptableObject
     {
         var pool = allCards.FindAll(card => card != null && IsAvailable(card, unlocks, toggles, stats));
         var rewards = new List<Card>();
-        int weaponCount = (unlocks.isHandCannonUnlocked && toggles.HandCannon.isOn ? 1 : 0)
-            + (unlocks.isDoubleCannonUnlocked && toggles.DoubleCannon.isOn ? 1 : 0)
-            + (unlocks.isBarrelUnlocked && toggles.Barrel.isOn ? 1 : 0);
+        int weaponCount = 0;
+        foreach (var type in new[] { CardCategory.HandCannon, CardCategory.DoubleCannon, CardCategory.Barrel })
+            if (Equipped(type, unlocks, toggles)) weaponCount++;
         while (rewards.Count < count && pool.Count > 0)
         {
             CardRarity rarity = RollRarity(luck);
@@ -35,28 +35,20 @@ public class CardDatabase : ScriptableObject
         return rewards;
     }
 
-    private static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
-    {
-        if ((card.cardName == "Rabbit's Paw" || card.cardName == "Lucky Pact") && stats.luck >= 1000f) return false;
-        if (card.cardName == "Heavy Balls" && stats.HandCannonCriticalStrikeChance <= 0f) return false;
-        if (card.cardName == "Fire balls" && stats.HandCannonCriticalStrikeChance >= 1f) return false;
-        if (card.cardName == "Ship Destroyer" && stats.criticalStrikeChance <= 0f) return false;
-        if (card.cardName == "Fine pipe" && stats.criticalStrikeChance >= 1f) return false;
-        if (card.cardName == "Barrel Mania" && stats.barrelCooldown <= 0.5f) return false;
+    public static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
+        => card && card.CanApply(stats) && Equipped(card.category, unlocks, toggles);
 
-        switch (card.category)
+    private static bool Equipped(CardCategory category, WeaponUnlocks unlocks, checkboxCtrl toggles)
+    {
+        if (category == CardCategory.OverallStats) return true;
+        if (!unlocks || !toggles) return false;
+        return category switch
         {
-            case CardCategory.OverallStats:
-                return true;
-            case CardCategory.HandCannon:
-                return unlocks.isHandCannonUnlocked && toggles.HandCannon.isOn;
-            case CardCategory.DoubleCannon:
-                return unlocks.isDoubleCannonUnlocked && toggles.DoubleCannon.isOn;
-            case CardCategory.Barrel:
-                return unlocks.isBarrelUnlocked && toggles.Barrel.isOn;
-            default:
-                return false;
-        }
+            CardCategory.HandCannon => unlocks.isHandCannonUnlocked && toggles.HandCannon && toggles.HandCannon.isOn,
+            CardCategory.DoubleCannon => unlocks.isDoubleCannonUnlocked && toggles.DoubleCannon && toggles.DoubleCannon.isOn,
+            CardCategory.Barrel => unlocks.isBarrelUnlocked && toggles.Barrel && toggles.Barrel.isOn,
+            _ => false
+        };
     }
 
     private static CardRarity RollRarity(float luck)

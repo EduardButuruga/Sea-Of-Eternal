@@ -1,0 +1,122 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class VoyageCardTests
+{
+    private PlayerStats stats;
+    private CardDatabase catalog;
+    private WeaponUnlocks unlocks;
+    private checkboxCtrl equipped;
+
+    [SetUp]
+    public void SetUp()
+    {
+        catalog = AssetDatabase.LoadAssetAtPath<CardDatabase>("Assets/Cards/CardDatabase.asset");
+        var ship = new GameObject("Test ship");
+        stats = ship.AddComponent<PlayerStats>();
+        stats.permanentStats = ship.AddComponent<PlayerStatsPort>();
+        stats.currentHealth = stats.maxHealth = 50;
+        stats.moveSpeed = 30;
+        unlocks = ship.AddComponent<WeaponUnlocks>();
+        equipped = ship.AddComponent<checkboxCtrl>();
+        equipped.HandCannon = Slot("Hand cannon");
+        equipped.DoubleCannon = Slot("Side cannons");
+        equipped.Barrel = Slot("Barrels");
+    }
+
+    private Toggle Slot(string title)
+    {
+        var slot = new GameObject(title, typeof(RectTransform), typeof(Toggle)).GetComponent<Toggle>();
+        slot.transform.SetParent(stats.transform);
+        slot.isOn = true;
+        return slot;
+    }
+
+    [TearDown]
+    public void TearDown() => Object.DestroyImmediate(stats.gameObject);
+
+    private Card Find(string title) => catalog.allCards.First(c => c.cardName == title);
+
+    [Test]
+    public void AllCatalogEffectsApplyOnlyAtSeaAndResetInPort()
+    {
+        Assert.AreEqual(76, catalog.allCards.Count);
+        var fields = typeof(ShipStats).GetFields();
+        var initial = fields.Select(f => f.GetValue(stats)).ToArray();
+        foreach (var card in catalog.allCards)
+        {
+            Assert.False(card.ApplyEffect(stats));
+            stats.BeginVoyage();
+            StringAssert.Contains(" to ", card.Preview(stats));
+            Assert.True(card.ApplyEffect(stats), card.cardName);
+            Assert.False(initial.SequenceEqual(fields.Select(f => f.GetValue(stats))), card.cardName);
+            Assert.True(initial.SequenceEqual(fields.Select(f => f.GetValue(stats.permanentStats))), card.cardName);
+            stats.CopyStatsFromPermanent();
+            Assert.True(initial.SequenceEqual(fields.Select(f => f.GetValue(stats))), card.cardName);
+        }
+    }
+
+    [Test]
+    public void DemonicPenaltiesRespectFloorsAndSurviveEquipmentRemoval()
+    {
+        stats.BeginVoyage();
+        var equipment = stats.AddBonus(ShipStat.Armor, 4, BonusSource.Equipment);
+        var magic = Find("Black Magic");
+        StringAssert.Contains("Max HP  50 to 10", magic.Preview(stats));
+        StringAssert.Contains("Speed  30 to 3", magic.Preview(stats));
+        Assert.True(magic.ApplyEffect(stats));
+        Assert.True(Find("Painful Tastes").ApplyEffect(stats));
+        stats.RemoveBonus(equipment);
+        Assert.AreEqual(50, stats.armor);
+        Assert.AreEqual(1, stats.maxHealth);
+        Assert.AreEqual(1, stats.currentHealth);
+        Assert.AreEqual(3, stats.moveSpeed);
+        Assert.AreEqual(5, stats.xpMultiplier);
+        stats.rerolls--;
+        stats.CopyStatsFromPermanent();
+        Assert.AreEqual(2, stats.rerolls);
+    }
+
+    [Test]
+    public void LockedOrUncheckedWeaponsAreExcludedAndMixedOffersHaveDistinctNames()
+    {
+        stats.BeginVoyage();
+        unlocks.isHandCannonUnlocked = unlocks.isDoubleCannonUnlocked = true;
+        equipped.DoubleCannon.isOn = false;
+        Assert.False(CardDatabase.IsAvailable(Find("Sharp Eyes"), unlocks, equipped, stats));
+        Assert.False(CardDatabase.IsAvailable(Find("Barrel DMG"), unlocks, equipped, stats));
+        Assert.True(CardDatabase.IsAvailable(Find("OneManArmy"), unlocks, equipped, stats));
+        equipped.DoubleCannon.isOn = true;
+        for (int i = 0; i < 50; i++)
+        {
+            var cards = catalog.GetRandomCards(3, i * 20, unlocks, equipped, stats);
+            Assert.AreEqual(3, cards.Select(c => c.cardName).Distinct().Count());
+            Assert.True(cards.Any(c => c.category == CardCategory.OverallStats));
+            Assert.True(cards.Any(c => c.category != CardCategory.OverallStats));
+            Assert.False(cards.Any(c => c.category == CardCategory.Barrel));
+        }
+    }
+
+    [Test]
+    public void CritLuckAndCooldownUseLiveLimits()
+    {
+        stats.BeginVoyage();
+        stats.luck = 1000;
+        stats.HandCannonCriticalStrikeChance = stats.criticalStrikeChance = 0;
+        foreach (string name in new[] { "Lucky Pact", "Rabbit's Paw", "Heavy Balls", "Ship Destroyer" })
+            Assert.False(Find(name).CanApply(stats));
+        stats.HandCannonCriticalStrikeChance = stats.criticalStrikeChance = .99f;
+        stats.barrelCooldown = 1;
+        foreach (string name in new[] { "Fire balls", "Fine pipe", "Barrel Mania" })
+        {
+            Assert.True(Find(name).ApplyEffect(stats));
+            Assert.False(Find(name).CanApply(stats));
+        }
+        Assert.AreEqual(.5f, stats.barrelCooldown);
+        Assert.AreEqual(1, stats.HandCannonCriticalStrikeChance);
+        Assert.AreEqual(1, stats.criticalStrikeChance);
+    }
+}
