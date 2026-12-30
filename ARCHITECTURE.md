@@ -8,6 +8,8 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 În `Assets/Water/SeaNoise.cginc`, funcția seaGust sincronizează intensitatea vignetării și a particulelor de vânt din Mist cu spuma de pe creste din Swells. Ceața se îndesește spre margini, iar sursele de lumină își păstrează culorile calde.
 
+Mist desenează ploaia în două straturi care se deplasează cu viteze diferite. Funcția seaLightning controlează simultan lumina fulgerelor în ceață și reflexiile de pe valuri. Efectele folosesc timpul jocului și se opresc la pauză.
+
 La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile statice din Bounds într-o textură. Swells și TidalSand folosesc aceeași funcție din `Assets/Water/Surf.cginc` pentru crestele care se sparg pe nisip și apa care se retrage. TidalSand estompează marginea nisipului și calculează umezeala după poziția anterioară a valului. AuxiliarObjects emite spumă din sistemul de particule al navei în funcție de distanța parcursă, în coordonate globale.
 
 Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Cele opt vederi folosesc pixel art cu blocuri de 2 × 2 pixeli, filtrare Point și compresia dezactivată. Păstrează dimensiunile fiecărui PNG, pivotul, referințele și poziția vergii la actualizarea graficii.

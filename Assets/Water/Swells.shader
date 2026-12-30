@@ -46,6 +46,7 @@ Shader "Sea/Swells"
                            * (1-smoothstep(.04,.46,abs(slope+.15)));
                 sea += float3(.15,.31,.33)*glint*(.24+.76*ripple);
                 sea += float3(.43,.62,.68)*foam*(.32+.94*ripple);
+                sea += float3(.46,.69,1)*seaLightning(t)*(.08+.76*glint+.38*foam);
                 float shore = coastField(p);
                 sea += saturate(shore*2)*float3(.012,.13,.115);
                 return half4(breakingSurf(sea,p,shore,t),1);

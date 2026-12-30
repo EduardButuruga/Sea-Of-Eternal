@@ -30,6 +30,20 @@ Shader "Hidden/Sea/Mist"
                 return (1-smoothstep(.04,1,dot(d,d)))*smoothstep(.2,.8,seed)*4*life*(1-life);
             }
 
+            float rainLayer(float2 p, float t, float speed)
+            {
+                float2 grid = float2(dot(p,float2(.91,.42)),dot(p,float2(.42,-.91)));
+                grid.y -= speed*t;
+                grid *= float2(1.7,.64);
+                float2 cell = floor(grid);
+                float seed = seaHash(cell);
+                float2 d = frac(grid)-.5;
+                d.x += .86*(seaHash(cell+4.8)-.5);
+                d.y += .48*(seed-.5);
+                d /= float2(.032,.09+.14*seed);
+                return (1-smoothstep(.0,1,dot(d,d)))*smoothstep(.24,.94,seed);
+            }
+
             half4 frag(v2f_img i) : SV_Target
             {
                 float2 uv = i.uv - .5;
@@ -55,7 +69,18 @@ Shader "Hidden/Sea/Mist"
                 cold = lerp(cold,mist,fog*(1-.45*light));
                 float spray = windSpray(p,t,5.4) + windSpray(p*1.55+17,t,6.1);
                 cold += float3(.46,.64,.72)*spray*(.13+.34*gust)*(.6+.4*edge);
+                float flash = seaLightning(t);
+                float rain = rainLayer(p,t,13) + .58*rainLayer(p*1.6+23,t,16);
+                cold += float3(.44,.62,.8)*rain*(.19+.23*gust+.32*flash);
                 cold *= 1-edge*(.58+.16*gust);
+                if (flash > 0)
+                {
+                    // Distant lightning lights one bank of clouds, leaving the ship readable.
+                    float source = seaHash(float2(floor(t/18),9.2))-.5;
+                    float2 delta = uv-float2(source,.56);
+                    float glow = exp2(-4*dot(delta,delta));
+                    cold += float3(.53,.71,1)*flash*(.055+glow*(.21+.34*density));
+                }
                 return half4(cold,scene.a);
             }
             ENDCG
