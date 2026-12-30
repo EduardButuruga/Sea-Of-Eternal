@@ -1,3 +1,9 @@
+// Shared by whitecaps, wind streaks and the camera vignette.
+float seaGust(float t)
+{
+    return .5 + .32*sin(t*1.14) + .18*sin(t*2.37+.8);
+}
+
 float seaHash(float2 p)
 {
     float3 q = frac(p.xyx * float3(.1031,.1030,.0973));

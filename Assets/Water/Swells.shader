@@ -41,8 +41,11 @@ Shader "Sea/Swells"
                 float3 sea = lerp(float3(.007,.043,.071),float3(.026,.192,.222),
                                   saturate(.12+.46*depth+.28*h+.24*slope));
                 float glint = pow(saturate(.6+.4*slope),15);
-                float foam = smoothstep(.78,.93,h+.32*(chop-.5)+.23*(ripple-.5)) * (1-smoothstep(.04,.38,abs(slope+.15)));
-                sea += float3(.15,.31,.33)*(glint*(.24+.76*ripple)+foam*(.56+.84*ripple));
+                float gust = seaGust(t);
+                float foam = smoothstep(.70-.12*gust,.88,h+.32*(chop-.5)+.23*(ripple-.5))
+                           * (1-smoothstep(.04,.46,abs(slope+.15)));
+                sea += float3(.15,.31,.33)*glint*(.24+.76*ripple);
+                sea += float3(.43,.62,.68)*foam*(.32+.94*ripple);
                 float shore = coastField(p);
                 sea += saturate(shore*2)*float3(.012,.13,.115);
                 return half4(breakingSurf(sea,p,shore,t),1);
