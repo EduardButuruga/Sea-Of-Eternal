@@ -4970,6 +4970,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1859472098534564907}
+  - component: {fileID: 6910547220108216740}
   - component: {fileID: 3252106801153030626}
   - component: {fileID: 6241149230093477036}
   - component: {fileID: 4756104137558865544}
@@ -5271,3 +5272,20 @@ MonoBehaviour:
   damage: 12
   playerHealth: {fileID: 0}
   waveManager: {fileID: 0}
+--- !u!114 &6910547220108216740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5209949044535476393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f692467246e44638a734ae2295490ebe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  species: 1
+  atlas: {fileID: 2800000, guid: 66275d3ea14448bda20f5f34ebf5e0a0, type: 3}
+  skinShader: {fileID: 4800000, guid: 0c875e7ecf3b4054986afdd6a1742b65, type: 3}
+  foamShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}
+  oldFoam: {fileID: 1020576299347667302}
