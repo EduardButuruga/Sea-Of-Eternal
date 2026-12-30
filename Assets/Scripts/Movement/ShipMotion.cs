@@ -227,6 +227,21 @@ public sealed class ShipMotion : MonoBehaviour
         return mesh;
     }
 
+    public bool Sink()
+    {
+        if (!IsEnemy || !rig || !current) return false;
+        // Transfer the existing mesh and material. The wreck has no AI, loot or colliders.
+        rig.SetParent(null, true);
+        if (TryGetComponent(out CannonBlast blast)) blast.MoveGunsTo(rig);
+        Vector2 drift = TryGetComponent(out WaterContact water) ? water.Velocity : Vector2.zero;
+        rig.gameObject.AddComponent<Shipwreck>().Begin(canvas, grid, waterline, flagship, drift);
+        rig = null;
+        ship = null;
+        canvas = null;
+        grid = null;
+        return true;
+    }
+
     private void OnDisable()
     {
         if (!rig) return;

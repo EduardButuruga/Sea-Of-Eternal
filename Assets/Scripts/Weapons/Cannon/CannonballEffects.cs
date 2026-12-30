@@ -8,9 +8,10 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[9];
+    private readonly Material[] materials = new Material[10];
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
+    private ParticleSystem driftwood, churn;
     private Unity.Mathematics.Random random;
 
     private void Awake()
@@ -23,7 +24,7 @@ public sealed class CannonballEffects : MonoBehaviour
         for (int i=0; i<materials.Length; i++)
         {
             materials[i] = new Material(i == 5 || i == 6 ? powderShader : shotShader);
-            if (i < 5 || i == 7) materials[i].SetFloat("_Kind",i);
+            if (i != 5 && i != 6) materials[i].SetFloat("_Kind",i);
         }
         materials[6].SetFloat("_Fire",1);
         materials[8].SetFloat("_Kind",-1);
@@ -32,6 +33,8 @@ public sealed class CannonballEffects : MonoBehaviour
         drops = Emitter("Salt Spray",3,-1,13,false);
         jets = Emitter("Splash Plume",7,-1,13,false);
         fragments = Emitter("Timber Splinters",4,19,10,false);
+        driftwood = Emitter("Driftwood",4,12,0,false);
+        churn = Emitter("Wreck Foam",9,14,0,false);
         smoke = Emitter("Impact Smoke",5,17,0,true);
         flash = Emitter("Hull Flash",6,18,0,false);
     }
@@ -69,7 +72,7 @@ public sealed class CannonballEffects : MonoBehaviour
         if (kind == 4 || kind == 5)
         {
             var spin = system.rotationOverLifetime;
-            float rate = kind == 4 ? 12 : .74f;
+            float rate = kind == 4 && gravity > 0 ? 12 : .74f;
             spin.enabled = true;
             spin.z = new ParticleSystem.MinMaxCurve(-rate,rate);
         }
@@ -193,12 +196,51 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
-    private void Emit(ParticleSystem system, Vector2 p, Vector2 velocity, float size, float life, float alpha)
+    public void Detonate(Vector2 p, float scale, float surface)
+    {
+        Emit(flash,p,Vector2.zero,4.6f*scale,.24f,.68f);
+        for (int i=0; i<36; i++)
+        {
+            Vector2 v = (Vector2)random.NextFloat2Direction()*random.NextFloat(1,5);
+            v.y = Mathf.Abs(v.y) + 1;
+            float rise = v.y*scale;
+            float flight = (rise + Mathf.Sqrt(rise*rise + 20*Mathf.Max(0,p.y-surface)))/10;
+            Emit(fragments,p,v*scale,scale*random.NextFloat(.09f,.47f),flight,1);
+            Emit(flash,p,v*scale,scale*random.NextFloat(.035f,.09f),random.NextFloat(.24f,.7f),1);
+            if (i<12) Emit(flash,p,v*.61f*scale,random.NextFloat(.64f,1.36f)*scale,.4f,.82f);
+        }
+    }
+
+    public void Burn(Vector2 p, float scale)
+    {
+        Vector2 drift = new Vector2(random.NextFloat(-.4f,.8f),random.NextFloat(1.3f,2.9f));
+        Emit(flash,p,drift*scale,random.NextFloat(.44f,1.07f)*scale,random.NextFloat(.22f,.54f),.88f);
+        Emit(smoke,p+Vector2.up*.38f*scale,drift*.7f+Vector2.right*.46f,
+            random.NextFloat(1.56f,2.7f)*scale,random.NextFloat(1.55f,2.9f),.71f,.29f);
+    }
+
+    public void Churn(Vector2 p, float scale, bool timber)
+    {
+        if (timber)
+            Emit(driftwood,p,new Vector2(random.NextFloat(-.6f,.68f),random.NextFloat(-.26f,.12f)),
+                random.NextFloat(.24f,.65f)*scale,random.NextFloat(3,5),1);
+        for (int i=0; i<7; i++)
+        {
+            Vector2 v = (Vector2)random.NextFloat2Direction();
+            v.y *= .55f;
+            Emit(churn,p+v*.11f,v*random.NextFloat(.18f,.89f),random.NextFloat(.19f,.56f)*scale,
+                random.NextFloat(.8f,2.25f),.81f);
+            float rise = random.NextFloat(.9f,3.3f);
+            Emit(drops,p,new Vector2(v.x,rise),random.NextFloat(.03f,.083f),2*rise/13,.84f);
+        }
+    }
+
+    private void Emit(ParticleSystem system, Vector2 p, Vector2 velocity, float size, float life, float alpha, float shade = 1)
     {
         system.Emit(new ParticleSystem.EmitParams
         {
             position = p, velocity = velocity, startSize = size, startLifetime = life,
-            rotation = system == rings ? 0 : random.NextFloat(0,360), startColor = new Color(1,1,1,alpha)
+            rotation = system == rings ? 0 : random.NextFloat(0,360), startColor = new Color(shade,shade,shade,alpha)
         },1);
     }
 

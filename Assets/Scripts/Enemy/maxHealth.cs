@@ -64,15 +64,15 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     private void Die()
     {
         isDead = true;
-        animator.SetTrigger("Die");
+        bool sinking = TryGetComponent(out ShipMotion ship) && ship.Sink();
+        if (!sinking) animator.SetTrigger("Die");
         if (playerXp != null)
         {
             playerXp.AddXP(xpValue);
         }
 
         DropCoins();
-        Destroy(gameObject, 0.5f);
-        // Sau alte efecte la moarte, de exemplu: animații, particule etc.
+        Destroy(gameObject, sinking ? 0 : .5f);
     }
 
     void DropCoins()

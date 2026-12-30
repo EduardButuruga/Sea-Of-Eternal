@@ -56,6 +56,11 @@ internal sealed class EnemyBattery
         return Seat(index, aim) + aim * (barrels[index].sprite.bounds.max.x * scale);
     }
 
+    internal void MoveTo(Transform wreck)
+    {
+        foreach (var barrel in barrels) barrel.transform.SetParent(wreck, true);
+    }
+
     internal void UpdateMounts()
     {
         float elapsed = Time.time - firedAt;

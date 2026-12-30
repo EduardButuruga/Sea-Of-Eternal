@@ -101,6 +101,7 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
 
         DropCoins();
 
+        if (TryGetComponent(out ShipMotion ship)) ship.Sink();
         Destroy(gameObject);
     }
 

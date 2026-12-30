@@ -98,6 +98,7 @@ public class GhostBossHealth : MonoBehaviour, IFlatDamageTarget
 
         DropCoins();
 
+        if (TryGetComponent(out ShipMotion ship)) ship.Sink();
         Destroy(gameObject);
     }
 

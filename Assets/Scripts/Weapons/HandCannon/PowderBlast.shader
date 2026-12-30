@@ -47,7 +47,7 @@ Shader "Sea/PowderBlast"
                 float opacity = i.color.a*density*(.48+.65*curl);
                 float3 smoke = lerp(float3(.105,.124,.14),float3(.65,.66,.63),
                                     saturate(.27-.33*p.y+.64*billow-.24*curl));
-                return half4(smoke*opacity,opacity);
+                return half4(smoke*i.color.rgb*opacity,opacity);
             }
             ENDCG
         }

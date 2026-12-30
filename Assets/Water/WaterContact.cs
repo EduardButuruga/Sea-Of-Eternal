@@ -43,6 +43,7 @@ public sealed class WaterContact : MonoBehaviour
     private Rigidbody2D body;
     private ShipMotion motion;
     private Vector2 lastPosition;
+    public Vector2 Velocity { get; private set; }
     private Sprite lastSprite;
     private Vector2[] hull;
     private float mirror;
@@ -104,7 +105,7 @@ public sealed class WaterContact : MonoBehaviour
         if (pier && pier.isVisible && pier.enabled && pier.gameObject.activeInHierarchy)
             BreakWaves(dock, pier.transform.position, 1, Vector2.zero);
         Vector2 position = transform.position;
-        Vector2 movement = (position-lastPosition)/Time.deltaTime;
+        Velocity = (position-lastPosition)/Time.deltaTime;
         lastPosition = position;
         if (!ship.enabled || !ship.sprite || (motion && motion.IsEnemy && !motion.Visible)) return;
         if (ship.sprite != lastSprite)
@@ -121,7 +122,7 @@ public sealed class WaterContact : MonoBehaviour
                 _ => broadside
             };
         }
-        BreakWaves(hull, position, mirror, motion && motion.IsEnemy ? movement : body.linearVelocity);
+        BreakWaves(hull, position, mirror, motion && motion.IsEnemy ? Velocity : body.linearVelocity);
     }
 
     private void BreakWaves(Vector2[] outline, Vector2 center, float flip, Vector2 velocity)

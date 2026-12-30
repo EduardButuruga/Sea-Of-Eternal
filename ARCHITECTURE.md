@@ -22,6 +22,8 @@ Pe navele inamice, BossCannon așteaptă o direcție validă și cere poziția g
 
 În `Assets/Scripts/Weapons/Cannon`, Bullet solicită efectele de la CannonballEffects de pe Main Camera. RoundShot.shader desenează ghiuleaua, cercurile de spumă, stropii și așchiile. Efectul pe bordaj folosește componenta BossCannon de pe rădăcina navei și conturul activ din EnemyColliderManager. La expirarea duratei de zbor se produce impactul cu apa, inclusiv după străpungerea unei ținte.
 
+La distrugerea unei nave inamice, Die apelează ShipMotion.Sink o singură dată. Shipwreck preia partea vizuală, tunurile, materialul și grila, fără AI sau coliziuni. Recompensele rămân în logica de viață. Epava încetinește pornind de la viteza măsurată de WaterContact, iar WindCanvas maschează partea scufundată la nivelul valurilor. CannonballEffects menține fumul, lemnul și spuma după dispariția epavei. La final, Shipwreck eliberează grila și materialul.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.

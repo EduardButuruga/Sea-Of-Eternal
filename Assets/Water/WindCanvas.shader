@@ -16,6 +16,7 @@ Shader "Sea/WindCanvas"
             float4 _Yard, _Foot, _Size, _Tint;
             float _Pressure, _Mirror;
             float _Fleet, _Livery;
+            float4 _Sinking;
             float4 _Region, _MainTex_TexelSize;
 
             struct Varyings
@@ -24,6 +25,7 @@ Shader "Sea/WindCanvas"
                 float2 uv : TEXCOORD0;
                 float3 surface : TEXCOORD1;
                 float cloth : TEXCOORD2;
+                float2 world : TEXCOORD3;
             };
 
             Varyings vert(appdata_img v)
@@ -52,6 +54,7 @@ Shader "Sea/WindCanvas"
                 p.x += _Mirror*cloth*(.065*_Pressure + .013*ripple + .019*sin(4*t-5*h));
                 p.y += cloth*(.026*_Pressure + .022*ripple*saturate(h));
                 o.surface = p;
+                o.world = mul(unity_ObjectToWorld,float4(p,1)).xy;
                 o.cloth = cloth;
                 o.position = UnityObjectToClipPos(float4(p,1));
                 o.uv = _Fleet > .5 ? (_Region.xy+float2(x,uv.y)*_Region.zw)*_MainTex_TexelSize.xy : uv;
@@ -84,6 +87,16 @@ Shader "Sea/WindCanvas"
                 n *= sign(n.z);
                 float light = dot(n,float3(-.48,.61,.63))-.63;
                 color.rgb *= 1 + .52*i.cloth*light;
+                if (_Sinking.x > 0)
+                {
+                    float wave = .046*sin(5*i.world.x+3*_Time.y)+.023*sin(14*i.world.x-4*_Time.y);
+                    float height = i.world.y - _Sinking.y + wave;
+                    float wet = 1-smoothstep(-.16,.11,height);
+                    color.rgb *= 1-.52*saturate(_Sinking.x*2);
+                    color.rgb += float3(1,.24,.025)*_Sinking.z*saturate(1-height*.48);
+                    color.rgb = lerp(color.rgb,float3(.038,.16,.19),wet*.76);
+                    color.a *= smoothstep(-.37,.055,height);
+                }
                 return color;
             }
             ENDCG

@@ -65,6 +65,14 @@ Shader "Sea/RoundShot"
                     return half4(lerp(float3(.14,.41,.49),float3(.88,.99,1),n),
                         i.color.a*(ring*(.28+n*.7)+inner*.45));
                 }
+                if (_Kind > 8.5)
+                {
+                    float grain = seaNoise(p*10+_Time.y*.64);
+                    float lace = seaNoise(p*4+grain-_Time.y*.41);
+                    float rim = r+.58*(lace-.5)+.46*(grain-.5);
+                    float foam = (1-smoothstep(.12,1,rim))*smoothstep(.06,.68,grain);
+                    return half4(float3(.71,.95,1)*(.74+.54*grain),foam*i.color.a);
+                }
                 if (_Kind < 3.5 || _Kind > 6)
                 {
                     float edge = r + .48*(seaNoise(p*3.2+_Time.y*.55)-.5);

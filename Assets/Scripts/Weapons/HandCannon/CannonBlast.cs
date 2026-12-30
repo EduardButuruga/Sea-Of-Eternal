@@ -134,6 +134,13 @@ public sealed class CannonBlast : MonoBehaviour
         return .145f*travel*Mathf.Exp(1-travel);
     }
 
+    public void MoveGunsTo(Transform wreck)
+    {
+        battery?.MoveTo(wreck);
+        battery = null;
+        enabled = false;
+    }
+
     public Vector3 FireBroadside(CannonSettings side, int shot, Vector2 direction)
     {
         if (battery == null) return side.bulletSpawnPoint.position;
