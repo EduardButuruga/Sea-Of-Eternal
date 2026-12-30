@@ -11,8 +11,8 @@ public sealed class HarborLighting : MonoBehaviour
     // Mooring post bases in the pier sprite's local space, also used by Harbor.shader.
     private static readonly Vector2[] posts =
     {
-        new(-5.84f, 1.65f), new(-1.32f, 1.66f), new(-4.08f, -.91f),
-        new(-4.06f, -2.80f), new(.12f, -2.80f), new(2.17f, -1.02f)
+        new(-6f, 1.53f), new(-1.25f, 1.53f), new(-3.91f, -1.03f),
+        new(-3.38f, -3.81f), new(.56f, -3.81f), new(2.47f, -1.03f)
     };
 
     private Material deck, facade, glow, reflection;

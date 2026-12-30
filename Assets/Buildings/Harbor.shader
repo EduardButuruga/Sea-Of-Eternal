@@ -36,9 +36,9 @@ Shader "Sea/Harbor"
             {
                 float4 s = tex2D(_MainTex,i.uv);
                 float t = _Time.y;
-                float2 p = i.world;
+                float2 p = (floor(i.world*32)+.5)/32;
                 float3 amber = float3(1,.43,.105);
-                float flame = smoothstep(.44,.95,s.r)*smoothstep(.15,.55,s.r-s.b);
+                float flame = smoothstep(.68,.95,s.r)*smoothstep(.12,.48,s.r-s.b);
                 if (_Facade > .5)
                 {
                     float flicker = seaNoise(p*.9 + t*2);
@@ -50,9 +50,9 @@ Shader "Sea/Harbor"
                     float grain = seaNoise(p*float2(2,38));
                     float wet = seaNoise(p*float2(.92,2.1)+grain*.23);
                     float luma = dot(s.rgb,float3(.21,.72,.07));
-                    float3 wood = lerp(s.rgb,luma.xxx,.32)*float3(.45,.49,.59);
-                    wood *= .81+.34*grain;
-                    wood += float3(.08,.14,.21)*smoothstep(.38,.93,wet)*(.3+.7*grain);
+                    float3 wood = lerp(s.rgb,luma.xxx,.14)*float3(.77,.85,1.03);
+                    wood *= grain > .58 ? 1.08 : .96;
+                    wood += float3(.045,.085,.12)*step(.61,wet)*step(.45,grain);
                     float light = 0;
                     [unroll] for (int k=0;k<6;k++)
                     {

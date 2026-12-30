@@ -56,6 +56,10 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
 
+Port.png are 480 × 270 pixeli la 32 de pixeli pe unitate. La modificarea siluetei actualizează împreună EdgeCollider2D de pe Port, conturul dock din WaterContact și pozițiile felinarelor. Clădirile și obiectele animate folosesc filtrare Point și păstrează pivoturile și scările originale.
+
+Helpers creează butonul „i” în colțul din dreapta jos al HUD-ului. Butonul este separat de cele cinci panouri de instrucțiuni și memorează opțiunea locală în PlayerPrefs sub cheia Port.HideInstructions. Verifică ascunderea și reafișarea instrucțiunilor, dispariția butonului în larg și revenirea cu aceeași preferință.
+
 ## Pachete 2D
 
 Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachetele 2D sunt declarate individual în `Packages/manifest.json`. Grupul `com.unity.feature.2d` include și `com.unity.2d.animation` 17.0.4, care în Unity 6000.7.1f1 lasă două alocări persistente la închiderea editorului, chiar și fără componente Sprite Skin. Dacă introduci animații scheletice 2D, verifică din nou închiderea editorului cu detectarea alocărilor activată.

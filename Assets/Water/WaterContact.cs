@@ -9,9 +9,9 @@ public sealed class WaterContact : MonoBehaviour
     // Clockwise waterlines in sprite-local units. Exclude sails, ropes and bowsprit.
     private static readonly Vector2[] dock =
     {
-        new(-5.96f,3.32f), new(-.78f,3.32f), new(-.78f,1.31f),
-        new(-4.04f,1.31f), new(-4.04f,-.89f), new(2.26f,-.89f),
-        new(2.26f,-1.84f), new(3.21f,-1.84f), new(3.21f,-3.18f), new(-5.96f,-3.18f)
+        new(-6.19f,3.97f), new(.34f,3.97f), new(.34f,1.31f),
+        new(-3.81f,1.31f), new(-3.81f,-.97f), new(2.59f,-.97f),
+        new(2.59f,-2.13f), new(3.66f,-2.13f), new(3.66f,-4f), new(-6.19f,-4f)
     };
     private static readonly Vector2[] broadside =
     {
