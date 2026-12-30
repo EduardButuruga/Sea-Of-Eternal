@@ -24,6 +24,8 @@ public sealed class CannonBlast : MonoBehaviour
         random = new Unity.Mathematics.Random(7481);
         smokeMaterial = new Material(blastShader);
         fireMaterial = new Material(blastShader);
+        smokeMaterial.EnableKeyword("PIXEL_MUZZLE");
+        fireMaterial.EnableKeyword("PIXEL_MUZZLE");
         fireMaterial.SetFloat("_Fire", 1);
         smoke = MakeEmitter("Powder Smoke", smokeMaterial, false);
         fire = MakeEmitter("Muzzle Flash", fireMaterial, true);
@@ -165,19 +167,20 @@ public sealed class CannonBlast : MonoBehaviour
         }
         for (int i=0; i<16; i++)
             Emit(fire,muzzle,aim*random.NextFloat(2,6)+side*random.NextFloat(-2,2),
-                random.NextFloat(.025f,.075f),random.NextFloat(.12f,.34f),1);
+                random.NextFloat(.025f,.075f),random.NextFloat(.12f,.34f),1, spark: true);
         for (int i=0; i<15; i++)
             Emit(smoke,muzzle+aim*random.NextFloat(.02f,.22f),
                 aim*random.NextFloat(.58f,3.8f)+side*random.NextFloat(-1.25f,1.25f),
                 random.NextFloat(.76f,1.45f),random.NextFloat(1.05f,2.1f),random.NextFloat(.32f,.62f));
     }
 
-    private void Emit(ParticleSystem system, Vector2 position, Vector2 velocity, float size, float life, float alpha)
+    private void Emit(ParticleSystem system, Vector2 position, Vector2 velocity, float size, float life, float alpha, bool spark = false)
     {
         system.Emit(new ParticleSystem.EmitParams
         {
             position = position, velocity = velocity, startSize = size, startLifetime = life,
-            rotation = random.NextFloat(0,360), startColor = new Color(1,1,1,alpha)
+            // Blue selects the spark silhouette within the shared fire emitter.
+            rotation = random.NextFloat(0,360), startColor = new Color(1,1,spark ? 0 : 1,alpha)
         },1);
     }
 
