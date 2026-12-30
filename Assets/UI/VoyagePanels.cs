@@ -145,19 +145,18 @@ public sealed class VoyagePanels : MonoBehaviour
         Print(armoryBalance, armoryBalance.text, 28, 0, 126, 54, 35, Ink);
 
         Label(root, "Weapon", -237, 167, 320, 42, 31, RedInk, TextAnchor.MiddleLeft);
-        Label(root, "Use card set", 74, 167, 200, 42, 31, RedInk);
+        Label(root, "Equip weapon", 74, 167, 238, 42, 31, RedInk);
         Label(root, "Unlock", 304, 167, 200, 42, 31, RedInk);
 
-        int line = 0;
+        float y = 104;
         foreach (var panel in panels)
         {
             if (!panel.unlock) continue;
-            float y = 96 - 88 * line++;
             var weapon = panel.unlock.transform.parent.GetComponent<Image>();
             weapon.enabled = false;
-            Place(weapon.rectTransform, 0, y, 810, 84);
+            Place(weapon.rectTransform, 0, y, 810, 72);
             var price = weapon.GetComponentInChildren<Text>(true);
-            Icon(weapon.transform, panel.iconCell, -360, 0, 78);
+            Icon(weapon.transform, panel.iconCell, -360, 0, 68);
             Label(weapon.transform, panel.title, -156, 0, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
 
             var toggle = panel.cardSet;
@@ -169,14 +168,16 @@ public sealed class VoyagePanels : MonoBehaviour
             toggle.graphic.color = GreenInk;
             Place(toggle.graphic.rectTransform, 0, 0, 46, 46);
 
-            ButtonStyle(panel.unlock, 304, 0, 210, 72);
+            ButtonStyle(panel.unlock, 304, 0, 210, 66);
             price.transform.SetParent(panel.unlock.transform, false);
             Print(price, price.text, 59, 0, 72, 48, 30, Ink);
             Label(panel.unlock.transform, "Buy", -53, 0, 76, 46, 31, Ink);
             Icon(panel.unlock.transform, 1, 4, 0, 38);
             panel.owned = Label(weapon.transform, "Owned", 304, 0, 206, 54, 34, GreenInk);
             panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
+            y -= 72;
         }
+        Label(root, "Musketeers (TO DO)", -156, y, 304, 56, 34, RedInk, TextAnchor.MiddleLeft);
         Rule(root, -221, 804);
         ButtonStyle(armoryClose, 0, -275, 242, 68);
         armoryBack.transform.SetParent(armoryClose.transform, false);
