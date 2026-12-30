@@ -34,27 +34,42 @@ Shader "Sea/RoundShot"
                 float r = length(p);
                 if (_Kind < 1.5)
                 {
-                    if (_Kind < -.5)
+                    // Enemy sprites have extra transparent padding. Keep the original radius.
+                    bool hostile = _Kind < -.5;
+                    if (hostile) p *= 2.25;
+                    float2 cell = floor(p * 8) + .5;
+                    float d = dot(cell, cell);
+                    if (d > 64) return 0;
+
+                    // Ink silhouette around a bright one-pixel band, all inside the shot.
+                    float3 ink = float3(.027,.039,.082);
+                    float3 rim = hostile ? float3(1,.125,.065) :
+                        (_Kind > .5 ? float3(1,.62,.09) : float3(.49,.91,1));
+                    float3 shine = hostile ? float3(1,.63,.36) :
+                        (_Kind > .5 ? float3(1,.94,.56) : float3(.94,1,1));
+                    float facing = cell.y - cell.x;
+                    float3 metal = ink;
+                    if (d < 49)
                     {
-                        p *= 2.25;
-                        r = length(p);
+                        metal = facing > 2 ? shine : rim;
+                        if (d < 30)
+                        {
+                            float pit = seaNoise(cell * 1.25 + _Time.y * 2);
+                            float light = facing + step(.66,pit);
+                            metal = light > 4 ? float3(.39,.55,.69) :
+                                (light > 1 ? float3(.19,.28,.41) :
+                                (light > -3 ? float3(.093,.14,.24) : ink));
+                            if (d > 16 && cell.y < -1) metal = rim * .55;
+                            if (_Kind > .5 || hostile) metal += rim * .16;
+
+                            // Stepped specular crescent and a single reflected spark.
+                            if (abs(cell.x + 2) <= 1 && abs(cell.y - 2) <= 1)
+                                metal = shine;
+                            if (cell.x == -.5 && cell.y == 3.5) metal = rim;
+                            if (cell.x == 2.5 && cell.y == -2.5) metal = shine;
+                        }
                     }
-                    float3 n = float3(p,sqrt(saturate(1-r*r)));
-                    float light = saturate(dot(n,float3(-.48,.76,.44)));
-                    float bevel = .58*pow(1-n.z,2);
-                    float pit = seaNoise(p*10+_Time.y*2);
-                    float glint = pow(saturate(dot(n,normalize(float3(-.4,.53,.73)))),32);
-                    float3 metal = float3(.008,.011,.016) + float3(.13,.16,.19)*light*light;
-                    metal *= .7+.58*pit;
-                    metal += float3(.98,.85,.67)*glint + float3(.45,.65,.76)*bevel;
-                    metal += float3(.42,.17,.047)*smoothstep(.72,1,-p.y);
-                    if (_Kind > .5) metal += float3(1,.21,.012)*(.22+bevel+glint);
-                    if (_Kind < -.5)
-                    {
-                        metal += float3(1,.065,.012)*(.065+.78*smoothstep(.72,.98,r));
-                        return half4(metal, (1-smoothstep(.88,1.04,r))*i.color.a);
-                    }
-                    return half4(metal,1-smoothstep(.88,1,r));
+                    return half4(metal, hostile ? i.color.a : 1);
                 }
                 if (_Kind < 2.5)
                 {
