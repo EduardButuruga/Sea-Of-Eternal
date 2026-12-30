@@ -11,13 +11,12 @@ public class MusicManager : MonoBehaviour
     public AudioClip bossMusic;
 
     const float FadeSeconds = 5f;
-    const double CardIntervalSeconds = 60;
-    double nextCardAt;
+    int lastTrack = -1, previousTrack = -1;
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
     AudioClip[] ambience;
-    readonly Dictionary<string, AudioClip> rewardThemes = new();
-    AudioClip sinking, pendingReward;
+    AudioClip[] playlist;
+    AudioClip sinking;
     AudioSource current, weather, wrecks;
     AudioSource rain, wind;
     float weatherGain = 1f;
@@ -33,11 +32,11 @@ public class MusicManager : MonoBehaviour
     {
         ambience = new[] { Load("Surf"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
-        rewardThemes["Common"] = Load("LanternDrift");
-        rewardThemes["Rare"] = Load("ReefRunner");
-        rewardThemes["Epic"] = Load("BlackTide");
-        rewardThemes["Legendary"] = Load("StormCrown");
-        rewardThemes["Demonic"] = Load("AbyssUnbound");
+        // Ordered from calm to intense.
+        playlist = new[] {
+            Load("LanternDrift"), seaMusic, Load("ReefRunner"),
+            Load("BlackTide"), Load("StormCrown"), Load("AbyssUnbound")
+        };
         foreach (var wave in waveManager.waves)
             if (wave.bossPrefab) themes[wave.bossPrefab] = BossTheme(wave.bossPrefab);
 
@@ -55,7 +54,7 @@ public class MusicManager : MonoBehaviour
             settings.sfxSources.Add(wrecks);
         }
         nextSound = Time.time + 4f;
-        UpdateTrack(AudioSettings.dspTime);
+        UpdateTrack();
     }
 
     AudioSource NewSource(bool loop)
@@ -99,25 +98,47 @@ public class MusicManager : MonoBehaviour
         return null;
     }
 
-    void UpdateTrack(double now)
+    void UpdateTrack()
     {
-        var clip = PortOrBossTheme();
-        if (!clip)
+        var theme = PortOrBossTheme();
+        if (theme)
         {
-            // Only a confirmed card starts the interval. Port and boss themes always win.
-            if (now < nextCardAt && current && rewardThemes.ContainsValue(current.clip)) return;
-            clip = seaMusic;
-            if (pendingReward && now >= nextCardAt)
-            {
-                clip = pendingReward;
-                pendingReward = null;
-                nextCardAt = now + CardIntervalSeconds;
-            }
+            if (!current || current.clip != theme) Play(theme, true);
+            return;
         }
-        if (!current || current.clip != clip) Play(clip);
+
+        // Port and boss themes loop. Sea tracks overlap only during their final fade.
+        if (current && !current.loop && current.isPlaying &&
+            current.clip.length - current.time > FadeSeconds) return;
+
+        float combat = Mathf.Clamp01(waveManager.CountActiveEnemies() / 20f);
+        float storm = (SeaAtmosphere.Rain + SeaAtmosphere.Wind) * .5f;
+        int next = PickTrack(.65f * combat + .35f * storm);
+        if (next < 0) return;
+        previousTrack = lastTrack;
+        lastTrack = next;
+        Play(playlist[next], false);
     }
 
-    void Play(AudioClip clip)
+    int PickTrack(float intensity)
+    {
+        // Weighted reservoir sampling keeps every available track eligible.
+        int selected = -1;
+        float total = 0f;
+        for (int i = 0; i < playlist.Length; i++)
+        {
+            if (!playlist[i]) continue;
+            float distance = Mathf.Abs(intensity - i / (playlist.Length - 1f));
+            float weight = 1f / (1f + 12f * distance * distance);
+            if (i == lastTrack) weight *= .05f;
+            else if (i == previousTrack) weight *= .25f;
+            total += weight;
+            if (random.NextDouble() * total < weight) selected = i;
+        }
+        return selected;
+    }
+
+    void Play(AudioClip clip, bool loop)
     {
         // Keep every audible source alive if another transition interrupts the fade.
         AudioSource target = null;
@@ -125,7 +146,7 @@ public class MusicManager : MonoBehaviour
         {
             var source = musicSources[i];
             startGains[i] = Gain(i);
-            if (source.clip == clip) target = source;
+            if (loop && source.clip == clip) target = source;
         }
         if (!target)
             target = musicSources.Find(source => !source.clip);
@@ -137,6 +158,7 @@ public class MusicManager : MonoBehaviour
         }
         if (!target.clip)
         {
+            target.loop = loop;
             target.clip = clip;
             target.volume = 0f;
             target.Play();
@@ -155,7 +177,7 @@ public class MusicManager : MonoBehaviour
 
     void Update()
     {
-        UpdateTrack(AudioSettings.dspTime);
+        UpdateTrack();
         fade = Mathf.MoveTowards(fade, 1, Time.unscaledDeltaTime / FadeSeconds);
         float volume = audioSource.volume * (Time.time < duckUntil ? .35f : 1f);
         for (int i = 0; i < musicSources.Count; i++)
@@ -189,23 +211,9 @@ public class MusicManager : MonoBehaviour
         nextSound = Time.time + random.Next(10, 21);
     }
 
-    void OnEnable()
-    {
-        Shipwreck.Started += PlayWreck;
-        RewardSelection.CardConfirmed += OnCardConfirmed;
-    }
+    void OnEnable() => Shipwreck.Started += PlayWreck;
 
-    void OnDisable()
-    {
-        Shipwreck.Started -= PlayWreck;
-        RewardSelection.CardConfirmed -= OnCardConfirmed;
-    }
-
-    void OnCardConfirmed(Card card)
-    {
-        if (!rewardThemes.TryGetValue(card.RarityLabel, out var theme) || !theme) return;
-        pendingReward = theme;
-    }
+    void OnDisable() => Shipwreck.Started -= PlayWreck;
 
     void PlayWreck(Vector2 position, bool player, bool flagship)
     {

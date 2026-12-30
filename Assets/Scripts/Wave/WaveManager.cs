@@ -101,9 +101,7 @@ public class WaveManager : MonoBehaviour
             {
                 activeEnemies.RemoveAll(enemy => enemy == null);
 
-                int remaining = 0;
-                foreach (var enemy in activeEnemies)
-                    if (!enemy.CompareTag("Treasure")) remaining++;
+                int remaining = CountActiveEnemies();
 
                 // A final volley can kill the last few enemies in the same frame.
                 if (!bossSpawned && remaining <= 3 && waveConfig.bossPrefab != null)
@@ -134,6 +132,14 @@ public class WaveManager : MonoBehaviour
             currentWave++;
             UpdateWaveText();
         }
+    }
+
+    public int CountActiveEnemies()
+    {
+        int count = 0;
+        foreach (var enemy in activeEnemies)
+            if (enemy && !enemy.CompareTag("Treasure")) count++;
+        return count;
     }
 
     private void SpawnEnemy(GameObject enemyPrefab)
