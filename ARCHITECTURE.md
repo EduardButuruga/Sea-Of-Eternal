@@ -76,6 +76,8 @@ SeaAtmosphere transmite textura `Assets/Buildings/ShoreGarden.png` și vântul c
 
 În `TidalSand.shader`, crabii merg lateral pe fâșiile de nisip dintre grupurile de vegetație. În `ShoreGarden.png`, la (0, 328) de la stânga jos, sunt opt cadre de mers și patru de repaus de 32×24 px, cu umbra inclusă. Pasul urmărește distanța parcursă. Desenează umbrele pietrelor pe sol înaintea frunzelor în fiecare cadru al atlasului și compune straturile semitransparente înaintea vegetației opace.
 
+La mal, `beachCrab` găsește direcția spre uscat din masca țărmului și sincronizează fuga și revenirea cu `surfPhase` din `Surf.cginc`. `crabPrint` calculează vârsta fiecărei urme din ultima trecere a crabului. Verifică opririle, estomparea pe uscat și ștergerea urmelor de lângă apă la trecerea valului.
+
 `HarborLighting` plasează farul și piața din `Assets/Buildings/Waterfront.png` pe plajă, cu pasarela peste marginea vestică a pontonului. Extinderea pe uscat păstrează conturul navigabil existent. La schimbarea imaginii verifică îmbinarea pasarelei și pozițiile luminilor de la far și piață.
 
 `Assets/Buildings/HarborFrame.cs` generează două modele 3D pentru pereți laterali, acoperișuri și trepte. Căpitănia folosește sprite-ul Stats, iar cele patru ateliere împart același model. Fiecare model este copilul clădirii sale și se activează odată cu aceasta.

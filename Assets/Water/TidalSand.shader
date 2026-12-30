@@ -27,32 +27,101 @@ Shader "Sea/TidalSand"
                 return tex2D(_ShoreGarden,(origin+tile*128+pixel)/float2(2048,1536));
             }
 
-            float3 beachCrab(float3 sand, float2 grid, float shore)
+            float landAt(float2 p)
             {
-                // Patrol the clear strip between successive rows of rock and palm clusters.
+                return tex2Dlod(_Coast,float4((p-_Map.xy)*_Map.zw,0,2)).r;
+            }
+
+            // Recover when the feet last crossed a particular print on either leg of the trip.
+            float crabPrint(float2 delta, float span, float seed, float cycle, float period,
+                            float outward, float inward, float shore, bool coastal)
+            {
+                float along = floor((delta.x+3)/6)*6;
+                float u = along/span;
+                if (u < 0 || u > 1) return 0;
+                float y = 5*sin((2*u-1)*3.14+seed*6.28) + 8*(seed-.5);
+                float2 foot = float2(delta.x-along,delta.y-y+6);
+                foot.x += foot.y > 0 ? 1 : -1;
+                foot.y = abs(foot.y)-3;
+                // Two staggered rows of short, forked impressions.
+                float2 toe = floor(foot);
+                bool mark = max(abs(toe.x),abs(toe.y)) <= 1 && abs(toe.x-toe.y) < 2;
+                if (!mark) return 0;
+
+                // Inverse smoothstep gives the crossing time, including acceleration and stops.
+                float crossing = .5 - sin(asin(clamp(1-2*u,-1,1))/3);
+                float ageOut = frac(cycle-crossing*outward);
+                float ageBack = frac(cycle-.5-(1-crossing)*inward);
+                float age = min(ageOut,ageBack)*period;
+                float fade = 1-smoothstep(.35,2.7,age);
+                if (coastal)
+                {
+                    // Once the wash passes a print, it stays erased until a new step.
+                    if ((cycle > outward || ageOut > cycle) && ageOut < ageBack)
+                        fade *= smoothstep(.69,.82,shore);
+                }
+                return fade * (toe.y < 1 ? -.61 : .32);
+            }
+
+            float3 beachCrab(float3 sand, float2 p, float2 grid, float shore)
+            {
                 float2 id = floor(grid + float2(0,.5));
-                float2 local = (grid - id) * 128;
-                float seed = seaHash(id + 41);
-                if (abs(local.y) > 24 || shore < .78 || (id.x != -1 && seed < .67))
-                    return sand;
+                float2 local = (grid-id)*128 - float2(64,0);
+                if (shore < .43 || min(abs(local.x),abs(local.y)) > 32) return sand;
 
-                float cycle = frac(_Time.y * (.12 + .055*seed) + seaHash(id+17));
-                float trip = frac(2*cycle);
-                float progress = smoothstep(0,.76,trip);
-                float side = cycle < .5 ? 1 : -1;
-                float x = side * (progress*2-1);
-                float2 center = float2(64 + x*(39+6*seed),
-                    5*sin(x*3.14+seed*6.28) + 8*(seed-.5));
-                float2 pixel = floor(local - floor(center) + float2(16,12));
+                // Sample a fixed anchor, so every pixel of a crab sees the same approaching wave.
+                float2 anchor = p - local/32;
+                float seed = seaHash(id+41);
+                float2 gradient = float2(landAt(anchor+float2(2.4,0))-landAt(anchor-float2(2.4,0)),
+                                         landAt(anchor+float2(0,2.4))-landAt(anchor-float2(0,2.4)));
+                bool coastal = max(abs(gradient.x),abs(gradient.y)) > .62;
+                float2 inland = float2(1,0);
+                float start = -(39+6*seed);
+                float finish = -start;
+                float period = 1/(.12+.055*seed);
+                float cycle = frac(_Time.y/period + seaHash(id+17));
+                float outward = .38;
+                float inward = .38;
+                if (coastal)
+                {
+                    inland = abs(gradient.x) >= abs(gradient.y)
+                        ? float2(sign(gradient.x),0) : float2(0,sign(gradient.y));
+                    if (abs(dot(local,inland.yx)) > 32) return sand;
+                    // Locate the waterline within the lane, including on the opposite coast.
+                    float edge = 0;
+                    [unroll] for (int j=0;j<4;j++)
+                        edge += (landAt(anchor+inland*edge) > .5 ? -1 : 1) * (1.2/exp2(j));
+                    start = max(-46, floor(edge*32)+32);
+                    finish = min(46,start+76);
+                    if (finish-start < 29) return sand;
+                    float2 probe = anchor + inland*edge;
+                    // The run-up in Surf.cginc starts before the crest; sprint then wait for drainage.
+                    cycle = frac((surfPhase(probe,_Time.y)-.94-seed*.18)/6.2831853);
+                    period = 6.2831853/1.72;
+                    outward = .17;
+                    inward = .39;
+                }
+                else if (abs(local.y) > 32 || (id.x != -1 && seed < .67)) return sand;
+
+                float2 lane = float2(dot(local,inland)-start,dot(local,abs(inland.yx)));
+                if (coastal) lane.y -= 9;
+                float span = finish-start;
+                float trip = frac(cycle*2)*.5;
+                float duration = cycle < .5 ? outward : inward;
+                float u = smoothstep(0,duration,trip);
+                if (cycle >= .5) u = 1-u;
+                float2 center = float2(span*u,5*sin((2*u-1)*3.14+seed*6.28)+8*(seed-.5));
+                float impression = crabPrint(lane,span,seed,cycle,period,outward,inward,shore,coastal);
+                sand *= 1 + impression*smoothstep(.53,.71,shore);
+
+                float2 pixel = floor(lane-floor(center)+float2(16,12));
                 if (any(pixel < 0) || any(pixel >= float2(32,24))) return sand;
-
-                // The walking cycle follows distance, so feet stop when the crab slows down.
-                float frame = fmod(floor((x+1)*20),8);
-                if (trip >= .76)
-                    frame = 8 + min(3,floor((trip-.76)*(4/.24)));
-                float2 uv = (float2(frame*32,328) + pixel + .5)/float2(2048,1536);
+                float frame = fmod(floor(center.x*.42),8);
+                if (trip >= duration)
+                    frame = 8 + min(3,floor((trip-duration)*4/(.5-duration)));
+                float2 uv = (float2(frame*32,328)+pixel+.5)/float2(2048,1536);
                 float4 crab = tex2D(_ShoreGarden,uv);
-                return lerp(sand,crab.rgb,crab.a*smoothstep(.78,.89,shore));
+                return lerp(sand,crab.rgb,crab.a*smoothstep(.43,.5,shore));
             }
 
             float3 decorate(float3 sand, float2 p, float shore)
@@ -68,9 +137,12 @@ Shader "Sea/TidalSand"
                 float2 grid = (local+float2(10.375,0))*.25;
                 grid.y += .55*(seaHash(floor(grid.xx)+13)-.5);
                 float2 id = floor(grid);
-                if (_PierMap.z > 0 && id.x >= 0 && id.x <= 1 && abs(id.y+.5)<1.9)
+                bool dock = _PierMap.z > 0 && id.x >= 0 && id.x <= 1;
+                if (!dock || abs(floor(grid.y+.5)) >= 2)
+                    sand = beachCrab(sand,p,grid,shore);
+                if (dock && abs(id.y+.5)<1.9)
                     return sand;
-                sand = beachCrab(sand,grid,shore);
+
                 float2 center = p + (.5-frac(grid))*4;
                 float depth = tex2Dlod(_Coast,float4((center-_Map.xy)*_Map.zw,0,4)).r;
                 float row = depth > .91 ? 1 + floor(3*seaHash(id+23)) : 1;
