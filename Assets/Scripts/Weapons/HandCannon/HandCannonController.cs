@@ -62,10 +62,9 @@ public class CannonController : MonoBehaviour
         // Verifică dacă jucătorul apasă butonul stâng de mouse
         if (Input.GetMouseButtonDown(0))
         {
-            if (canFire)
-            {
-                Fire();
-            }
+            if (WaveManager.Instance?.Preparation.Active == true &&
+                UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() == true) return;
+            if (canFire) Fire();
         }
     }
 

@@ -66,6 +66,7 @@ public class WaveManager : MonoBehaviour
     }
 
     public VoyageTotals Run { get; private set; }
+    public WavePreparation Preparation { get; } = new();
 
     public void RecordBossKill()
     {
@@ -74,20 +75,19 @@ public class WaveManager : MonoBehaviour
 
     public void StartWaves()
     {
-        if (Run != null) return;
+        if (Run != null || currentWave >= waves.Count) return;
         Run = new VoyageTotals();
         StartCoroutine(SpawnWaves());
     }
 
     private IEnumerator SpawnWaves()
     {
+        ShowWaveAnnouncement();
+        yield return new WaitForSeconds(3f);
+        HideWaveAnnouncement();
+
         while (currentWave < waves.Count)
         {
-            ShowWaveAnnouncement();
-            yield return new WaitForSeconds(3f);
-
-            HideWaveAnnouncement();
-
             WaveConfig waveConfig = waves[currentWave];
 
             totalEnemiesInWave = 0;
@@ -126,6 +126,7 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
+            int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
             bossSpawned = false;
             isBossWave = false;
@@ -136,6 +137,13 @@ public class WaveManager : MonoBehaviour
                     yield return null;
                 PlayerHealth.Instance.CompleteVoyage();
                 yield break;
+            }
+            // The preparation panel replaces the incoming announcement after wave one.
+            Preparation.Begin(Run.Souls.Earned - beforeReward);
+            while (Preparation.Active || Time.timeScale == 0f)
+            {
+                yield return null;
+                if (Time.timeScale > 0f) Preparation.Tick(Time.deltaTime);
             }
             currentWave++;
             UpdateWaveText();
@@ -226,6 +234,7 @@ public class WaveManager : MonoBehaviour
 
     public void FinishVoyage()
     {
+        Preparation.Reset();
         Run?.Souls.Finish(false);
         Run?.Gold.Close();
         Run = null;

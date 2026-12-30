@@ -160,6 +160,14 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) primește prin `PlayerXp.LevelGained` suma bonusurilor aplicate în același cadru. Mesajul urmărește nava, urcă ușor și dispare după 2,4 secunde de joc. Folosește același canvas ca bara XP și lasă comenzile să treacă. Verifică dacă viața recuperată reflectă vindecarea efectivă, inclusiv aproape de maxim. La trecerea de la nivelul 2 la 5 într-un singur cadru trebuie să apară un singur mesaj cu 9% daune, 3% cadență și, pentru arma principală activă, încă 5% daune. Mesajul se ascunde la scufundare, victorie sau revenire în port.
 
+## Pregătirea dintre valuri
+
+[WaveManager](Assets/Scripts/Wave/WaveManager.cs) păstrează anunțul de trei secunde la plecare. După eliminarea ultimului inamic din valurile 1–29 acordă recompensa și pornește [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs). Nava poate continua să se deplaseze și să colecteze monede. Numărul valului se schimbă la pornirea următorului val, după șase secunde de joc sau la apăsarea butonului „Start now”. După valul 30 urmează direct victoria.
+
+[VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează recompensa primită pentru terminarea valului, timpul rămas și avertismentul pentru un boss. Pauza ascunde panoul și oprește numărătoarea. La deschiderea magazinului din etapa 12, apelează `WaveManager.Instance.Preparation.SetShopping(true)`. Închide sesiunea cu `SetShopping(false)` inclusiv la anulare. Cât timp magazinul este deschis, contorul rămâne fix și `TryStartNow()` refuză pornirea. Încheierea expediției resetează pregătirea.
+
+[Testele Edit Mode](Assets/Editor/WavePreparationTests.cs) verifică expirarea, reluarea după cumpărături și resetarea. În Play Mode verifică trecerea automată între valurile 3 și 4, pornirea imediată a valului 5 fără încă un anunț și victoria fără panou intermediar.
+
 ## Verificarea unei expediții
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.

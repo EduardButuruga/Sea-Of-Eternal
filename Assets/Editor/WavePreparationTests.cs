@@ -1,0 +1,54 @@
+using NUnit.Framework;
+
+public class WavePreparationTests
+{
+    [Test]
+    public void StartsAutomaticallyAfterSixSecondsOfPlay()
+    {
+        var timer = new WavePreparation();
+        Assert.False(timer.Active);
+        timer.Begin(2);
+        timer.Tick(5.75f);
+        timer.Tick(0);
+        Assert.True(timer.Active);
+        Assert.AreEqual(.25f, timer.Remaining);
+        timer.Tick(.5f);
+        Assert.Zero(timer.Remaining);
+        Assert.False(timer.Active);
+        Assert.False(timer.TryStartNow());
+    }
+
+    [Test]
+    public void ShoppingBlocksSkipAndResumesFromSameSecond()
+    {
+        var timer = new WavePreparation();
+        timer.Begin(2);
+        timer.Tick(2);
+        timer.SetShopping(true);
+        timer.Tick(60);
+        Assert.False(timer.TryStartNow());
+        Assert.AreEqual(4, timer.Remaining);
+        timer.SetShopping(false);
+        timer.Tick(1);
+        Assert.AreEqual(3, timer.Remaining);
+        Assert.True(timer.TryStartNow());
+        Assert.False(timer.TryStartNow());
+        Assert.False(timer.Active);
+    }
+
+    [Test]
+    public void AbandoningTheVoyageClearsShoppingAndReward()
+    {
+        var timer = new WavePreparation();
+        timer.Begin(2);
+        timer.SetShopping(true);
+        timer.Reset();
+        timer.SetShopping(true);
+        Assert.False(timer.Shopping);
+        Assert.False(timer.Active);
+        Assert.Zero(timer.Reward);
+        timer.Begin(2);
+        Assert.AreEqual(2, timer.Reward);
+        Assert.AreEqual(WavePreparation.Duration, timer.Remaining);
+    }
+}

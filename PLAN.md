@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 10/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează pregătirea dintre valuri în etapa 11. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 11/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează Pirate Merchant în etapa 12. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -67,7 +67,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 3 — Magazinul dintre valuri
 
-- [ ] **11. Pregătirea între valuri.** Permite continuarea automată sau imediată. Suspendă trecerea la valul următor cât timp jucătorul cumpără.
+- [x] **11. Pregătirea între valuri.** După valurile 1–29, următorul val pornește automat după șase secunde sau la apăsarea „Start now”. [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs) suspendă ambele opțiuni când comerciantul semnalează deschiderea magazinului.
 - [ ] **12. Pirate Merchant.** Adaugă nava comercială și interfața cu lemn, pergament și pictograme pixel art.
 - [ ] **13. Oferte.** Generează șase produse aleatorii în funcție de val, Luck și compatibilitatea cu nava.
 - [ ] **14. Tranzacții.** Implementează cumpărarea, vânzarea, regenerarea ofertelor la cost progresiv și rezervarea produselor pentru valul următor.

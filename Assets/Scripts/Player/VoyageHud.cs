@@ -29,6 +29,9 @@ public sealed class VoyageHud : MonoBehaviour
     private Text heading, combat, hull, mastery;
     private Camera view;
     private float noticeStart;
+    private RectTransform preparation, timeLeft;
+    private Text waveReward, waveCleared, waveCountdown;
+    private int shownWave = -1, shownSeconds = -1;
 
     private void Start()
     {
@@ -108,6 +111,80 @@ public sealed class VoyageHud : MonoBehaviour
         player.LevelGained += ShowBonuses;
     }
 
+    private void BuildPreparation()
+    {
+        var paper = Paper(player.levelText.canvas.rootCanvas.transform, 0, 112, 720, 150);
+        preparation = paper.rectTransform;
+        preparation.name = "Wave preparation";
+        preparation.anchorMin = preparation.anchorMax = new Vector2(.5f, 0);
+        preparation.SetAsLastSibling();
+
+        Block(preparation, "Wave reward", -277, 19, 58, 58, Color.white).texture = VoyageTextures.Soul();
+        waveReward = Caption(preparation, "Souls", -277, -22, 96, 38, 29);
+        waveReward.font = pixelFont;
+        Block(preparation, "Divider", -214, 0, 3, 83, new Color32(139, 66, 31, 175));
+
+        waveCleared = Caption(preparation, "Cleared", -51, 26, 302, 49, 40);
+        waveCountdown = Caption(preparation, "Incoming", -51, -14, 302, 38, 30);
+        Block(preparation, "Countdown track", -51, -42, 262, 11, Ink);
+        timeLeft = Block(preparation, "Time left", -179, -42, 256, 5,
+            new Color32(255, 215, 83, 255)).rectTransform;
+        timeLeft.pivot = new Vector2(0, .5f);
+
+        var wood = Paper(preparation, 216, 0, 216, 84);
+        wood.name = "Start next wave";
+        wood.sprite = frame;
+        wood.pixelsPerUnitMultiplier = .36f;
+        wood.raycastTarget = true;
+        var start = wood.gameObject.AddComponent<UnityEngine.UI.Button>();
+        start.targetGraphic = wood;
+        start.navigation = new Navigation { mode = Navigation.Mode.None };
+        var colors = start.colors;
+        colors.highlightedColor = new Color32(255, 227, 159, 255);
+        colors.pressedColor = new Color32(160, 148, 135, 255);
+        colors.fadeDuration = .07f;
+        start.colors = colors;
+        start.onClick.AddListener(() =>
+        {
+            if (Time.timeScale > 0 && WaveManager.Instance.Preparation.TryStartNow())
+                VoyageSounds.Current?.MenuClick();
+        });
+        var caption = Caption(wood.transform, "Start", 0, 0, 178, 52, 33);
+        caption.text = "Start now";
+        caption.color = new Color32(255, 229, 155, 255);
+    }
+
+    private void UpdatePreparation()
+    {
+        var manager = WaveManager.Instance;
+        var timer = manager ? manager.Preparation : null;
+        if (timer == null || !timer.Active || timer.Shopping || Time.timeScale == 0f)
+        {
+            if (preparation && preparation.gameObject.activeSelf) preparation.gameObject.SetActive(false);
+            return;
+        }
+
+        if (!preparation) BuildPreparation();
+        int waveNumber = manager.currentWave + 1;
+        int seconds = Mathf.CeilToInt(timer.Remaining);
+        if (!preparation.gameObject.activeSelf || shownWave != waveNumber)
+        {
+            preparation.gameObject.SetActive(true);
+            shownWave = waveNumber;
+            shownSeconds = -1;
+            waveCleared.text = $"Wave {waveNumber} cleared";
+            waveReward.text = $"+{timer.Reward}";
+        }
+        if (shownSeconds != seconds)
+        {
+            shownSeconds = seconds;
+            bool boss = manager.waves[waveNumber].bossPrefab;
+            waveCountdown.color = boss ? new Color32(148, 32, 18, 255) : Ink;
+            waveCountdown.text = boss ? $"Boss wave {waveNumber + 1} in {seconds}s" : $"Wave {waveNumber + 1} in {seconds}s";
+        }
+        timeLeft.sizeDelta = new Vector2(256 * timer.Remaining / WavePreparation.Duration, 5);
+    }
+
     private void BuildNotice()
     {
         notice = new GameObject("Level bonuses", typeof(RectTransform), typeof(CanvasGroup))
@@ -184,6 +261,7 @@ public sealed class VoyageHud : MonoBehaviour
     private void OnDisable()
     {
         if (notice) notice.gameObject.SetActive(false);
+        if (preparation) preparation.gameObject.SetActive(false);
     }
 
     private void StyleBoss(BossHealthBar boss)
@@ -286,6 +364,7 @@ public sealed class VoyageHud : MonoBehaviour
             shownSouls = CoinManager.instance.Souls.Balance;
             soulBalance.text = $"Souls {shownSouls}";
         }
+        UpdatePreparation();
         if (notice && notice.gameObject.activeSelf) UpdateNotice();
         if (level != player.currentLevel)
         {
@@ -323,6 +402,7 @@ public sealed class VoyageHud : MonoBehaviour
     {
         if (player) player.LevelGained -= ShowBonuses;
         if (notice) Destroy(notice.gameObject);
+        if (preparation) Destroy(preparation.gameObject);
         Destroy(glass);
     }
 }
