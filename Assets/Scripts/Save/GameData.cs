@@ -52,6 +52,7 @@ public class GameData
 
     // Money
     public int Coins;
+    public int Souls;
 }
 
 [System.Serializable]

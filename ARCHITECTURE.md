@@ -102,6 +102,14 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 - Păstrează configurațiile cărților din `Assets/Cards/` și referințele serializate ale valurilor. La redenumirea câmpurilor folosește `FormerlySerializedAs` când este compatibil. Mută resursele împreună cu fișierele `.meta` și păstrează GUID-urile.
 - Generează buildurile de test în afara resurselor Unity. Păstrează intacte arhivele istorice și directorul `GameJam Build/`.
 
+## Soldul Souls din port
+
+[CoinManager](Assets/Scripts/Currency/CoinManager.cs) păstrează un [SoulWallet](Assets/Scripts/Currency/SoulWallet.cs) separat de monede. Folosește `Souls.TryCredit(amount)` la acordare și `Souls.TrySpend(cost)` înainte de a livra o achiziție. Ambele refuză valori nepozitive. O creditare peste limita numerică sau o plată fără fonduri lasă soldul intact. Niciuna nu schimbă `Run.Coins`.
+
+În port, [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează soldul Souls lângă aur. Verifică ascunderea la plecare și reapariția după scufundare sau victorie. În etapa 06, magazinele folosesc încă monedele existente. Recompensele Souls și prețurile noi sunt prevăzute în etapele 08 și 09 din [plan](PLAN.md).
+
+[SaveLoadManager](Assets/Scripts/Save/SaveLoadManager.cs) scrie separat câmpurile `Coins` și `Souls` din [GameData](Assets/Scripts/Save/GameData.cs) la salvarea manuală. Un profil nou sau o salvare fără câmpul `Souls` pornește cu zero Souls. Încărcarea înlocuiește soldul și tratează valorile negative ca zero. Verifică încărcarea repetată a aceleiași copii și păstrarea aurului, a prețurilor salvate și a deblocărilor. [Testele Edit Mode](Assets/Editor/SoulWalletTests.cs) acoperă formatul anterior și limitele tranzacțiilor.
+
 ## Statistici permanente și bonusuri
 
 [ShipStats](Assets/Scripts/Player/ShipStats.cs) definește cele 26 de câmpuri serializate comune. În port, [PlayerStats](Assets/Scripts/Player/PlayerStats.cs) conține valorile cumpărate. La prima apăsare a clopotului, `BeginVoyage` copiază aceste valori în `PlayerStatsPort`. Pe durata expediției, `PermanentValues` citește această copie pentru salvare. Încărcarea și cumpărarea îmbunătățirilor permanente sunt disponibile în port.

@@ -17,6 +17,9 @@ public sealed class VoyageHud : MonoBehaviour
     private PlayerXp player;
     private RawImage heart, liquid, trail;
     private Text regen, experience;
+    private Image soulFrame;
+    private Text soulBalance;
+    private int shownSouls = -1;
     private int level = -1, recovery = int.MinValue, xp = -1, target = -1;
     private float health = -1, remaining, hold;
     private Texture2D glass;
@@ -89,6 +92,13 @@ public sealed class VoyageHud : MonoBehaviour
         Label(coins, purse, 30, 0, 110, 52, 30);
         coins.font = pixelFont;
         coins.color = new Color32(255, 223, 145, 255);
+        soulFrame = Paper(purse, -208, 0, 200, 74);
+        soulFrame.name = "Port souls";
+        soulFrame.sprite = frame;
+        soulFrame.pixelsPerUnitMultiplier = coinFrame.pixelsPerUnitMultiplier;
+        soulBalance = Caption(soulFrame.transform, "Souls", 0, 0, 158, 52, 29);
+        soulBalance.font = pixelFont;
+        soulBalance.color = new Color32(133, 255, 232, 255);
         Style(announcement, 54, true);
         Style(warning, 46, true);
         foreach (var boss in root.parent.GetComponentsInChildren<BossHealthBar>(true))
@@ -266,6 +276,13 @@ public sealed class VoyageHud : MonoBehaviour
 
     private void LateUpdate()
     {
+        bool inPort = !player.playerStats.InVoyage;
+        if (soulFrame.gameObject.activeSelf != inPort) soulFrame.gameObject.SetActive(inPort);
+        if (inPort && CoinManager.instance && shownSouls != CoinManager.instance.Souls.Balance)
+        {
+            shownSouls = CoinManager.instance.Souls.Balance;
+            soulBalance.text = $"Souls {shownSouls}";
+        }
         if (notice && notice.gameObject.activeSelf) UpdateNotice();
         if (level != player.currentLevel)
         {

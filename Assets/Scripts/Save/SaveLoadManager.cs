@@ -43,6 +43,7 @@ public class SaveLoadManager : MonoBehaviour
             returnSpeed = permanent.returnSpeed,
             maxDistance = permanent.maxDistance,
             Coins = coinManager.coins,
+            Souls = coinManager.Souls.Balance,
             artilleryUpgradesData = new ArtilleryUpgradesData
             {
                 damagePrice = prices.artilleryUpgrades.damagePrice,
@@ -122,6 +123,7 @@ public class SaveLoadManager : MonoBehaviour
             playerStats.returnSpeed = gameData.returnSpeed;
             playerStats.maxDistance = gameData.maxDistance;
             coinManager.coins = gameData.Coins;
+            coinManager.Souls.Restore(gameData.Souls);
 
             prices.artilleryUpgrades.damagePrice = gameData.artilleryUpgradesData.damagePrice;
             prices.artilleryUpgrades.attackSpeedPrice = gameData.artilleryUpgradesData.attackSpeedPrice;

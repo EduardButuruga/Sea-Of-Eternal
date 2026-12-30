@@ -7,6 +7,7 @@ public class CoinManager : MonoBehaviour
     public Text coinText;
     public Text coinText2;
     public int coins;
+    public SoulWallet Souls { get; } = new();
 
     void Awake()
     {
