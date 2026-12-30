@@ -10,13 +10,14 @@ public class MusicManager : MonoBehaviour
     public WaveManager waveManager;
     public AudioClip bossMusic;
 
-    const float FadeSeconds = 2f;
+    const float FadeSeconds = 5f;
+    const double MinimumTrackSeconds = 60;
+    double nextChangeAt;
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
     AudioClip[] ambience;
     readonly Dictionary<string, AudioClip> rewardThemes = new();
-    AudioClip sinking, rewardMusic;
-    bool rewardPending;
+    AudioClip sinking, pendingReward;
     AudioSource current, previous, weather, wrecks;
     int lastSound = -1;
     float fade, nextSound, nextWreck, duckUntil;
@@ -81,10 +82,7 @@ public class MusicManager : MonoBehaviour
             if (boss && themes.TryGetValue(boss, out var theme) && theme) return theme;
             return bossMusic;
         }
-        if (rewardMusic && (rewardPending ||
-            (current.clip == rewardMusic && current.time < rewardMusic.length - FadeSeconds)))
-            return rewardMusic;
-        return seaMusic;
+        return pendingReward ? pendingReward : seaMusic;
     }
 
     void Play(AudioClip clip)
@@ -95,21 +93,30 @@ public class MusicManager : MonoBehaviour
         current.clip = clip;
         current.volume = 0;
         current.Play();
+        nextChangeAt = AudioSettings.dspTime + MinimumTrackSeconds;
+    }
+
+    void UpdateTrack(double now)
+    {
+        if (now < nextChangeAt) return;
+        var clip = DesiredTrack();
+        if (clip == pendingReward)
+        {
+            pendingReward = null;
+            // A repeated rarity continues the loop without seeking back to zero.
+            if (clip == current.clip) nextChangeAt = now + MinimumTrackSeconds;
+        }
+        if (clip != current.clip) Play(clip);
     }
 
     void Update()
     {
-        var clip = DesiredTrack();
-        if (clip != current.clip) Play(clip);
-        if (rewardPending && clip == rewardMusic)
-        {
-            current.time = 0f;
-            rewardPending = false;
-        }
+        UpdateTrack(AudioSettings.dspTime);
         fade = Mathf.MoveTowards(fade, 1, Time.unscaledDeltaTime / FadeSeconds);
         float volume = audioSource.volume * (Time.time < duckUntil ? .35f : 1f);
-        current.volume = volume * fade;
-        previous.volume = volume * previousGain * (1 - fade);
+        float angle = fade * Mathf.PI * .5f;
+        current.volume = volume * Mathf.Sin(angle);
+        previous.volume = volume * previousGain * Mathf.Max(0f, Mathf.Cos(angle));
         if (fade >= 1 && previous.isPlaying) previous.Stop();
 
         if (Time.timeScale == 0 || Time.time < nextSound || Time.time < duckUntil) return;
@@ -137,8 +144,7 @@ public class MusicManager : MonoBehaviour
     void OnCardConfirmed(Card card)
     {
         if (!rewardThemes.TryGetValue(card.RarityLabel, out var theme) || !theme) return;
-        rewardMusic = theme;
-        rewardPending = true;
+        pendingReward = theme;
     }
 
     void PlayWreck(Vector2 position, bool player, bool flagship)
