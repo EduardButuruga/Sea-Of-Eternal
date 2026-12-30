@@ -5,8 +5,8 @@ public sealed partial class VoyageHud
 {
     private static readonly Color32 Brass = new(255, 213, 122, 255);
     private static readonly Color32 Rust = new(139, 43, 26, 255);
-    private readonly MerchantShip[] visitors = new MerchantShip[2];
-    private readonly RectTransform[] visitButtons = new RectTransform[2];
+    private readonly MerchantShip[] visitors = new MerchantShip[3];
+    private readonly RectTransform[] visitButtons = new RectTransform[3];
     private readonly RectTransform[] highlights = new RectTransform[VoyageMarket.Slots];
     private readonly Text[] names = new Text[VoyageMarket.Slots], prices = new Text[VoyageMarket.Slots];
     private readonly RawImage[] symbols = new RawImage[VoyageMarket.Slots];
@@ -28,19 +28,24 @@ public sealed partial class VoyageHud
 
     private void AttachVisitor(int index)
     {
-        bool hunter = index == 1;
-        string title = hunter ? "Bounty Hunters" : "Pirate Merchant";
+        var role = (MerchantShip.Role)index;
+        bool hunter = role == MerchantShip.Role.Hunters;
+        bool supplier = role == MerchantShip.Role.Supplies;
+        string title = hunter ? "Bounty Hunters" : supplier ? "Ship supplies" : "Pirate Merchant";
         var ship = new GameObject(title).AddComponent<MerchantShip>();
-        ship.Initialize(player.GetComponent<SpriteRenderer>(), hunter);
+        ship.Initialize(player.GetComponent<SpriteRenderer>(), role);
         visitors[index] = ship;
         var canvas = player.levelText.canvas.rootCanvas.transform;
-        var target = Block(canvas, hunter ? "Visit hunters" : "Visit merchant", 0, 0, 326, 350, Color.clear);
+        var target = Block(canvas, hunter ? "Visit hunters" : supplier ? "Visit supplies" : "Visit merchant",
+            0, 0, supplier ? 233 : 326, supplier ? 248 : 350, Color.clear);
         visitButtons[index] = target.rectTransform;
-        var tag = WoodButton(target.transform, "Sign", 0, 139, hunter ? 266 : 173, 68);
+        var tag = WoodButton(target.transform, "Sign", 0, supplier ? 89 : 139, hunter ? 266 : supplier ? 218 : 173, 68);
         if (hunter) SpriteIcon(tag.transform, goods, 5, -91, 0, 42);
+        else if (supplier) SpriteIcon(tag.transform, goods, 2, -69, 0, 42);
         else CoinIcon(tag.transform, -44, 0, 41);
-        ShopLabel(tag.transform, hunter ? title : "Shop", 23, 0, hunter ? 183 : 81, 46, 34, Brass);
-        Bind(target, () => OpenShop(hunter));
+        ShopLabel(tag.transform, hunter ? title : supplier ? "Supplies" : "Shop", 23, 0,
+            hunter ? 183 : supplier ? 132 : 81, 46, 34, Brass);
+        Bind(target, () => OpenShop(role));
     }
 
     private void HideVisitors()
@@ -67,7 +72,7 @@ public sealed partial class VoyageHud
         market = manager.Run.Market;
         if (!goods) goods = Resources.Load<Texture2D>("Merchant/Goods");
         var parent = (RectTransform)player.levelText.canvas.rootCanvas.transform;
-        for (int i = 0; i < (market.CanHunt ? 2 : 1); i++)
+        for (int i = 0; i < (market.CanHunt ? visitors.Length : visitors.Length - 1); i++)
         {
             if (!visitors[i]) AttachVisitor(i);
             var target = visitButtons[i];
@@ -75,24 +80,25 @@ public sealed partial class VoyageHud
             target.gameObject.SetActive(timer.Active);
             var point = visitors[i].Sail(Camera.main, timer);
             target.anchoredPosition = new Vector2((point.x - .5f) * parent.rect.width,
-                (point.y - .5f) * parent.rect.height + 120);
+                (point.y - .5f) * parent.rect.height + (i == (int)MerchantShip.Role.Supplies ? 77 : 120));
         }
     }
 
-    private void OpenShop(bool hunter)
+    private void OpenShop(MerchantShip.Role role)
     {
         var manager = WaveManager.Instance;
         if (!manager || !manager.Preparation.Active || manager.Preparation.Shopping || Time.timeScale <= 0) return;
         if (!shop) BuildShop();
-        hunting = hunter;
+        hunting = role == MerchantShip.Role.Hunters;
+        supplying = role == MerchantShip.Role.Supplies;
         selling = false;
         pageStart = 0;
-        portrait.texture = visitors[hunter ? 1 : 0].Art;
-        shopTitle.text = hunter ? "Bounty Hunters" : "Pirate Merchant";
+        portrait.texture = visitors[(int)role].Art;
+        shopTitle.text = hunting ? "Bounty Hunters" : "Pirate Merchant";
         shopWave.text = $"Wave {market.Wave}   •   Countdown paused";
-        currency.texture = hunter ? VoyageTextures.Soul() : pixelIcons;
-        currency.uvRect = hunter ? new Rect(0,0,1,1) : new Rect(1f / 7f,0,1f / 7f,1);
-        SelectItem(hunter && market.Contract != null ? System.Array.IndexOf(BountyScroll.All, market.Contract) : 0);
+        currency.texture = hunting ? VoyageTextures.Soul() : pixelIcons;
+        currency.uvRect = hunting ? new Rect(0,0,1,1) : new Rect(1f / 7f,0,1f / 7f,1);
+        SelectItem(hunting && market.Contract != null ? System.Array.IndexOf(BountyScroll.All, market.Contract) : 0);
         shop.gameObject.SetActive(true);
         shop.SetAsLastSibling();
         foreach (var target in visitButtons) if (target) target.gameObject.SetActive(false);
@@ -171,6 +177,7 @@ public sealed partial class VoyageHud
             tradeButtons[i] = button.GetComponent<UnityEngine.UI.Button>();
             tradeLabels[i] = ShopLabel(button.transform, "Trade", 0, 0, 230, 49, 32, Brass);
         }
+        BuildSupplies(root);
         var leave = WoodButton(root, "Leave shop", 431, -329, 309, 73);
         ShopLabel(leave.transform, "Return to sea", 0, 0, 249, 50, 34, Brass);
         Bind(leave, CloseShop);
@@ -206,6 +213,13 @@ public sealed partial class VoyageHud
         if (!manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
         // After a sale the same button can immediately target another upgrade.
         if (!hunting && Time.unscaledTime < saleCooldown) return;
+        if (supplying)
+        {
+            if (manager.Run.Supplies.TryBuy((Supply)selectedItem, player.playerStats, manager.Run.Gold))
+                VoyageSounds.Current?.Purchase();
+            SelectItem(selectedItem);
+            return;
+        }
         bool success = hunting ? market.TryAccept(selectedItem)
                                : selling ? market.TrySell(pageStart + selectedItem, player.playerStats, manager.Run.Gold)
                                : market.TryBuy(selectedItem, player.playerStats, manager.Run.Gold);
@@ -226,7 +240,14 @@ public sealed partial class VoyageHud
         var gold = WaveManager.Instance.Run.Gold;
         shopGold.text = (hunting ? CoinManager.instance.Souls.Balance : gold.Balance).ToString();
         hint.gameObject.SetActive(hunting);
-        foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting);
+        supplyRow.gameObject.SetActive(supplying);
+        foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting && !supplying);
+        if (supplying)
+        {
+            foreach (var card in cards) card.gameObject.SetActive(false);
+            ShowSupply((Supply)index);
+            return;
+        }
         if (!hunting)
         {
             shopTitle.text = selling ? "Sell cargo" : "Pirate Merchant";

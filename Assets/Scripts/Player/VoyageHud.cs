@@ -368,6 +368,7 @@ public sealed partial class VoyageHud : MonoBehaviour
             soulBalance.text = $"Souls {shownSouls}";
         }
         UpdatePreparation();
+        UpdateSupplyTimers(WaveManager.Instance?.Run?.Supplies);
         if (notice && notice.gameObject.activeSelf) UpdateNotice();
         if (level != player.currentLevel)
         {

@@ -62,6 +62,7 @@ public class WaveManager : MonoBehaviour
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
         public VoyageMarket Market { get; } = new();
+        public VoyageSupplies Supplies { get; } = new();
         public VoyageGold Gold { get; } = new();
         public VoyageSouls Souls { get; } = new(CoinManager.instance.Souls);
         public int Experience, Cards, HealthLost;
@@ -69,6 +70,8 @@ public class WaveManager : MonoBehaviour
 
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
+
+    private void Update() => Run?.Supplies.Tick(Time.deltaTime);
 
     public void RecordBossKill()
     {
@@ -166,6 +169,7 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
+            Run.Supplies.EndWave();
             int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
             if (contract != null && Run.Souls.Kills - killsAtStart >= contract.Count)
@@ -192,6 +196,7 @@ public class WaveManager : MonoBehaviour
                 if (Time.timeScale > 0f) Preparation.Tick(Time.deltaTime);
             }
             currentWave++;
+            Run.Supplies.StartWave(stats);
             UpdateWaveText();
         }
     }
@@ -281,6 +286,7 @@ public class WaveManager : MonoBehaviour
     public void FinishVoyage()
     {
         Preparation.Reset();
+        Run?.Supplies.EndWave();
         Run?.Souls.Finish(false);
         Run?.Gold.Close();
         Run = null;

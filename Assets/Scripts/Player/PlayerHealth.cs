@@ -64,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
         if (isInvulnerable || isDead || HasWon)
             return;
 
-        if (damage <= 0) return;
+        if (damage <= 0 || WaveManager.Instance?.Run?.Supplies.Shielded == true) return;
         // Armor can absorb at most 90% of a hit. Individual attacks may pierce more.
         int damageFloor = Mathf.Max(Mathf.CeilToInt(damage * 0.1f), minimumDamage);
         int trueDamage = Mathf.Clamp(damage - (int)playerStats.armor, Mathf.Min(damageFloor, damage), damage);

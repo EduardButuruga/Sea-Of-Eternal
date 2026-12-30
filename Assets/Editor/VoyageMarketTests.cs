@@ -173,6 +173,77 @@ public class VoyageMarketTests
     }
 
     [Test]
+    public void RepairsAreCappedAndChargedOnlyOncePerVisit()
+    {
+        var supplies = new VoyageSupplies();
+        var gold = new VoyageGold();
+        gold.TryCredit(30);
+        Assert.False(supplies.TryBuy(Supply.Repair, stats, gold));
+        stats.currentHealth = 20;
+        Assert.True(supplies.TryBuy(Supply.Repair, stats, gold));
+        Assert.AreEqual(35, stats.currentHealth);
+        Assert.False(supplies.TryBuy(Supply.Repair, stats, gold));
+        Assert.AreEqual(15, gold.Balance);
+        supplies.StartWave(stats);
+        supplies.EndWave();
+        stats.currentHealth = 49;
+        Assert.True(supplies.TryBuy(Supply.Repair, stats, gold));
+        Assert.AreEqual(50, stats.currentHealth);
+        Assert.AreEqual(0, gold.Balance);
+        Assert.False(supplies.TryBuy(Supply.Shield, stats, gold));
+    }
+
+    [Test]
+    public void SuppliesStartInCombatAndExpireIndependently()
+    {
+        var supplies = new VoyageSupplies();
+        var gold = new VoyageGold();
+        gold.TryCredit(100);
+        stats.currentHealth = 10;
+        foreach (var kind in new[] { Supply.Regeneration, Supply.Fury, Supply.Shield })
+        {
+            Assert.True(supplies.TryBuy(kind, stats, gold));
+            Assert.False(supplies.TryBuy(kind, stats, gold));
+        }
+        Assert.AreEqual(25, gold.Balance);
+        supplies.Tick(20);
+        Assert.False(supplies.Shielded);
+        Assert.AreEqual(10, stats.currentHealth);
+        stats.AddBonus(ShipStat.DmgMultiplier, 1);
+        supplies.StartWave(stats);
+        supplies.StartWave(stats);
+        supplies.Tick(0);
+        Assert.True(supplies.Shielded);
+        Assert.AreEqual(3f, stats.dmgMultiplier);
+        supplies.Tick(6);
+        Assert.False(supplies.Shielded);
+        Assert.AreEqual(22, stats.currentHealth);
+        supplies.Tick(5);
+        Assert.AreEqual(30, stats.currentHealth);
+        Assert.AreEqual(3f, stats.dmgMultiplier);
+        supplies.Tick(2);
+        Assert.AreEqual(2f, stats.dmgMultiplier);
+        Assert.AreEqual(30, stats.currentHealth);
+    }
+
+    [Test]
+    public void ShortWavesRemoveFuryWithoutRemovingOtherBuffs()
+    {
+        var supplies = new VoyageSupplies();
+        var gold = new VoyageGold();
+        gold.TryCredit(60);
+        Assert.True(supplies.TryBuy(Supply.Fury, stats, gold));
+        Assert.True(supplies.TryBuy(Supply.Shield, stats, gold));
+        supplies.StartWave(stats);
+        stats.AddBonus(ShipStat.DmgMultiplier, .25f, BonusSource.Temporary);
+        supplies.EndWave();
+        Assert.AreEqual(1.25f, stats.dmgMultiplier);
+        Assert.False(supplies.Shielded);
+        Assert.False(supplies.Purchased(Supply.Fury));
+        Assert.False(supplies.Purchased(Supply.Shield));
+    }
+
+    [Test]
     public void OneBountyPerOrdinaryWave()
     {
         var market = new VoyageMarket();

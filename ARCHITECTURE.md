@@ -190,6 +190,10 @@ Procentele devin bonusuri fixe calculate la achiziție. Inventarul păstrează r
 
 ### Bounty Hunters
 
+[Nava de provizii](Assets/UI/Resources/Merchant/Sloop.png) sosește sub comerciantul principal și pleacă simultan cu acesta, inclusiv înaintea unui boss. [Interfața Supplies](Assets/Scripts/Player/VoyageHud.Supplies.cs) folosește aceeași pauză, dar un stoc separat. [VoyageSupplies](Assets/Scripts/Currency/VoyageSupplies.cs) permite o achiziție din fiecare tip pe val. Reparația costă 15 aur și reface imediat până la 30% din viața maximă, rotunjit în sus. La viață maximă nu se poate cumpăra. Consumabilele nu intră în inventarul de revânzare.
+
+La începutul luptei, Regeneration reface 2 HP pe secundă timp de 10 secunde pentru 20 aur. Fury adaugă 50% din multiplicatorul de daune al tunurilor și butoaielor pentru 12 secunde la prețul de 25 aur. Shield blochează toate loviturile timp de 6 secunde pentru 30 aur. Cronometrele de sub bara de viață folosesc timpul jocului. Efectele expiră cel târziu la sfârșitul valului, inclusiv la scufundare. Verifică și redeschiderea ambelor magazine înainte de plecare.
+
 [Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) sosește din stânga înaintea valurilor obișnuite. Un singur pergament gratuit poate înlocui grupurile de luptă. Comorile rămân intacte. În SampleScene, ordinea prefaburilor din `bountyEnemies` corespunde listei `BountyScroll.All`. Dacă lista lipsește sau are poziții goale, managerul caută țintele după numele prefaburilor din valurile existente. Dacă nu găsește toate cele trei ținte, magazinul rămâne disponibil fără nava vânătorilor. Dacă ținta dispare după acceptare, valul obișnuit continuă fără bonusul de contract. Shark Hunter cere 400 de rechini pentru 25 Souls, Piranha Frenzy 180 de piranha pentru 12 Souls, iar Orca Hunt 90 de orci pentru 15 Souls. După fiecare grup de 40, se așteaptă cel mult 10 inamici rămași și încă o secundă înainte de grupul următor. Plata cere terminarea valului și numărul de eliminări confirmate. Valurile de boss folosesc configurația inițială.
 
 ## Verificarea unei expediții
