@@ -3307,8 +3307,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0468fbb463d4d9797e604052f623742, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
-  lettering: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  frame: {fileID: 21300000, guid: 83225bb7fa17482292c17ff67a80424a, type: 3}
+  lettering: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
   icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
   wave: {fileID: 434941354}
   coins: {fileID: 267643268}
@@ -34205,12 +34205,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02ca48ac80ab4de3a1db700597078f1e, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
-  lettering: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  frame: {fileID: 21300000, guid: 83225bb7fa17482292c17ff67a80424a, type: 3}
+  lettering: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
   icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
   purse: {fileID: 1544941609}
   panels:
   - title: Hand Cannon
+    iconCell: 3
     shortcut: {fileID: 555952614}
     stats: {fileID: 1624298364}
     heading: {fileID: 1178169791}
@@ -34250,6 +34251,7 @@ MonoBehaviour:
       caption: {fileID: 1632440177}
       cost: {fileID: 348816531}
   - title: Side Cannons
+    iconCell: 4
     shortcut: {fileID: 1188158840}
     stats: {fileID: 1815866313}
     heading: {fileID: 352276159}
@@ -34295,6 +34297,7 @@ MonoBehaviour:
       caption: {fileID: 1339558776}
       cost: {fileID: 459741178}
   - title: Explosive Barrel
+    iconCell: 5
     shortcut: {fileID: 1498029788}
     stats: {fileID: 1646851058}
     heading: {fileID: 970776232}
@@ -34322,6 +34325,7 @@ MonoBehaviour:
       caption: {fileID: 1918230538}
       cost: {fileID: 880686863}
   - title: Harpoon
+    iconCell: 6
     shortcut: {fileID: 246134693}
     stats: {fileID: 539242912}
     heading: {fileID: 786270579}
@@ -34349,6 +34353,7 @@ MonoBehaviour:
       caption: {fileID: 139813034}
       cost: {fileID: 118820762}
   - title: Ship
+    iconCell: 0
     shortcut: {fileID: 1054705961}
     stats: {fileID: 654124344}
     heading: {fileID: 82705932}

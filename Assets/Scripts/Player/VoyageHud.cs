@@ -4,12 +4,12 @@ using UnityEngine.UI;
 [RequireComponent(typeof(HealthBar))]
 public sealed class VoyageHud : MonoBehaviour
 {
-    [SerializeField] private Sprite parchment;
+    [SerializeField] private Sprite frame;
     [SerializeField] private Font lettering;
     [SerializeField] private Texture2D icons;
     [SerializeField] private Text wave, coins, announcement, warning;
 
-    private static readonly Color32 Ink = new(49, 23, 16, 255);
+    private static readonly Color32 Ink = new(13, 21, 40, 255);
     private static readonly Color32 Cream = new(255, 242, 207, 255);
     private HealthBar bar;
     private PlayerXp player;
@@ -29,18 +29,18 @@ public sealed class VoyageHud : MonoBehaviour
         root.Find("Heart").gameObject.SetActive(false);
         root.Find("Border").gameObject.SetActive(false);
         Place(root, 265, -54, 314, 38);
-        Paper(root, -34, -38, 446, 158);
-        Icon(root, "Captain", 0, -204, -15, 80);
+        Frame(root, -34, -38, 446, 158);
+        Icon(root, "Captain", 0, -204, -15, 72);
         Label(player.levelText, root, -204, -67, 94, 34, 26);
 
         glass = VoyageTextures.Liquid();
         Block(root, "Hull well", 0, 0, 314, 38, Ink);
-        trail = Block(root, "Damage", -153, 0, 0, 30, new Color32(164, 83, 39, 255));
+        trail = Block(root, "Damage", -153, 0, 0, 30, new Color32(255, 178, 56, 255));
         liquid = Block(root, "Health liquid", -153, 0, 0, 30, Color.white);
         liquid.texture = glass;
         liquid.rectTransform.pivot = trail.rectTransform.pivot = new Vector2(0, .5f);
-        heart = Icon(root, "Hull", 2, -135, 0, 52);
-        Label(bar.healthText, root, 6, 0, 232, 34, 26, true);
+        heart = Icon(root, "Hull", 2, -135, 0, 48);
+        Label(bar.healthText, root, 6, 0, 232, 34, 24, true);
         bar.healthText.transform.SetAsLastSibling();
 
         var meter = player.xpSlider;
@@ -56,7 +56,7 @@ public sealed class VoyageHud : MonoBehaviour
         Place(background.rectTransform, 0, 0, 0, 0);
         var fill = meter.fillRect.GetComponent<Image>();
         fill.sprite = null;
-        fill.color = new Color32(15, 145, 147, 255);
+        fill.color = new Color32(19, 170, 170, 255);
         // Keep the fill in its own inset area so zero XP never leaves a visible sliver.
         var area = new GameObject("XP track", typeof(RectTransform)).GetComponent<RectTransform>();
         Center(area, track);
@@ -68,14 +68,14 @@ public sealed class VoyageHud : MonoBehaviour
         experience = Caption(track, "Experience", 0, 0, 285, 24, 21, true);
         Label(wave, root, -73, -76, 182, 34, 25);
         regen = Caption(root, "Hull regeneration", 97, -76, 130, 34, 24);
-        Block(root, "Divider", 23, -76, 2, 20, new Color32(121, 71, 37, 160));
+        Block(root, "Divider", 23, -76, 2, 20, new Color32(238, 183, 101, 200));
 
         var purse = (RectTransform)coins.transform.parent;
         purse.GetComponent<Image>().enabled = false;
         Place(purse, -113, -52, 200, 74);
-        Paper(purse, 0, 0, 200, 74);
-        Icon(purse, "Doubloon", 1, -60, 0, 68);
-        Label(coins, purse, 27, 0, 112, 52, 34);
+        Frame(purse, 0, 0, 200, 74);
+        Icon(purse, "Doubloon", 1, -55, 0, 54);
+        Label(coins, purse, 30, 0, 110, 52, 30);
         Style(announcement, 54, true);
         Style(warning, 46, true);
         foreach (var boss in root.parent.GetComponentsInChildren<BossHealthBar>(true))
@@ -91,21 +91,21 @@ public sealed class VoyageHud : MonoBehaviour
         root.sizeDelta = new Vector2(930, 32);
         var well = Block(root, "Boss hull", 0, 0, 942, 42, Ink);
         well.transform.SetAsFirstSibling();
-        Paper(root, 0, 0, 1000, 80);
+        Frame(root, 0, 0, 1000, 80);
         Place(boss.fill.rectTransform, 0, 0, 0, 0);
         if (root.Find("Image") is RectTransform portrait)
             Place(portrait, -480, 12, 144, 144);
     }
 
-    private void Paper(Transform parent, float x, float y, float width, float height)
+    private void Frame(Transform parent, float x, float y, float width, float height)
     {
-        var image = new GameObject("Parchment", typeof(Image)).GetComponent<Image>();
+        var image = new GameObject("Frame", typeof(Image)).GetComponent<Image>();
         image.transform.SetParent(parent, false);
         image.transform.SetAsFirstSibling();
         image.raycastTarget = false;
-        image.sprite = parchment;
+        image.sprite = frame;
         image.type = Image.Type.Sliced;
-        image.pixelsPerUnitMultiplier = .78f;
+        image.pixelsPerUnitMultiplier = .36f;
         Place(image.rectTransform, x, y, width, height);
     }
 
@@ -113,7 +113,7 @@ public sealed class VoyageHud : MonoBehaviour
     {
         var image = Block(parent, name, x, y, size, size, Color.white);
         image.texture = icons;
-        image.uvRect = new Rect(index / 3f, 0, 1f / 3f, 1);
+        image.uvRect = new Rect(index / 7f, 0, 1f / 7f, 1);
         return image;
     }
 
@@ -161,7 +161,7 @@ public sealed class VoyageHud : MonoBehaviour
         label.resizeTextForBestFit = true;
         label.resizeTextMinSize = 12;
         label.resizeTextMaxSize = label.fontSize = size;
-        label.color = light ? Cream : Ink;
+        label.color = light ? Cream : new Color32(255, 223, 145, 255);
         label.raycastTarget = false;
         var outline = label.GetComponent<Outline>();
         if (light && !outline) outline = label.gameObject.AddComponent<Outline>();
@@ -189,7 +189,7 @@ public sealed class VoyageHud : MonoBehaviour
         {
             recovery = rate;
             regen.text = $"{rate:+0;-0;0} HP/s";
-            regen.color = rate > 0 ? new Color32(21, 86, 54, 255) : Ink;
+            regen.color = rate > 0 ? new Color32(112, 235, 187, 255) : Cream;
         }
         float next = bar.slider.normalizedValue;
         if (next < health) hold = .25f;

@@ -23,6 +23,7 @@ public sealed class VoyagePanels : MonoBehaviour
     private class Panel
     {
         public string title;
+        [Range(0, 6)] public int iconCell;
         public Image shortcut, stats;
         public Text heading;
         public Image shop;
@@ -32,15 +33,15 @@ public sealed class VoyagePanels : MonoBehaviour
         public Upgrade[] upgrades;
     }
 
-    [SerializeField] private Sprite parchment;
+    [SerializeField] private Sprite frame;
     [SerializeField] private Font lettering;
     [SerializeField] private Texture2D icons;
     [SerializeField] private RectTransform purse;
     [SerializeField] private Panel[] panels;
 
-    private static readonly Color32 Ink = new(50, 23, 16, 255);
-    private static readonly Color32 Teal = new(12, 72, 72, 255);
-    private static readonly Color32 Rust = new(131, 46, 22, 255);
+    private static readonly Color32 Cream = new(255, 242, 207, 255);
+    private static readonly Color32 Teal = new(113, 231, 210, 255);
+    private static readonly Color32 Gold = new(255, 205, 113, 255);
 
     private void Awake()
     {
@@ -50,41 +51,41 @@ public sealed class VoyagePanels : MonoBehaviour
 
         foreach (var panel in panels)
         {
-            var weapon = panel.shortcut.GetComponentInChildren<Text>(true) ? null : panel.shortcut.sprite;
-            BuildStats(panel, weapon);
-            BuildShop(panel, weapon);
+            BuildStats(panel);
+            BuildShop(panel);
             panel.shop.transform.SetSiblingIndex(purse.GetSiblingIndex());
         }
     }
 
-    private void BuildStats(Panel panel, Sprite weapon)
+    private void BuildStats(Panel panel)
     {
         var key = panel.shortcut;
         float y = key.rectTransform.anchoredPosition.y;
         Place(key.rectTransform, 67, y, 100, 96, Vector2.up);
-        Paper(key, 1.15f);
-        Icon(key.transform, weapon, 0, weapon ? 0 : 11, weapon ? 82 : 63);
+        Frame(key, .35f);
+        bool weapon = panel.iconCell != 0;
+        Icon(key.transform, panel.iconCell, 0, weapon ? 0 : 11, weapon ? 72 : 54);
         if (!weapon)
-            Print(key.GetComponentInChildren<Text>(true), "Stats", 0, -23, 84, 27, 24, Ink);
+            Print(key.GetComponentInChildren<Text>(true), "Stats", 0, -23, 84, 27, 24, Cream);
 
         int height = 99 + panel.rows.Length * 34;
         float center = Mathf.Min(y, -175 - height * .5f);
         var sheet = panel.stats;
         Place(sheet.rectTransform, 308, center, 372, height, Vector2.up);
-        Paper(sheet, .82f);
+        Frame(sheet, .36f);
         float top = height * .5f;
-        Print(panel.heading, panel.title + " stats", 0, top - 42, 325, 46, 34, Ink);
+        Print(panel.heading, panel.title + " stats", 0, top - 42, 325, 46, 34, Cream);
         Rule(sheet.transform, top - 69, 307);
         for (int i = 0; i < panel.rows.Length; i++)
         {
             var stat = panel.rows[i];
             float line = top - 90 - i * 34;
-            Label(sheet.transform, stat.label, -49, line, 208, 32, 24, Ink, TextAnchor.MiddleLeft);
+            Label(sheet.transform, stat.label, -49, line, 208, 32, 24, Cream, TextAnchor.MiddleLeft);
             Print(stat.value, stat.value.text, 103, line, 98, 32, 24, Teal, TextAnchor.MiddleRight);
         }
     }
 
-    private void BuildShop(Panel panel, Sprite weapon)
+    private void BuildShop(Panel panel)
     {
         var root = panel.shop.rectTransform;
         root.anchorMin = Vector2.zero;
@@ -98,30 +99,30 @@ public sealed class VoyagePanels : MonoBehaviour
                 image.enabled = false;
 
         float height = 292 + 76 * panel.upgrades.Length;
-        var sheet = New<Image>(root, "Upgrade parchment");
+        var sheet = New<Image>(root, "Upgrade frame");
         Place(sheet.rectTransform, 0, 0, 810, height);
         sheet.transform.SetAsFirstSibling();
-        Paper(sheet, .48f);
+        Frame(sheet, .25f);
         float top = height * .5f;
-        Icon(root, weapon, -302, top - 76, 92);
-        Print(panel.shopHeading, panel.title + " upgrades", 33, top - 79, 566, 78, 53, Ink);
+        Icon(root, panel.iconCell, -302, top - 76, 92);
+        Print(panel.shopHeading, panel.title, 33, top - 79, 566, 78, 46, Cream);
         Rule(root, top - 133, 662);
-        Label(root, "Upgrade", -160, top - 159, 304, 36, 25, Rust, TextAnchor.MiddleLeft);
-        Label(root, "Current", 77, top - 159, 160, 36, 25, Rust);
-        Label(root, "Cost", 245, top - 159, 132, 36, 25, Rust);
+        Label(root, "Upgrade", -160, top - 159, 304, 36, 25, Gold, TextAnchor.MiddleLeft);
+        Label(root, "Current", 77, top - 159, 160, 36, 25, Gold);
+        Label(root, "Cost", 245, top - 159, 132, 36, 25, Gold);
         for (int i = 0; i < panel.upgrades.Length; i++)
         {
             var item = panel.upgrades[i];
             var row = item.button.transform;
             ButtonStyle(item.button, 0, top - 205 - i * 76, 694, 70);
-            Print(item.caption, panel.rows[item.row].label, -160, 0, 304, 50, 32, Ink, TextAnchor.MiddleLeft);
+            Print(item.caption, panel.rows[item.row].label, -160, 0, 304, 50, 32, Cream, TextAnchor.MiddleLeft);
             item.current = Label(row, "", 77, 0, 147, 48, 30, Teal);
-            Print(item.cost, item.cost.text, 269, 0, 111, 46, 30, Ink);
+            Print(item.cost, item.cost.text, 269, 0, 111, 46, 30, Cream);
             item.cost.GetComponentInChildren<Image>(true).enabled = false;
-            Icon(row, null, 192, 0, 48, 1);
+            Icon(row, 1, 192, 0, 42);
         }
         ButtonStyle(panel.close, 0, -top + 68, 242, 68);
-        Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, Ink);
+        Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, Cream);
     }
 
     private void LateUpdate()
@@ -137,18 +138,18 @@ public sealed class VoyagePanels : MonoBehaviour
     private void ButtonStyle(Button button, float x, float y, float w, float h)
     {
         Place((RectTransform)button.transform, x, y, w, h);
-        Paper(button.image, 1.16f);
+        Frame(button.image, .48f);
         var colors = button.colors;
-        colors.normalColor = new Color32(238, 203, 160, 255);
+        colors.normalColor = new Color32(212, 224, 242, 255);
         colors.highlightedColor = Color.white;
-        colors.selectedColor = new Color32(255, 230, 190, 255);
+        colors.selectedColor = new Color32(255, 238, 204, 255);
         colors.pressedColor = new Color32(202, 158, 109, 255);
         button.colors = colors;
     }
 
-    private void Paper(Image image, float scale)
+    private void Frame(Image image, float scale)
     {
-        image.sprite = parchment;
+        image.sprite = frame;
         image.type = Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = scale;
         image.color = Color.white;
@@ -163,26 +164,18 @@ public sealed class VoyagePanels : MonoBehaviour
         return graphic;
     }
 
-    private void Icon(Transform parent, Sprite weapon, float x, float y, float size, int cell = 0)
+    private void Icon(Transform parent, int cell, float x, float y, float size)
     {
-        if (weapon)
-        {
-            var image = New<Image>(parent, "Weapon");
-            image.sprite = weapon;
-            image.preserveAspect = true;
-            Place(image.rectTransform, x, y, size, size);
-            return;
-        }
-        var icon = New<RawImage>(parent, cell == 0 ? "Captain" : "Doubloon");
+        var icon = New<RawImage>(parent, "Panel icon");
         icon.texture = icons;
-        icon.uvRect = new Rect(cell / 3f, 0, 1f / 3f, 1);
+        icon.uvRect = new Rect(cell / 7f, 0, 1f / 7f, 1);
         Place(icon.rectTransform, x, y, size, size);
     }
 
     private static void Rule(Transform parent, float y, float width)
     {
-        var line = New<Image>(parent, "Ink line");
-        line.color = Rust;
+        var line = New<Image>(parent, "Cream line");
+        line.color = Gold;
         Place(line.rectTransform, 0, y, width, 3);
     }
 

@@ -58,7 +58,7 @@ Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` 
 
 Port.png are 480 × 270 pixeli la 32 de pixeli pe unitate. La modificarea siluetei actualizează împreună EdgeCollider2D de pe Port, conturul dock din WaterContact și pozițiile felinarelor. Clădirile și obiectele animate folosesc filtrare Point și păstrează pivoturile și scările originale.
 
-Helpers creează butonul „i” în colțul din dreapta jos al HUD-ului. Butonul este separat de cele cinci panouri de instrucțiuni și memorează opțiunea locală în PlayerPrefs sub cheia Port.HideInstructions. Verifică ascunderea și reafișarea instrucțiunilor, dispariția butonului în larg și revenirea cu aceeași preferință.
+Cele cinci panouri de instrucțiuni folosesc sprite-uri pixel art cu filtrare Point. Păstrează lățimea de 10 unități înainte de scalarea din scenă când schimbi rezoluția lor. Helpers creează butonul „i” în colțul din dreapta jos al HUD-ului. Butonul este separat de cele cinci panouri de instrucțiuni și memorează opțiunea locală în PlayerPrefs sub cheia Port.HideInstructions. Verifică ascunderea și reafișarea instrucțiunilor, dispariția butonului în larg și revenirea cu aceeași preferință.
 
 ## Pachete 2D
 
@@ -88,7 +88,7 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.
 
-În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. Folosește pergamentul din meniu și pictogramele din `Assets/UI/VoyageIcons.png`. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
+În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. VoyageHud și VoyagePanels folosesc rama cu nouă segmente din `Assets/UI/VoyageFrame.png` și cele șapte pictograme din `Assets/UI/VoyageIcons.png`. Câmpul `iconCell` selectează pictograma de la stânga la dreapta, începând cu zero pentru căpitan. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
 
 În SampleScene, VoyagePanels de pe Canvas asociază fiecare magazin cu panoul său de statistici. Câmpul row indică poziția atributului în lista rows, începând de la zero. Dacă schimbi ordinea, verifică valorile din coloana Current, prețurile și soldul după cumpărare.
 
