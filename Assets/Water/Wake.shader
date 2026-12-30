@@ -36,13 +36,16 @@ Shader "Sea/Wake"
             }
             half4 frag(Varyings i) : SV_Target
             {
-                float r = dot(i.uv,i.uv);
-                float2 p = i.world;
-                float grain = seaNoise(p*32 + _Time.y*.65);
+                float2 bead = (floor(i.uv*5)+.5)/5;
+                float r = dot(bead,bead);
+                float2 p = (floor(i.world*48)+.5)/48;
+                float grain = seaNoise(p*23 + _Time.y*.65);
                 float lace = seaNoise(p*float2(12,17) + grain*.85 - _Time.y*.36);
                 float rim = r + .62*(lace-.5) + .38*(grain-.5);
-                i.color.a *= (1-smoothstep(.04,.98,rim))*(.3+.7*smoothstep(.2,.8,grain));
-                i.color.rgb *= .78+.5*grain;
+                float coverage = (1-smoothstep(.04,.98,rim))*(.3+.7*smoothstep(.2,.8,grain));
+                i.color.a *= floor(coverage*4+.5)/4;
+                i.color.rgb *= grain > .58 ? float3(1.14,1.15,1.12) :
+                    (grain > .34 ? float3(.79,1,1.04) : float3(.48,.75,.88));
                 return i.color;
             }
             ENDCG

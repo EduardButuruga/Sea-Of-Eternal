@@ -2,6 +2,12 @@
 sampler2D _Coast;
 float4 _Map;
 
+// Keep both sides of the shoreline on the same world-space pixel grid.
+float2 seaPixel(float2 world)
+{
+    return (floor(world*32)+.5)/32;
+}
+
 // Both materials sample the same field across the waterline.
 float coastField(float2 p)
 {
@@ -60,5 +66,8 @@ float3 breakingSurf(float3 base, float2 p, float shore, float t)
     base = lerp(base,float3(.044,.21,.206),flood*smoothstep(.51,.68,shore)*.62);
     float foam = lip*(.42+.44*impact)*(.34+.87*bubbles)
                + froth*lace*(.46+.47*impact) + breaker*(.18+.59*lace);
-    return lerp(base,float3(.77,.94,.96),saturate(foam)*lerp(.36,1,_Weather.z));
+    float coverage = floor(saturate(foam)*5+.5)/5;
+    float3 spray = foam > .64 ? float3(.84,.98,1) :
+                   (foam > .32 ? float3(.45,.84,.89) : float3(.20,.59,.65));
+    return lerp(base,spray,coverage*lerp(.55,1,_Weather.z));
 }

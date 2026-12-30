@@ -25,11 +25,11 @@ Shader "Sea/Swells"
             half4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y;
-                float2 p = i.world;
+                float2 p = seaPixel(i.world);
                 float depth = seaNoise(p*.16 + t*.035);
                 float bend = seaNoise(p*float2(.58,.85) - t*.15);
                 float chop = seaNoise(p*float2(1.7,4.2) - float2(.36,.88)*t);
-                float ripple = seaNoise(p*float2(5,14) + float2(.7,-1.6)*t);
+                float ripple = seaNoise(p*float2(2.8,12) + float2(.48,-1.35)*t);
                 // Crossing swells with shorter, steeper wind waves.
                 float3 phase = float3(dot(p,float2(.62,1.19)),dot(p,float2(-.96,2.1)),
                                       dot(p,float2(1.25,4.4))) - t*float3(1.65,2.22,3.1);
@@ -38,18 +38,24 @@ Shader "Sea/Swells"
                 phase.yz += depth*3 + bend*2.1 + chop*float2(.45,1.05);
                 float h = dot(sin(phase),float3(.5,.31,.19));
                 float slope = dot(cos(phase),float3(.34,.32,.34)) + .66*(chop-.5) + .38*(ripple-.5);
-                float3 sea = lerp(float3(.007,.043,.071),float3(.026,.192,.222),
-                                  saturate(.12+.46*depth+(.28*h+.24*slope)*lerp(.26,1,_Weather.z)));
-                float glint = pow(saturate(.6+.4*slope),15);
+                // Deep blue troughs and stepped turquoise wave faces.
+                float level = saturate(.17+.46*depth+(.28*h+.24*slope)*lerp(.48,1,_Weather.z));
+                float band = floor(level*8+.5)/8;
+                float3 sea = lerp(float3(.009,.051,.104),float3(.022,.215,.265),band);
+                sea += float3(.018,.064,.055)*step(.70,band);
+                // Break reflections into short horizontal streaks along lit slopes.
+                float shine = .58*slope+.78*ripple+.22*chop;
+                float glint = .08*step(.91,shine)+.23*step(1.09,shine)+.48*step(1.27,shine);
                 float gust = seaGust(t);
                 float foam = smoothstep(.70-.12*gust,.88,h+.32*(chop-.5)+.23*(ripple-.5))
                            * (1-smoothstep(.04,.46,abs(slope+.15)));
-                sea += float3(.15,.31,.33)*glint*(.24+.76*ripple);
-                sea += float3(.43,.62,.68)*foam*(.32+.94*ripple)*_Weather.z*_Weather.z;
+                foam = floor(saturate(foam*(.32+.94*ripple))*4+.5)/4;
+                sea += float3(.19,.42,.49)*glint;
+                sea += float3(.50,.72,.74)*foam*_Weather.z*_Weather.z;
                 sea += float3(.38,.28,.11)*glint*_Weather.w;
                 sea += float3(.46,.69,1)*seaLightning(t)*(.08+.76*glint+.38*foam);
                 float shore = coastField(p);
-                sea += saturate(shore*2)*float3(.012,.13,.115);
+                sea += floor(saturate(shore*2)*6+.5)/6*float3(.016,.16,.12);
                 return half4(breakingSurf(sea,p,shore,t),1);
             }
             ENDCG
