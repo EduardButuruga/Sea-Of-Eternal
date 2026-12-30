@@ -25,16 +25,16 @@ public class SaveLoadUI : MonoBehaviour
     }
     public void SaveGame()
     {
-        saveLoadManager.SaveGame(playerStats, unlockManager, prices, coinManager);
-        confirmText.text = "Game Saved!";
+        bool success = saveLoadManager.SaveGame(playerStats, unlockManager, prices, coinManager);
+        confirmText.text = success ? "Game Saved!" : "Save failed";
         StopAllCoroutines();
         StartCoroutine(ShowConfirmText());
     }
     public void LoadGame()
     {
         if (playerStats.InVoyage) return;
-        saveLoadManager.LoadGame(playerStats, unlockManager, prices, coinManager);
-        confirmText.text = "Game Loaded!";
+        bool success = saveLoadManager.LoadGame(playerStats, unlockManager, prices, coinManager);
+        confirmText.text = success ? "Game Loaded!" : "Load failed";
         StopAllCoroutines();
         StartCoroutine(ShowConfirmText());
     }

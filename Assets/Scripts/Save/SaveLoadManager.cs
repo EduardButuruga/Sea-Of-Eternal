@@ -1,5 +1,5 @@
 using System.IO;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class SaveLoadManager : MonoBehaviour
@@ -11,7 +11,7 @@ public class SaveLoadManager : MonoBehaviour
         filePath = Path.Combine(Application.persistentDataPath, "gamedata.json");
     }
 
-    public void SaveGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
+    public bool SaveGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
     {
         ShipStats permanent = playerStats.PermanentValues;
         GameData gameData = new GameData
@@ -42,7 +42,7 @@ public class SaveLoadManager : MonoBehaviour
             launchSpeed = permanent.launchSpeed,
             returnSpeed = permanent.returnSpeed,
             maxDistance = permanent.maxDistance,
-            Coins = coinManager.PortCoins,
+            economyVersion = GameData.CurrentEconomyVersion,
             Souls = coinManager.Souls.Balance,
             usesSoulPrices = true,
             luckPrice = prices.statsUpgradePrices.luckPrice,
@@ -89,82 +89,116 @@ public class SaveLoadManager : MonoBehaviour
             }
         }
 
-        string json = JsonUtility.ToJson(gameData, true);
-        File.WriteAllText(filePath, json);
-        Debug.Log("Game Saved");
+        try
+        {
+            // Keep the original file intact until a complete replacement is ready.
+            bool exists = File.Exists(filePath);
+            string backup = null;
+            if (exists && ReadSave().economyVersion == 0)
+            {
+                backup = filePath + ".pre-souls.bak";
+                if (File.Exists(backup)) backup = filePath + "." + Guid.NewGuid().ToString("N") + ".pre-souls.bak";
+            }
+
+            string pending = filePath + ".tmp";
+            File.WriteAllText(pending, JsonUtility.ToJson(gameData, true));
+            if (exists) File.Replace(pending, filePath, backup);
+            else File.Move(pending, filePath);
+            return true;
+        }
+        catch (Exception error) when (IsSaveError(error))
+        {
+            Debug.LogWarning("Cannot replace save: " + error.GetType().Name);
+            return false;
+        }
     }
 
-    public void LoadGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
+    private static bool IsSaveError(Exception error) =>
+        error is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException;
+
+    private GameData ReadSave()
     {
-        if (playerStats.InVoyage) return;
-        if (File.Exists(filePath))
+        var data = JsonUtility.FromJson<GameData>(File.ReadAllText(filePath));
+        if (data == null || data.economyVersion < 0 || data.economyVersion > GameData.CurrentEconomyVersion ||
+            data.maxHealth <= 0 || data.unlockedWeapons == null || data.artilleryUpgradesData == null ||
+            data.barrelFactoryUpgradesData == null || data.harpoonStationUpgradesData == null ||
+            data.arsenalHubUpgradesData == null)
+            throw new InvalidDataException("Incomplete or unsupported save.");
+        return data;
+    }
+
+    public bool LoadGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
+    {
+        if (playerStats.InVoyage) return false;
+        GameData gameData;
+        try
         {
-            string json = File.ReadAllText(filePath);
-            GameData gameData = JsonUtility.FromJson<GameData>(json);
-
-            playerStats.luck = gameData.luck;
-            playerStats.armor = gameData.armor;
-            playerStats.lifeRegen = gameData.lifeRegen;
-            playerStats.xpMultiplier = gameData.xpMultiplier;
-            playerStats.dmgMultiplier = gameData.dmgMultiplier;
-            playerStats.pickupRadius = gameData.pickupRadius;
-            playerStats.maxHealth = gameData.maxHealth;
-            playerStats.currentHealth = gameData.currentHealth;
-            playerStats.moveSpeed = gameData.moveSpeed;
-            playerStats.damage = gameData.damage;
-            playerStats.attackSpeed = gameData.attackSpeed;
-            playerStats.criticalStrikeChance = gameData.criticalStrikeChance;
-            playerStats.criticalDamageMultiplier = gameData.criticalDamageMultiplier;
-            playerStats.bulletsPerSide = gameData.bulletsPerSide;
-            playerStats.cannonballSpeed = gameData.cannonballSpeed;
-            playerStats.HandCannonDamage = gameData.HandCannonDamage;
-            playerStats.HandCannonAttackSpeed = gameData.HandCannonAttackSpeed;
-            playerStats.HandCannonCannonballSpeed = gameData.HandCannonCannonballSpeed;
-            playerStats.HandCannonCriticalStrikeChance = gameData.HandCannonCriticalStrikeChance;
-            playerStats.HandCannonCriticalDamageMultiplier = gameData.HandCannonCriticalDamageMultiplier;
-            playerStats.BarrelDamage = gameData.BarrelDamage;
-            playerStats.BarrelExplosionRadius = gameData.BarrelExplosionRadius;
-            playerStats.barrelCooldown = gameData.barrelCooldown;
-            playerStats.launchSpeed = gameData.launchSpeed;
-            playerStats.returnSpeed = gameData.returnSpeed;
-            playerStats.maxDistance = gameData.maxDistance;
-            coinManager.RestorePortCoins(gameData.Coins);
-            coinManager.Souls.Restore(gameData.Souls);
-
-            gameData.PrepareSoulPrices();
-            prices.statsUpgradePrices.luckPrice = gameData.luckPrice;
-            prices.statsUpgradePrices.maxHealthPrice = gameData.maxHealthPrice;
-            prices.statsUpgradePrices.armorPrice = gameData.armorPrice;
-            prices.statsUpgradePrices.moveSpeedPrice = gameData.moveSpeedPrice;
-            prices.statsUpgradePrices.lifeRegenPrice = gameData.lifeRegenPrice;
-            prices.artilleryUpgrades.damagePrice = gameData.artilleryUpgradesData.damagePrice;
-            prices.artilleryUpgrades.attackSpeedPrice = gameData.artilleryUpgradesData.attackSpeedPrice;
-            prices.artilleryUpgrades.attackVelocityPrice = gameData.artilleryUpgradesData.attackVelocityPrice;
-            prices.artilleryUpgrades.critChancePrice = gameData.artilleryUpgradesData.critChancePrice;
-            prices.artilleryUpgrades.critMultiplierPrice = gameData.artilleryUpgradesData.critMultiplierPrice;
-
-            prices.barrelFactoryUpgrades.damagePrice = gameData.barrelFactoryUpgradesData.damagePrice;
-            prices.barrelFactoryUpgrades.boomRadiusPrice = gameData.barrelFactoryUpgradesData.boomRadiusPrice;
-            prices.barrelFactoryUpgrades.barrelCooldownPrice = gameData.barrelFactoryUpgradesData.barrelCooldownPrice;
-
-            prices.harpoonStationUpgrades.launchSpeedPrice = gameData.harpoonStationUpgradesData.launchSpeedPrice;
-            prices.harpoonStationUpgrades.returnSpeedPrice = gameData.harpoonStationUpgradesData.returnSpeedPrice;
-            prices.harpoonStationUpgrades.maxDistancePrice = gameData.harpoonStationUpgradesData.maxDistancePrice;
-
-            prices.arsenalHubUpgrades.damagePrice = gameData.arsenalHubUpgradesData.damagePrice;
-            prices.arsenalHubUpgrades.attackSpeedPrice = gameData.arsenalHubUpgradesData.attackSpeedPrice;
-            prices.arsenalHubUpgrades.critChancePrice = gameData.arsenalHubUpgradesData.critChancePrice;
-            prices.arsenalHubUpgrades.critMultiplierPrice = gameData.arsenalHubUpgradesData.critMultiplierPrice;
-            prices.arsenalHubUpgrades.bulletsPerSidePrice = gameData.arsenalHubUpgradesData.bulletsPerSidePrice;
-            prices.arsenalHubUpgrades.attackVelocityPrice = gameData.arsenalHubUpgradesData.attackVelocityPrice;
-
-            unlockManager.UpdateWeaponStates(gameData.unlockedWeapons);
-
-            Debug.Log("Game Loaded");
+            gameData = ReadSave();
         }
-        else
+        catch (Exception error) when (IsSaveError(error))
         {
-            Debug.LogError("Save file not found");
+            Debug.LogWarning("Cannot load save: " + error.GetType().Name);
+            return false;
         }
+
+        // Loading is read-only. Replaying a legacy save restores the same balance.
+        gameData.MigrateBalance();
+        gameData.PrepareSoulPrices();
+        playerStats.luck = gameData.luck;
+        playerStats.armor = gameData.armor;
+        playerStats.lifeRegen = gameData.lifeRegen;
+        playerStats.xpMultiplier = gameData.xpMultiplier;
+        playerStats.dmgMultiplier = gameData.dmgMultiplier;
+        playerStats.pickupRadius = gameData.pickupRadius;
+        playerStats.maxHealth = gameData.maxHealth;
+        playerStats.currentHealth = gameData.currentHealth;
+        playerStats.moveSpeed = gameData.moveSpeed;
+        playerStats.damage = gameData.damage;
+        playerStats.attackSpeed = gameData.attackSpeed;
+        playerStats.criticalStrikeChance = gameData.criticalStrikeChance;
+        playerStats.criticalDamageMultiplier = gameData.criticalDamageMultiplier;
+        playerStats.bulletsPerSide = gameData.bulletsPerSide;
+        playerStats.cannonballSpeed = gameData.cannonballSpeed;
+        playerStats.HandCannonDamage = gameData.HandCannonDamage;
+        playerStats.HandCannonAttackSpeed = gameData.HandCannonAttackSpeed;
+        playerStats.HandCannonCannonballSpeed = gameData.HandCannonCannonballSpeed;
+        playerStats.HandCannonCriticalStrikeChance = gameData.HandCannonCriticalStrikeChance;
+        playerStats.HandCannonCriticalDamageMultiplier = gameData.HandCannonCriticalDamageMultiplier;
+        playerStats.BarrelDamage = gameData.BarrelDamage;
+        playerStats.BarrelExplosionRadius = gameData.BarrelExplosionRadius;
+        playerStats.barrelCooldown = gameData.barrelCooldown;
+        playerStats.launchSpeed = gameData.launchSpeed;
+        playerStats.returnSpeed = gameData.returnSpeed;
+        playerStats.maxDistance = gameData.maxDistance;
+        coinManager.Souls.Restore(gameData.Souls);
+
+        prices.statsUpgradePrices.luckPrice = gameData.luckPrice;
+        prices.statsUpgradePrices.maxHealthPrice = gameData.maxHealthPrice;
+        prices.statsUpgradePrices.armorPrice = gameData.armorPrice;
+        prices.statsUpgradePrices.moveSpeedPrice = gameData.moveSpeedPrice;
+        prices.statsUpgradePrices.lifeRegenPrice = gameData.lifeRegenPrice;
+        prices.artilleryUpgrades.damagePrice = gameData.artilleryUpgradesData.damagePrice;
+        prices.artilleryUpgrades.attackSpeedPrice = gameData.artilleryUpgradesData.attackSpeedPrice;
+        prices.artilleryUpgrades.attackVelocityPrice = gameData.artilleryUpgradesData.attackVelocityPrice;
+        prices.artilleryUpgrades.critChancePrice = gameData.artilleryUpgradesData.critChancePrice;
+        prices.artilleryUpgrades.critMultiplierPrice = gameData.artilleryUpgradesData.critMultiplierPrice;
+
+        prices.barrelFactoryUpgrades.damagePrice = gameData.barrelFactoryUpgradesData.damagePrice;
+        prices.barrelFactoryUpgrades.boomRadiusPrice = gameData.barrelFactoryUpgradesData.boomRadiusPrice;
+        prices.barrelFactoryUpgrades.barrelCooldownPrice = gameData.barrelFactoryUpgradesData.barrelCooldownPrice;
+
+        prices.harpoonStationUpgrades.launchSpeedPrice = gameData.harpoonStationUpgradesData.launchSpeedPrice;
+        prices.harpoonStationUpgrades.returnSpeedPrice = gameData.harpoonStationUpgradesData.returnSpeedPrice;
+        prices.harpoonStationUpgrades.maxDistancePrice = gameData.harpoonStationUpgradesData.maxDistancePrice;
+
+        prices.arsenalHubUpgrades.damagePrice = gameData.arsenalHubUpgradesData.damagePrice;
+        prices.arsenalHubUpgrades.attackSpeedPrice = gameData.arsenalHubUpgradesData.attackSpeedPrice;
+        prices.arsenalHubUpgrades.critChancePrice = gameData.arsenalHubUpgradesData.critChancePrice;
+        prices.arsenalHubUpgrades.critMultiplierPrice = gameData.arsenalHubUpgradesData.critMultiplierPrice;
+        prices.arsenalHubUpgrades.bulletsPerSidePrice = gameData.arsenalHubUpgradesData.bulletsPerSidePrice;
+        prices.arsenalHubUpgrades.attackVelocityPrice = gameData.arsenalHubUpgradesData.attackVelocityPrice;
+
+        unlockManager.UpdateWeaponStates(gameData.unlockedWeapons);
+        return true;
     }
 }

@@ -2,16 +2,54 @@ using NUnit.Framework;
 
 public class SoulWalletTests
 {
-    [Test]
-    public void LegacySaveKeepsCoinsWithoutConvertingThem()
+    [TestCase(0, 0, 0)]
+    [TestCase(1, 0, 1)]
+    [TestCase(10, 0, 1)]
+    [TestCase(11, 0, 2)]
+    [TestCase(1000, 0, 100)]
+    [TestCase(900, 37, 127)]
+    [TestCase(-1, 37, 37)]
+    [TestCase(20, -1, 2)]
+    [TestCase(int.MaxValue, 0, 214748365)]
+    [TestCase(int.MaxValue, int.MaxValue, int.MaxValue)]
+    public void LegacyBalanceConvertsOnlyOnce(int coins, int souls, int expected)
     {
-        var data = UnityEngine.JsonUtility.FromJson<GameData>("{\"Coins\":900}");
-        Assert.AreEqual(900, data.Coins);
-        Assert.Zero(data.Souls);
-        data.Souls = 37;
+        var data = new GameData { Coins = coins, Souls = souls };
+        data.MigrateBalance();
+        Assert.Zero(data.Coins);
+        Assert.AreEqual(expected, data.Souls);
+        Assert.AreEqual(GameData.CurrentEconomyVersion, data.economyVersion);
+
         var restored = UnityEngine.JsonUtility.FromJson<GameData>(UnityEngine.JsonUtility.ToJson(data));
-        Assert.AreEqual(900, restored.Coins);
-        Assert.AreEqual(37, restored.Souls);
+        restored.Coins = coins; // Even a stale field cannot grant another payout.
+        restored.MigrateBalance();
+        Assert.AreEqual(expected, restored.Souls);
+    }
+
+    [Test]
+    public void MissingVersionAndSoulsAreLegacyEvenWithNewPrices()
+    {
+        const string original = @"{""Coins"":900,""usesSoulPrices"":true,""maxHealthPrice"":15,""unlockedWeapons"":[""Harpoon""]}";
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            var data = UnityEngine.JsonUtility.FromJson<GameData>(original);
+            data.MigrateBalance();
+            data.PrepareSoulPrices();
+            Assert.AreEqual(90, data.Souls);
+            Assert.AreEqual(15, data.maxHealthPrice);
+            CollectionAssert.AreEqual(new[] { "Harpoon" }, data.unlockedWeapons);
+        }
+    }
+
+    [Test]
+    public void LoadingAfterSpendingDoesNotRefundSouls()
+    {
+        var data = new GameData { Coins = 1000, Souls = 27 };
+        data.MigrateBalance();
+        data.Souls -= 8;
+        var restored = UnityEngine.JsonUtility.FromJson<GameData>(UnityEngine.JsonUtility.ToJson(data));
+        restored.MigrateBalance();
+        Assert.AreEqual(119, restored.Souls);
     }
 
     [Test]

@@ -40252,7 +40252,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   coinText: {fileID: 267643268}
   coinText2: {fileID: 1590450650}
-  coins: 1000
 --- !u!114 &1612453693
 MonoBehaviour:
   m_ObjectHideFlags: 0

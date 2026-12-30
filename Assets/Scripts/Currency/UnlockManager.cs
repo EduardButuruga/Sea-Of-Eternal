@@ -17,6 +17,8 @@ public class UnlockManager : MonoBehaviour
         public bool unlocksBarrels;
         public Button relatedUnlockButton;
         public MonoBehaviour scriptToEnable;
+        [System.NonSerialized] public Color lockedColor;
+        [System.NonSerialized] public bool initiallyActive;
     }
 
     public Weapon[] weapons;
@@ -27,6 +29,8 @@ public class UnlockManager : MonoBehaviour
     {
         foreach (var weapon in weapons)
         {
+            weapon.lockedColor = weapon.weaponImage.color;
+            weapon.initiallyActive = weapon.weaponGameObject && weapon.weaponGameObject.activeSelf;
             weapon.priceText.text = weapon.price.ToString();
             weapon.buyButton.onClick.AddListener(() => BuyWeapon(weapon));
 
@@ -42,100 +46,45 @@ public class UnlockManager : MonoBehaviour
         }
     }
 
-    void BuyWeapon(Weapon weapon)
+    private void BuyWeapon(Weapon weapon)
     {
-        if (CoinManager.instance.TrySpendInPort(weapon.price))
-        {
-            weapon.weaponImage.color = Color.white;
-            weapon.buyButton.gameObject.SetActive(false);
-            weapon.priceText.gameObject.SetActive(false);
-
-            if (weapon.associatedBuilding != null)
-            {
-                weapon.associatedBuilding.SetActive(true);
-            }
-            if (weapon.weaponGameObject != null)
-            {
-                weapon.weaponGameObject.SetActive(true);
-            }
-
-            if (weapon.unlocksBarrels)
-            {
-                playerCtrl.areBarrelsUnlocked = true;
-            }
-
-            if (weapon.relatedUnlockButton != null)
-            {
-                weapon.relatedUnlockButton.gameObject.SetActive(true);
-            }
-
-            if (weapon.scriptToEnable != null)
-            {
-                weapon.scriptToEnable.enabled = true;
-            }
-
-            // Setează boolean-ul corespunzător în WeaponUnlocks
-            SetWeaponUnlocked(weapon.name);
-        }
-    }
-
-    private void SetWeaponUnlocked(string weaponName)
-    {
-        switch (weaponName)
-        {
-            case "Cannon":
-                weaponUnlocks.isHandCannonUnlocked = true;
-                break;
-            case "Harpoon":
-                weaponUnlocks.isHarpoonUnlocked = true;
-                break;
-            case "Tunuri":
-                weaponUnlocks.isDoubleCannonUnlocked = true;
-                break;
-            case "Explosive Barrel":
-                weaponUnlocks.isBarrelUnlocked = true;
-                break;
-                // Adaugă mai multe cazuri pentru fiecare armă după cum este necesar
-        }
+        if (weapon.buyButton.gameObject.activeSelf && CoinManager.instance.TrySpendInPort(weapon.price))
+            SetOwned(weapon, true);
     }
 
     public void UpdateWeaponStates(List<string> unlockedWeapons)
     {
+        // Loading replaces ownership, including purchases made since the last save.
         foreach (var weapon in weapons)
+            SetOwned(weapon, unlockedWeapons.Contains(weapon.name));
+    }
+
+    private void SetOwned(Weapon weapon, bool owned)
+    {
+        weapon.weaponImage.color = owned ? Color.white : weapon.lockedColor;
+        weapon.buyButton.gameObject.SetActive(!owned);
+        weapon.priceText.gameObject.SetActive(!owned);
+        if (weapon.associatedBuilding) weapon.associatedBuilding.SetActive(owned);
+        if (weapon.weaponGameObject) weapon.weaponGameObject.SetActive(owned || weapon.initiallyActive);
+        if (weapon.unlocksBarrels) playerCtrl.areBarrelsUnlocked = owned;
+        if (weapon.relatedUnlockButton) weapon.relatedUnlockButton.gameObject.SetActive(owned);
+        if (weapon.scriptToEnable) weapon.scriptToEnable.enabled = owned;
+
+        switch (weapon.name)
         {
-            if (unlockedWeapons.Contains(weapon.name))
-            {
-                weapon.weaponImage.color = Color.white;
-                weapon.buyButton.gameObject.SetActive(false);
-                weapon.priceText.gameObject.SetActive(false);
-
-                if (weapon.associatedBuilding != null)
-                {
-                    weapon.associatedBuilding.SetActive(true);
-                }
-                if (weapon.weaponGameObject != null)
-                {
-                    weapon.weaponGameObject.SetActive(true);
-                }
-
-                if (weapon.unlocksBarrels)
-                {
-                    playerCtrl.areBarrelsUnlocked = true;
-                }
-
-                if (weapon.relatedUnlockButton != null)
-                {
-                    weapon.relatedUnlockButton.gameObject.SetActive(true);
-                }
-
-                if (weapon.scriptToEnable != null)
-                {
-                    weapon.scriptToEnable.enabled = true;
-                }
-
-                // Setează boolean-ul corespunzător în WeaponUnlocks
-                SetWeaponUnlocked(weapon.name);
-            }
+            case "Cannon":
+                // The starter cannon is available even without its workshop.
+                weaponUnlocks.isHandCannonUnlocked = true;
+                break;
+            case "Harpoon":
+                weaponUnlocks.isHarpoonUnlocked = owned;
+                break;
+            case "Tunuri":
+                weaponUnlocks.isDoubleCannonUnlocked = owned;
+                break;
+            case "Explosive Barrel":
+                weaponUnlocks.isBarrelUnlocked = owned;
+                break;
         }
     }
 }

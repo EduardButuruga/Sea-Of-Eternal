@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 9/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează migrarea soldului vechi în etapa 10. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 10/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează pregătirea dintre valuri în etapa 11. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -29,9 +29,9 @@
 - [x] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
 - [x] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
 - [x] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
-- [ ] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.
+- [x] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.
 
-În etapele 06–09 păstrează citirea datelor vechi. Verifică migrarea pe copii înainte ca noua economie să poată suprascrie o salvare existentă.
+La încărcarea unei salvări vechi, 10 monede devin 1 Soul, cu rotunjire în sus. Soldul se adaugă la Souls din fișier. Prima salvare manuală în formatul nou păstrează o copie a originalului și marchează conversia. Un profil nou pornește cu zero Souls. [Testele de migrare](Assets/Editor/SoulWalletTests.cs) verifică și reîncărcarea după cumpărături.
 
 ### Recompensele expediției
 

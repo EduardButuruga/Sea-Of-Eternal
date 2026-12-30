@@ -53,9 +53,21 @@ public class GameData
     public bool usesSoulPrices;
     public int luckPrice, maxHealthPrice, armorPrice, moveSpeedPrice, lifeRegenPrice;
 
-    // Money
+    // A missing version denotes a legacy save, including profiles with Soul prices.
+    public const int CurrentEconomyVersion = 1;
+    public int economyVersion;
     public int Coins;
     public int Souls;
+
+    public void MigrateBalance()
+    {
+        if (economyVersion != 0) return;
+        const int coinsPerSoul = 10;
+        long converted = (System.Math.Max(0L, Coins) + coinsPerSoul - 1) / coinsPerSoul;
+        Souls = (int)System.Math.Min(int.MaxValue, System.Math.Max(0L, Souls) + converted);
+        Coins = 0;
+        economyVersion = CurrentEconomyVersion;
+    }
 
     // Reconstruct purchased ranks using the original coin schedule. Keep the
     // first Souls schedule fixed here so later tuning cannot change old saves.

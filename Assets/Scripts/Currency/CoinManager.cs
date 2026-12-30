@@ -6,9 +6,6 @@ public class CoinManager : MonoBehaviour
     public static CoinManager instance;
     public Text coinText;
     public Text coinText2;
-    // Keep the original scene and save value until the port migration.
-    [SerializeField] private int coins;
-    public int PortCoins => coins;
     public SoulWallet Souls { get; } = new();
     private int shownPort = -1;
     private int shownBalance = -1;
@@ -34,16 +31,11 @@ public class CoinManager : MonoBehaviour
         return true;
     }
 
-    internal void RestorePortCoins(int savedCoins)
-    {
-        coins = savedCoins;
-    }
-
     private void LateUpdate()
     {
         bool atSea = PlayerHealth.Instance?.playerStats?.InVoyage == true;
-        int balance = atSea ? WaveManager.Instance?.Run?.Gold.Balance ?? 0 : coins;
-        if (coinText && shownBalance != balance)
+        int balance = WaveManager.Instance?.Run?.Gold.Balance ?? 0;
+        if (atSea && coinText && shownBalance != balance)
         {
             shownBalance = balance;
             coinText.text = "x" + balance;
