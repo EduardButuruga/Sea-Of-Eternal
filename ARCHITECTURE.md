@@ -12,7 +12,9 @@ Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite
 
 `Assets/Scripts/Movement/ShipMotion.cs` păstrează Animator și coliziunile pe Player. Un obiect vizual separat se leagănă în jurul liniei de plutire și urmărește tunul. `Assets/Water/WindCanvas.shader` curbează suprafața pânzei pe o grilă, folosind coordonatele vergii și marginii inferioare definite în SetView pentru fiecare orientare. Sprite-urile folosesc textura întreagă, fără atlas.
 
-WaterContact de pe Player folosește contururile locale ale pontonului și navei pentru spumă și stropi. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `ShipMotion.WavePhase`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
+Pe cele șase prefaburi inamice, Animator păstrează sprite-urile originale pentru orientare și coliziuni. ShipMotion traduce numele lor în opt direcții și selectează prin SetFleetView regiunea din `Assets/Enemies/Raider.png` pentru navele obișnuite sau `Assets/Enemies/Flagship.png` pentru șefi. Dreptunghiurile se măsoară în pixeli din colțul de sus stânga. WindCanvas aplică paleta indicată de livery (0 standard, 1 fantomă, 2 infernală).
+
+WaterContact urmărește conturul navei pentru spumă și stropi. Pe Player urmărește și pontonul. AuxiliarObjects emite spuma din urmă în funcție de distanța parcursă. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `ShipMotion.WavePhase`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
 
 În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
 

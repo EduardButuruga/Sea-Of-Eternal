@@ -15,6 +15,8 @@ Shader "Sea/WindCanvas"
             sampler2D _MainTex;
             float4 _Yard, _Foot, _Size, _Tint;
             float _Pressure, _Mirror;
+            float _Fleet, _Livery;
+            float4 _Region, _MainTex_TexelSize;
 
             struct Varyings
             {
@@ -36,6 +38,11 @@ Shader "Sea/WindCanvas"
                 float falloff = smoothstep(0,.27,h)*(1-smoothstep(.86,1.14,h));
                 float panel = smoothstep(-.075,.13,u)*(1-smoothstep(.97,1.22,u));
                 float cloth = falloff*panel;
+                if (_Fleet > 1.5 && _Size.x > 3)
+                {
+                    float aft = smoothstep(.06,.14,x)*(1-smoothstep(.22,.29,x));
+                    cloth += aft*smoothstep(.29,.44,1-uv.y)*(1-smoothstep(.51,.61,1-uv.y));
+                }
                 float t = _Time.y;
                 float ripple = sin(9*u+3*h-5.3*t) + .43*sin(16*u-5*h-7.4*t);
                 // Pressure bows the center out of the picture plane. Smaller folds travel towards the clew.
@@ -47,13 +54,32 @@ Shader "Sea/WindCanvas"
                 o.surface = p;
                 o.cloth = cloth;
                 o.position = UnityObjectToClipPos(float4(p,1));
-                o.uv = uv;
+                o.uv = _Fleet > .5 ? (_Region.xy+float2(x,uv.y)*_Region.zw)*_MainTex_TexelSize.xy : uv;
                 return o;
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                half4 color = tex2D(_MainTex,i.uv)*_Tint;
+                half4 color = tex2D(_MainTex,i.uv);
+                if (_Fleet > .5)
+                {
+                    color.a = smoothstep(.31,.82,color.a);
+                    float navy = smoothstep(.001,.019,color.b-color.r);
+                    float gold = smoothstep(.18,.65,color.r)*saturate((color.r-color.b)*3);
+                    if (_Livery > 1.5)
+                    {
+                        color.rgb = lerp(color.rgb, color.b*float3(2.45,.24,.14), navy);
+                        color.rgb += float3(.65,.085,.005)*gold;
+                    }
+                    else if (_Livery > .5)
+                    {
+                        float value = dot(color.rgb,float3(.31,.55,.14));
+                        color.rgb = value*float3(.45,1.56,1.36) + float3(.04,.9,.65)*gold;
+                        color.rgb += navy*float3(.004,.064,.04);
+                    }
+                    else color.rgb *= float3(1.13,1.17,1.22);
+                }
+                color *= _Tint;
                 float3 n = normalize(cross(ddx(i.surface),ddy(i.surface)));
                 n *= sign(n.z);
                 float light = dot(n,float3(-.48,.61,.63))-.63;

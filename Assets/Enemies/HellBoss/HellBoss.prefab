@@ -169,6 +169,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 73607037109951463}
+  - component: {fileID: 6814421378812600303}
+  - component: {fileID: 6814421378812600302}
+  - component: {fileID: 6814421378812600301}
   - component: {fileID: 7462464837973660782}
   - component: {fileID: 6188647901556912194}
   - component: {fileID: 2536213964320186629}
@@ -5934,3 +5937,50 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &6814421378812600301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992259185423486003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5de510d27adb45638a59328f2db04ae9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  sailShader: {fileID: 4800000, guid: 8ca437cce20f442b94dbdf6367e61722, type: 3}
+  cannon: {fileID: 0}
+  fleetSheet: {fileID: 2800000, guid: 23d06d762fab41aa8daa8a34289d78ea, type: 3}
+  flagship: 1
+  livery: 2
+  fleetScale: 3.68
+--- !u!114 &6814421378812600302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992259185423486003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca9358e83d0f4e4aa15adada8f2690be, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  pier: {fileID: 0}
+  particleShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}
+--- !u!114 &6814421378812600303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992259185423486003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c20a6cbdc6589514a8b23e922f8a342e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  foam: {fileID: 8757996118325081330}
+  playerCtrl: {fileID: 0}
+  wakeShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}

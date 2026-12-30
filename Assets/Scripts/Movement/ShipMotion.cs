@@ -7,6 +7,16 @@ public sealed class ShipMotion : MonoBehaviour
 {
     [SerializeField] private Shader sailShader;
     [SerializeField] private SpriteRenderer cannon;
+    [SerializeField] private Texture2D fleetSheet;
+    [SerializeField] private bool flagship;
+    [SerializeField] private int livery;
+    [SerializeField] private float fleetScale = 1;
+    private float deckOffset;
+    public string Facing { get; private set; }
+    public bool IsEnemy => fleetSheet;
+    public bool Visible => ship && ship.isVisible && ship.enabled;
+    public float HullScale => fleetScale * Mathf.Abs(transform.lossyScale.x);
+    public float Waterline => waterline;
 
     private SpriteRenderer source, visualCannon;
     public SpriteRenderer MountedCannon => visualCannon;
@@ -33,10 +43,13 @@ public sealed class ShipMotion : MonoBehaviour
         rig = new GameObject("Visual Rig").transform;
         rig.SetParent(transform, false);
         rig.gameObject.layer = gameObject.layer;
+        rig.localScale = Vector3.one * fleetScale;
         ship = rig.gameObject.AddComponent<MeshRenderer>();
         grid = CreateGrid();
         rig.gameObject.AddComponent<MeshFilter>().sharedMesh = grid;
         canvas = new Material(sailShader);
+        canvas.SetFloat("_Fleet", fleetSheet ? (flagship ? 2 : 1) : 0);
+        canvas.SetFloat("_Livery", livery);
         ship.sharedMaterial = canvas;
         ship.sortingLayerID = source.sortingLayerID;
         ship.sortingOrder = source.sortingOrder;
@@ -67,10 +80,16 @@ public sealed class ShipMotion : MonoBehaviour
         if (!rig) return;
         ship.enabled = source.enabled && source.sprite;
         if (source.sprite && source.sprite != current) SetView(source.sprite);
-        canvas.SetColor("_Tint", source.color);
+        Color tint = source.color;
+        if (fleetSheet)
+        {
+            float brightness = livery == 2 && tint.g > .2f ? 1.45f : 1;
+            tint = new Color(brightness, brightness, brightness, tint.a);
+        }
+        canvas.SetColor("_Tint", tint);
 
         float t = Time.time;
-        Vector2 center = (Vector2)transform.position + Vector2.down * waterline;
+        Vector2 center = (Vector2)transform.position + Vector2.down * ((waterline-deckOffset)*HullScale);
         float phase = WavePhase(center, t);
         float cross = .96f*center.x - 2.1f*center.y + 2.22f*t;
         float height = .065f*Mathf.Sin(phase) + .023f*Mathf.Sin(cross);
@@ -78,9 +97,9 @@ public sealed class ShipMotion : MonoBehaviour
         heave = Mathf.SmoothDamp(heave, height, ref liftVelocity, .28f);
         roll = Mathf.SmoothDamp(roll, slope, ref rollVelocity, .4f);
         Quaternion rotation = Quaternion.Euler(0, 0, roll);
-        Vector3 pivot = Vector3.down * waterline;
+        Vector3 pivot = Vector3.down * (waterline*fleetScale);
         rig.localRotation = rotation;
-        rig.localPosition = pivot - rotation*pivot + Vector3.up*heave;
+        rig.localPosition = pivot - rotation*pivot + Vector3.up*(heave + deckOffset*fleetScale);
 
         float gust = .62f*Mathf.Sin(t*2.35f) + .38f*Mathf.Sin(t*3.71f + center.y*.18f);
         pressure = Mathf.SmoothDamp(pressure, gust, ref gustVelocity, .19f);
@@ -99,6 +118,18 @@ public sealed class ShipMotion : MonoBehaviour
     private void SetView(Sprite sprite)
     {
         current = sprite;
+        Facing = sprite.name switch
+        {
+            "DOWN_0" => "Up Left", "DOWN_1" => "UP", "DOWN_2" => "Up Right",
+            "DOWN_3" => "Left", "DOWN_4" => "Right", "DOWN_5" => "Down Right",
+            "DOWN_6" or "DOWN" => "Down", "DOWN_7" => "Down Left",
+            _ => sprite.name
+        };
+        if (fleetSheet)
+        {
+            SetFleetView();
+            return;
+        }
         canvas.mainTexture = sprite.texture;
         canvas.SetVector("_Size", sprite.bounds.size);
         string view = sprite.name;
@@ -116,6 +147,62 @@ public sealed class ShipMotion : MonoBehaviour
         waterline = line;
         canvas.SetVector("_Yard", yard);
         canvas.SetVector("_Foot", new Vector4(foot.x,foot.y,0,0));
+    }
+
+    // Pixel rectangles are measured from the top left. Reflections share the same rigging.
+    private void SetFleetView()
+    {
+        canvas.mainTexture = fleetSheet;
+        bool left = Facing.EndsWith("Left", System.StringComparison.Ordinal);
+        canvas.SetFloat("_Mirror", left ? -1 : 1);
+        Vector4 rect, yard;
+        Vector2 foot, size;
+        deckOffset = 0;
+        switch (Facing)
+        {
+            case "UP":
+                rect = flagship ? new(1152,5,245,474) : new(1150,5,287,498);
+                yard = flagship ? new(.04f,.36f,.96f,.36f) : new(.03f,.16f,.97f,.16f);
+                foot = new(.55f,.55f);
+                size = new(1.34f,2.52f);
+                waterline = .55f;
+                break;
+            case "Down":
+                rect = flagship ? new(630,478,235,522) : new(620,516,301,499);
+                yard = flagship ? new(.04f,.31f,.96f,.31f) : new(.03f,.2f,.97f,.2f);
+                foot = new(.59f,.59f);
+                size = new(1.42f,2.93f);
+                waterline = .82f;
+                break;
+            case "Up Left":
+            case "Up Right":
+                rect = flagship ? new(588,5,416,471) : new(592,5,404,477);
+                yard = flagship ? new(.37f,.33f,.76f,.2f) : new(.29f,.29f,.74f,.11f);
+                foot = new(.61f,.44f);
+                size = new(2.26f,2.55f);
+                waterline = .59f;
+                break;
+            case "Down Left":
+            case "Down Right":
+                rect = flagship ? new(40,478,456,497) : new(65,516,391,485);
+                yard = flagship ? new(.25f,.28f,.71f,.41f) : new(.23f,.15f,.78f,.26f);
+                foot = flagship ? new(.64f,.69f) : new(.59f,.62f);
+                size = new(2.32f,2.36f);
+                waterline = .69f;
+                break;
+            default:
+                rect = flagship ? new(9,4,544,416) : new(23,5,495,439);
+                yard = flagship ? new(.34f,.31f,.7f,.35f) : new(.26f,.23f,.68f,.26f);
+                foot = new(.7f,.7f);
+                size = new(3.05f,2.47f);
+                waterline = .98f;
+                if (flagship) deckOffset = .46f;
+                break;
+        }
+        canvas.SetVector("_Region", new Vector4(rect.x, fleetSheet.height-rect.y-rect.w, rect.z, rect.w));
+        canvas.SetVector("_Size",new Vector4(size.x,size.y,0,0));
+        canvas.SetVector("_Yard",yard);
+        canvas.SetVector("_Foot",new Vector4(foot.x,foot.y,0,0));
     }
 
     private static Mesh CreateGrid()

@@ -42,6 +42,7 @@ public sealed class WaterContact : MonoBehaviour
     private SpriteRenderer ship;
     private Rigidbody2D body;
     private ShipMotion motion;
+    private Vector2 lastPosition;
     private Sprite lastSprite;
     private Vector2[] hull;
     private float mirror;
@@ -54,8 +55,9 @@ public sealed class WaterContact : MonoBehaviour
         ship = GetComponent<SpriteRenderer>();
         body = GetComponent<Rigidbody2D>();
         motion = GetComponent<ShipMotion>();
+        lastPosition = transform.position;
         random = new Unity.Mathematics.Random(9427);
-        if (!pier || !particleShader || !particleShader.isSupported) return;
+        if (!particleShader || !particleShader.isSupported) return;
         material = new Material(particleShader);
         foam = CreateParticles(false);
         spray = CreateParticles(true);
@@ -90,8 +92,8 @@ public sealed class WaterContact : MonoBehaviour
         fade.color = gradient;
         var renderer = item.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = material;
-        renderer.sortingLayerID = airborne ? ship.sortingLayerID : pier.sortingLayerID;
-        renderer.sortingOrder = airborne ? ship.sortingOrder + 1 : pier.sortingOrder - 1;
+        renderer.sortingLayerID = airborne ? ship.sortingLayerID : 0;
+        renderer.sortingOrder = airborne ? ship.sortingOrder + 1 : -1;
         system.Play();
         return system;
     }
@@ -101,11 +103,14 @@ public sealed class WaterContact : MonoBehaviour
         if (!foam || Time.deltaTime <= 0) return;
         if (pier && pier.isVisible && pier.enabled && pier.gameObject.activeInHierarchy)
             BreakWaves(dock, pier.transform.position, 1, Vector2.zero);
-        if (!ship.enabled || !ship.sprite) return;
+        Vector2 position = transform.position;
+        Vector2 movement = (position-lastPosition)/Time.deltaTime;
+        lastPosition = position;
+        if (!ship.enabled || !ship.sprite || (motion && motion.IsEnemy && !motion.Visible)) return;
         if (ship.sprite != lastSprite)
         {
             lastSprite = ship.sprite;
-            string facing = lastSprite.name;
+            string facing = motion && motion.Facing != null ? motion.Facing : lastSprite.name;
             mirror = facing.EndsWith("Left", System.StringComparison.Ordinal) ? -1 : 1;
             hull = facing switch
             {
@@ -116,7 +121,7 @@ public sealed class WaterContact : MonoBehaviour
                 _ => broadside
             };
         }
-        BreakWaves(hull, transform.position, mirror, body.linearVelocity);
+        BreakWaves(hull, position, mirror, motion && motion.IsEnemy ? movement : body.linearVelocity);
     }
 
     private void BreakWaves(Vector2[] outline, Vector2 center, float flip, Vector2 velocity)
@@ -133,6 +138,7 @@ public sealed class WaterContact : MonoBehaviour
             if (movingHull) b = motion.ContactPoint(b) - center;
             Vector2 edge = b - a;
             float length = edge.magnitude;
+            if (length < .001f) { a = b; continue; }
             Vector2 tangent = edge / length;
             Vector2 normal = Vector2.Perpendicular(tangent) * flip;
             float bow = Mathf.Clamp01(Vector2.Dot(velocity, normal) / 2.5f);
