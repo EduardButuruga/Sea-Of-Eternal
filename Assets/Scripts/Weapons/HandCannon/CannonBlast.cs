@@ -5,6 +5,8 @@ public sealed class CannonBlast : MonoBehaviour
 {
     [SerializeField] private CannonController cannon;
     [SerializeField] private Shader blastShader;
+    [SerializeField] private Sprite broadsideGun;
+    private EnemyBattery battery;
     private ShipMotion motion;
     private ParticleSystem smoke, fire;
     private Material smokeMaterial, fireMaterial;
@@ -16,7 +18,9 @@ public sealed class CannonBlast : MonoBehaviour
     private void Awake()
     {
         motion = GetComponent<ShipMotion>();
-        if (!cannon || !blastShader || !blastShader.isSupported) return;
+        if (broadsideGun && TryGetComponent(out BossCannon guns))
+            battery = new EnemyBattery(motion, guns, broadsideGun);
+        if ((!cannon && battery == null) || !blastShader || !blastShader.isSupported) return;
         random = new Unity.Mathematics.Random(7481);
         smokeMaterial = new Material(blastShader);
         fireMaterial = new Material(blastShader);
@@ -34,7 +38,7 @@ public sealed class CannonBlast : MonoBehaviour
         system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = system.main;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 160;
+        main.maxParticles = battery == null ? 160 : 256;
         var shape = system.shape;
         shape.enabled = false;
         var emission = system.emission;
@@ -67,9 +71,9 @@ public sealed class CannonBlast : MonoBehaviour
             spin.z = new ParticleSystem.MinMaxCurve(-.67f,.67f);
         }
         var renderer = item.GetComponent<ParticleSystemRenderer>();
-        var gun = cannon.GetComponent<SpriteRenderer>();
+        var gun = cannon ? cannon.GetComponent<SpriteRenderer>() : GetComponent<SpriteRenderer>();
         renderer.sortingLayerID = gun.sortingLayerID;
-        renderer.sortingOrder = gun.sortingOrder + (fiery ? 2 : 1);
+        renderer.sortingOrder = gun.sortingOrder + (battery == null ? 0 : 2) + (fiery ? 2 : 1);
         renderer.sharedMaterial = material;
         system.Play();
         return system;
@@ -95,6 +99,11 @@ public sealed class CannonBlast : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (battery != null)
+        {
+            battery.UpdateMounts();
+            return;
+        }
         // ShipMotion has already applied this frame's roll and reset the visual mount.
         var gun = motion.MountedCannon;
         if (!gun || !gun.enabled || !motion.isActiveAndEnabled || !fire)
@@ -113,14 +122,27 @@ public sealed class CannonBlast : MonoBehaviour
         if (pending)
         {
             pending = false;
-            Burst(mount.TransformPoint(new Vector3(gun.sprite.bounds.max.x,0,0)));
+            Burst(mount.TransformPoint(new Vector3(gun.sprite.bounds.max.x,0,0)), aim);
         }
         // Short impulse followed by a damped return. Keep the actual projectile origin fixed.
-        float travel = elapsed/.052f;
-        mount.position -= mount.right*(.145f*travel*Mathf.Exp(1-travel));
+        mount.position -= mount.right * Recoil(elapsed);
     }
 
-    private void Burst(Vector2 muzzle)
+    internal static float Recoil(float seconds)
+    {
+        float travel = seconds/.052f;
+        return .145f*travel*Mathf.Exp(1-travel);
+    }
+
+    public Vector3 FireBroadside(CannonSettings side, int shot, Vector2 direction)
+    {
+        if (battery == null) return side.bulletSpawnPoint.position;
+        Vector3 muzzle = battery.Fire(side, shot, direction, out bool first);
+        if (first && fire && motion.Visible) Burst(muzzle, direction);
+        return muzzle;
+    }
+
+    private void Burst(Vector2 muzzle, Vector2 aim)
     {
         Vector2 side = Vector2.Perpendicular(aim);
         Emit(fire,muzzle,Vector2.zero,1.44f,.13f,.19f);

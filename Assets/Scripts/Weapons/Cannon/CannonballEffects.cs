@@ -8,7 +8,7 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[8];
+    private readonly Material[] materials = new Material[9];
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
     private Unity.Mathematics.Random random;
@@ -26,6 +26,7 @@ public sealed class CannonballEffects : MonoBehaviour
             if (i < 5 || i == 7) materials[i].SetFloat("_Kind",i);
         }
         materials[6].SetFloat("_Fire",1);
+        materials[8].SetFloat("_Kind",-1);
         rings = Emitter("Impact Ripples",2,-1,0,true);
         froth = Emitter("Impact Foam",3,-1,0,false);
         drops = Emitter("Salt Spray",3,-1,13,false);
@@ -100,6 +101,12 @@ public sealed class CannonballEffects : MonoBehaviour
     {
         shot.sprite = sphere;
         shot.sharedMaterial = materials[critical ? 1 : 0];
+    }
+
+    public void RenderEnemyShot(SpriteRenderer shot)
+    {
+        shot.sprite = sphere;
+        shot.sharedMaterial = materials[8];
     }
 
     public void Splash(Vector2 p, Vector2 direction, float scale = 1)

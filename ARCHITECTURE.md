@@ -18,6 +18,8 @@ WaterContact urmărește conturul navei pentru spumă și stropi. Pe Player urm�
 
 În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
 
+Pe navele inamice, BossCannon așteaptă o direcție validă și cere poziția gurii țevii de la CannonBlast pentru fiecare proiectil. EnemyBattery distribuie salva între tunurile de pe fiecare bord și le poziționează pe navă prin ShipMotion.ContactPoint. Fiecare țeavă folosește o singură dată pe salvă efectele și reculul tunului manual. Punctele originale de lansare rămân disponibile pentru prefaburile fără tunuri vizuale. EnemyBullet folosește varianta cu margine roșie din RoundShot și declanșează efectul de impact când jucătorul pierde viață.
+
 În `Assets/Scripts/Weapons/Cannon`, Bullet solicită efectele de la CannonballEffects de pe Main Camera. RoundShot.shader desenează ghiuleaua, cercurile de spumă, stropii și așchiile. Efectul pe bordaj folosește componenta BossCannon de pe rădăcina navei și conturul activ din EnemyColliderManager. La expirarea duratei de zbor se produce impactul cu apa, inclusiv după străpungerea unei ținte.
 
 ## Portul

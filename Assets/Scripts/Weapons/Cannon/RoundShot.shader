@@ -34,6 +34,11 @@ Shader "Sea/RoundShot"
                 float r = length(p);
                 if (_Kind < 1.5)
                 {
+                    if (_Kind < -.5)
+                    {
+                        p *= 2.25;
+                        r = length(p);
+                    }
                     float3 n = float3(p,sqrt(saturate(1-r*r)));
                     float light = saturate(dot(n,float3(-.48,.76,.44)));
                     float bevel = .58*pow(1-n.z,2);
@@ -44,6 +49,11 @@ Shader "Sea/RoundShot"
                     metal += float3(.98,.85,.67)*glint + float3(.45,.65,.76)*bevel;
                     metal += float3(.42,.17,.047)*smoothstep(.72,1,-p.y);
                     if (_Kind > .5) metal += float3(1,.21,.012)*(.22+bevel+glint);
+                    if (_Kind < -.5)
+                    {
+                        metal += float3(1,.065,.012)*(.065+.78*smoothstep(.72,.98,r));
+                        return half4(metal, (1-smoothstep(.88,1.04,r))*i.color.a);
+                    }
                     return half4(metal,1-smoothstep(.88,1,r));
                 }
                 if (_Kind < 2.5)

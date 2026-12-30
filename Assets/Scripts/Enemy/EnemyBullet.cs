@@ -23,6 +23,13 @@ public class EnemyBullet : MonoBehaviour
         Destroy(gameObject, life);
     }
 
+    private void Start()
+    {
+        if (!CannonballEffects.Current || !TryGetComponent(out SpriteRenderer shot)) return;
+        if (TryGetComponent(out Animator animationPlayer)) animationPlayer.enabled = false;
+        CannonballEffects.Current.RenderEnemyShot(shot);
+    }
+
     public void SetDamage(float damage, int minimumDamage = 1)
     {
         this.damage = damage;
@@ -36,7 +43,10 @@ public class EnemyBullet : MonoBehaviour
         {          
             if (playerHealth != null)
             {
+                int before = playerHealth.playerStats.currentHealth;
                 playerHealth.TakeDamage((int)damage, transform.position, minimumDamage);
+                if (CannonballEffects.Current && playerHealth.playerStats.currentHealth < before)
+                    CannonballEffects.Current.HitHull(collision, transform.position, GetComponent<Rigidbody2D>().linearVelocity, true);
             }
             Destroy(gameObject);
         }
