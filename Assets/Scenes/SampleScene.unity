@@ -34212,10 +34212,17 @@ MonoBehaviour:
   parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
   classicFont: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
   classicIcons: {fileID: 2800000, guid: 81ad628384dd42d890341234fc41337d, type: 3}
+  upgradeEmoji: {fileID: 2800000, guid: b175c0e1ce2a4d5ba14523c338f1749f, type: 3}
+  armory: {fileID: 1938013189}
+  armoryClose: {fileID: 62745071}
+  armoryBalance: {fileID: 1590450650}
+  armoryBack: {fileID: 595591504}
   purse: {fileID: 1544941609}
   panels:
   - title: Hand Cannon
     iconCell: 3
+    cardSet: {fileID: 1003087652}
+    unlock: {fileID: 1826216123}
     shortcut: {fileID: 555952614}
     stats: {fileID: 1624298364}
     heading: {fileID: 1178169791}
@@ -34235,27 +34242,34 @@ MonoBehaviour:
       value: {fileID: 1931266678}
     upgrades:
     - row: 0
+      emoji: 0
       button: {fileID: 546237450}
       caption: {fileID: 1645160747}
       cost: {fileID: 1129879645}
     - row: 1
+      emoji: 1
       button: {fileID: 2065266045}
       caption: {fileID: 1798337881}
       cost: {fileID: 297685347}
     - row: 2
+      emoji: 2
       button: {fileID: 38320597}
       caption: {fileID: 764514265}
       cost: {fileID: 1947458504}
     - row: 3
+      emoji: 3
       button: {fileID: 159980273}
       caption: {fileID: 1070072039}
       cost: {fileID: 1235738952}
     - row: 4
+      emoji: 4
       button: {fileID: 42697624}
       caption: {fileID: 1632440177}
       cost: {fileID: 348816531}
   - title: Side Cannons
     iconCell: 4
+    cardSet: {fileID: 1602243055}
+    unlock: {fileID: 734589315}
     shortcut: {fileID: 1188158840}
     stats: {fileID: 1815866313}
     heading: {fileID: 352276159}
@@ -34277,31 +34291,39 @@ MonoBehaviour:
       value: {fileID: 1694442002}
     upgrades:
     - row: 0
+      emoji: 0
       button: {fileID: 1300432728}
       caption: {fileID: 1215617928}
       cost: {fileID: 38427281}
     - row: 1
+      emoji: 1
       button: {fileID: 1787686907}
       caption: {fileID: 10050999}
       cost: {fileID: 998027141}
     - row: 3
+      emoji: 3
       button: {fileID: 417219589}
       caption: {fileID: 847330292}
       cost: {fileID: 16238713}
     - row: 4
+      emoji: 4
       button: {fileID: 156529727}
       caption: {fileID: 1484605246}
       cost: {fileID: 1573179023}
     - row: 2
+      emoji: 2
       button: {fileID: 553525472}
       caption: {fileID: 1224310224}
       cost: {fileID: 1292437177}
     - row: 5
+      emoji: 5
       button: {fileID: 1198869999}
       caption: {fileID: 1339558776}
       cost: {fileID: 459741178}
   - title: Explosive Barrel
     iconCell: 5
+    cardSet: {fileID: 36148123}
+    unlock: {fileID: 1704921573}
     shortcut: {fileID: 1498029788}
     stats: {fileID: 1646851058}
     heading: {fileID: 970776232}
@@ -34317,19 +34339,24 @@ MonoBehaviour:
       value: {fileID: 128990265}
     upgrades:
     - row: 0
+      emoji: 0
       button: {fileID: 1957498217}
       caption: {fileID: 267581760}
       cost: {fileID: 1604537635}
     - row: 1
+      emoji: 6
       button: {fileID: 539718120}
       caption: {fileID: 988388349}
       cost: {fileID: 1278445127}
     - row: 2
+      emoji: 7
       button: {fileID: 1734435521}
       caption: {fileID: 1918230538}
       cost: {fileID: 880686863}
   - title: Harpoon
     iconCell: 6
+    cardSet: {fileID: 1233539013}
+    unlock: {fileID: 434725429}
     shortcut: {fileID: 246134693}
     stats: {fileID: 539242912}
     heading: {fileID: 786270579}
@@ -34345,14 +34372,17 @@ MonoBehaviour:
       value: {fileID: 535239305}
     upgrades:
     - row: 0
+      emoji: 8
       button: {fileID: 342077783}
       caption: {fileID: 1081451214}
       cost: {fileID: 781770898}
     - row: 1
+      emoji: 9
       button: {fileID: 294168912}
       caption: {fileID: 1542593780}
       cost: {fileID: 1650564173}
     - row: 2
+      emoji: 10
       button: {fileID: 2021749612}
       caption: {fileID: 139813034}
       cost: {fileID: 118820762}
@@ -34385,22 +34415,27 @@ MonoBehaviour:
       value: {fileID: 813440160}
     upgrades:
     - row: 0
+      emoji: 11
       button: {fileID: 357123205}
       caption: {fileID: 1640317228}
       cost: {fileID: 592668193}
     - row: 1
+      emoji: 12
       button: {fileID: 1266147826}
       caption: {fileID: 199829434}
       cost: {fileID: 976933838}
     - row: 2
+      emoji: 13
       button: {fileID: 2065135918}
       caption: {fileID: 1777008932}
       cost: {fileID: 387641839}
     - row: 6
+      emoji: 14
       button: {fileID: 683105066}
       caption: {fileID: 1898046915}
       cost: {fileID: 515110238}
     - row: 8
+      emoji: 15
       button: {fileID: 1857486628}
       caption: {fileID: 220663557}
       cost: {fileID: 759715511}

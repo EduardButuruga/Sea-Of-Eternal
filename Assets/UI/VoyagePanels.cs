@@ -10,10 +10,17 @@ public sealed class VoyagePanels : MonoBehaviour
         public Text value;
     }
 
+    private enum Emoji
+    {
+        Damage, AttackSpeed, ShotSpeed, CriticalChance, CriticalDamage, ShotsPerSide,
+        BlastRadius, Cooldown, LaunchSpeed, ReturnSpeed, Range, Luck, Armor, Regeneration, MaxHealth, MoveSpeed
+    }
+
     [System.Serializable]
     private class Upgrade
     {
         public int row;
+        public Emoji emoji;
         public Button button;
         public Text caption, cost;
         [System.NonSerialized] public Text current;
@@ -25,6 +32,9 @@ public sealed class VoyagePanels : MonoBehaviour
         public string title;
         [Range(0, 6)] public int iconCell;
         public Image shortcut, stats;
+        public Toggle cardSet;
+        public Button unlock;
+        [System.NonSerialized] public Text owned;
         public Text heading;
         public Image shop;
         public Text shopHeading;
@@ -36,7 +46,10 @@ public sealed class VoyagePanels : MonoBehaviour
     [SerializeField] private Sprite parchment;
     [SerializeField] private Font classicFont;
     [SerializeField] private Texture2D classicIcons;
-    [SerializeField] private Texture2D icons;
+    [SerializeField] private Texture2D icons, upgradeEmoji;
+    [SerializeField] private Image armory;
+    [SerializeField] private Button armoryClose;
+    [SerializeField] private Text armoryBalance, armoryBack;
     [SerializeField] private RectTransform purse;
     [SerializeField] private Panel[] panels;
 
@@ -56,6 +69,7 @@ public sealed class VoyagePanels : MonoBehaviour
             BuildShop(panel);
             panel.shop.transform.SetSiblingIndex(purse.GetSiblingIndex());
         }
+        BuildArmory();
     }
 
     private void BuildStats(Panel panel)
@@ -99,6 +113,65 @@ public sealed class VoyagePanels : MonoBehaviour
         }
     }
 
+    private void BuildArmory()
+    {
+        var root = armory.rectTransform;
+        root.SetSiblingIndex(purse.GetSiblingIndex());
+        armory.sprite = null;
+        armory.color = new Color32(5, 13, 30, 196);
+        var sheet = New<Image>(root, "Armory parchment");
+        sheet.transform.SetAsFirstSibling();
+        Place(sheet.rectTransform, 0, 0, 960, 704);
+        Frame(sheet, .51f);
+        Icon(root, 0, -367, 263, 94);
+        Label(root, "Weapon shop", 0, 261, 500, 80, 56, RedInk);
+        Rule(root, 205, 804);
+
+        var wallet = armoryBalance.transform.parent.GetComponent<Image>();
+        wallet.enabled = false;
+        Place(wallet.rectTransform, 324, 261, 176, 60);
+        Icon(wallet.transform, 1, -60, 0, 52);
+        Print(armoryBalance, armoryBalance.text, 28, 0, 126, 54, 35, Ink);
+
+        Label(root, "Weapon", -237, 167, 320, 42, 31, RedInk, TextAnchor.MiddleLeft);
+        Label(root, "Use card set", 74, 167, 200, 42, 31, RedInk);
+        Label(root, "Unlock", 304, 167, 200, 42, 31, RedInk);
+
+        int line = 0;
+        foreach (var panel in panels)
+        {
+            if (!panel.unlock) continue;
+            float y = 96 - 88 * line++;
+            var weapon = panel.unlock.transform.parent.GetComponent<Image>();
+            weapon.enabled = false;
+            Place(weapon.rectTransform, 0, y, 810, 84);
+            var price = weapon.GetComponentInChildren<Text>(true);
+            Icon(weapon.transform, panel.iconCell, -360, 0, 78);
+            Label(weapon.transform, panel.title, -156, 0, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
+
+            var toggle = panel.cardSet;
+            Place((RectTransform)toggle.transform, 74, y, 80, 72);
+            toggle.GetComponentInChildren<Text>(true).enabled = false;
+            var box = toggle.targetGraphic.GetComponent<Image>();
+            Place(box.rectTransform, 0, 0, 50, 50);
+            box.color = new Color32(236, 177, 108, 255);
+            toggle.graphic.color = GreenInk;
+            Place(toggle.graphic.rectTransform, 0, 0, 46, 46);
+
+            ButtonStyle(panel.unlock, 304, 0, 210, 72);
+            price.transform.SetParent(panel.unlock.transform, false);
+            Print(price, price.text, 59, 0, 72, 48, 30, Ink);
+            Label(panel.unlock.transform, "Buy", -53, 0, 76, 46, 31, Ink);
+            Icon(panel.unlock.transform, 1, 4, 0, 38);
+            panel.owned = Label(weapon.transform, "Owned", 304, 0, 206, 54, 34, GreenInk);
+            panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
+        }
+        Rule(root, -221, 804);
+        ButtonStyle(armoryClose, 0, -275, 242, 68);
+        armoryBack.transform.SetParent(armoryClose.transform, false);
+        Print(armoryBack, "Back", 0, 0, 180, 51, 35, RedInk);
+    }
+
     private void BuildShop(Panel panel)
     {
         var root = panel.shop.rectTransform;
@@ -129,7 +202,11 @@ public sealed class VoyagePanels : MonoBehaviour
             var item = panel.upgrades[i];
             var row = item.button.transform;
             ButtonStyle(item.button, 0, top - 207 - i * 76, 694, 70);
-            Print(item.caption, panel.rows[item.row].label, -160, 0, 304, 50, 33, Ink, TextAnchor.MiddleLeft);
+            var emoji = New<RawImage>(row, "Upgrade emoji");
+            emoji.texture = upgradeEmoji;
+            emoji.uvRect = new Rect((int)item.emoji / 16f, 0, 1f / 16f, 1);
+            Place(emoji.rectTransform, -293, 0, 40, 40);
+            Print(item.caption, panel.rows[item.row].label, -134, 0, 260, 50, 33, Ink, TextAnchor.MiddleLeft);
             item.current = Label(row, "", 77, 0, 147, 48, 34, GreenInk);
             Print(item.cost, item.cost.text, 266, 0, 111, 48, 32, Ink);
             item.cost.GetComponentInChildren<Image>(true).enabled = false;
@@ -143,6 +220,8 @@ public sealed class VoyagePanels : MonoBehaviour
     {
         foreach (var panel in panels)
         {
+            if (armory.isActiveAndEnabled && panel.owned)
+                panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
             if (!panel.shop.isActiveAndEnabled) continue;
             foreach (var item in panel.upgrades)
                 item.current.text = panel.rows[item.row].value.text;
