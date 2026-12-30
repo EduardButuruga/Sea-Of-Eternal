@@ -34185,6 +34185,7 @@ GameObject:
   - component: {fileID: 1341762896}
   - component: {fileID: 1341762897}
   - component: {fileID: 1341762898}
+  - component: {fileID: 1341762899}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -34192,6 +34193,208 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1341762899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341762891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02ca48ac80ab4de3a1db700597078f1e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
+  lettering: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
+  purse: {fileID: 1544941609}
+  panels:
+  - title: Hand Cannon
+    shortcut: {fileID: 555952614}
+    stats: {fileID: 1624298364}
+    heading: {fileID: 1178169791}
+    shop: {fileID: 1014045172}
+    shopHeading: {fileID: 499110567}
+    close: {fileID: 338005586}
+    rows:
+    - label: Damage
+      value: {fileID: 2049556284}
+    - label: Attack speed
+      value: {fileID: 812636332}
+    - label: Shot speed
+      value: {fileID: 1637767205}
+    - label: Critical chance
+      value: {fileID: 694950676}
+    - label: Critical damage
+      value: {fileID: 1931266678}
+    upgrades:
+    - row: 0
+      button: {fileID: 546237450}
+      caption: {fileID: 1645160747}
+      cost: {fileID: 1129879645}
+    - row: 1
+      button: {fileID: 2065266045}
+      caption: {fileID: 1798337881}
+      cost: {fileID: 297685347}
+    - row: 2
+      button: {fileID: 38320597}
+      caption: {fileID: 764514265}
+      cost: {fileID: 1947458504}
+    - row: 3
+      button: {fileID: 159980273}
+      caption: {fileID: 1070072039}
+      cost: {fileID: 1235738952}
+    - row: 4
+      button: {fileID: 42697624}
+      caption: {fileID: 1632440177}
+      cost: {fileID: 348816531}
+  - title: Side Cannons
+    shortcut: {fileID: 1188158840}
+    stats: {fileID: 1815866313}
+    heading: {fileID: 352276159}
+    shop: {fileID: 1712533257}
+    shopHeading: {fileID: 920491379}
+    close: {fileID: 2082525483}
+    rows:
+    - label: Damage
+      value: {fileID: 441892503}
+    - label: Attack speed
+      value: {fileID: 1167132707}
+    - label: Shot speed
+      value: {fileID: 1482925692}
+    - label: Critical chance
+      value: {fileID: 2112978247}
+    - label: Critical damage
+      value: {fileID: 304723507}
+    - label: Shots per side
+      value: {fileID: 1694442002}
+    upgrades:
+    - row: 0
+      button: {fileID: 1300432728}
+      caption: {fileID: 1215617928}
+      cost: {fileID: 38427281}
+    - row: 1
+      button: {fileID: 1787686907}
+      caption: {fileID: 10050999}
+      cost: {fileID: 998027141}
+    - row: 3
+      button: {fileID: 417219589}
+      caption: {fileID: 847330292}
+      cost: {fileID: 16238713}
+    - row: 4
+      button: {fileID: 156529727}
+      caption: {fileID: 1484605246}
+      cost: {fileID: 1573179023}
+    - row: 2
+      button: {fileID: 553525472}
+      caption: {fileID: 1224310224}
+      cost: {fileID: 1292437177}
+    - row: 5
+      button: {fileID: 1198869999}
+      caption: {fileID: 1339558776}
+      cost: {fileID: 459741178}
+  - title: Explosive Barrel
+    shortcut: {fileID: 1498029788}
+    stats: {fileID: 1646851058}
+    heading: {fileID: 970776232}
+    shop: {fileID: 669386645}
+    shopHeading: {fileID: 1069883998}
+    close: {fileID: 684084908}
+    rows:
+    - label: Damage
+      value: {fileID: 1661044434}
+    - label: Blast radius
+      value: {fileID: 1902176267}
+    - label: Cooldown
+      value: {fileID: 128990265}
+    upgrades:
+    - row: 0
+      button: {fileID: 1957498217}
+      caption: {fileID: 267581760}
+      cost: {fileID: 1604537635}
+    - row: 1
+      button: {fileID: 539718120}
+      caption: {fileID: 988388349}
+      cost: {fileID: 1278445127}
+    - row: 2
+      button: {fileID: 1734435521}
+      caption: {fileID: 1918230538}
+      cost: {fileID: 880686863}
+  - title: Harpoon
+    shortcut: {fileID: 246134693}
+    stats: {fileID: 539242912}
+    heading: {fileID: 786270579}
+    shop: {fileID: 2067074852}
+    shopHeading: {fileID: 381398269}
+    close: {fileID: 1083288696}
+    rows:
+    - label: Launch speed
+      value: {fileID: 1886143467}
+    - label: Return speed
+      value: {fileID: 1329013309}
+    - label: Range
+      value: {fileID: 535239305}
+    upgrades:
+    - row: 0
+      button: {fileID: 342077783}
+      caption: {fileID: 1081451214}
+      cost: {fileID: 781770898}
+    - row: 1
+      button: {fileID: 294168912}
+      caption: {fileID: 1542593780}
+      cost: {fileID: 1650564173}
+    - row: 2
+      button: {fileID: 2021749612}
+      caption: {fileID: 139813034}
+      cost: {fileID: 118820762}
+  - title: Ship
+    shortcut: {fileID: 1054705961}
+    stats: {fileID: 654124344}
+    heading: {fileID: 82705932}
+    shop: {fileID: 762110446}
+    shopHeading: {fileID: 16972235}
+    close: {fileID: 1918819962}
+    rows:
+    - label: Luck
+      value: {fileID: 1561677053}
+    - label: Armor
+      value: {fileID: 1695828818}
+    - label: Regeneration
+      value: {fileID: 1530810878}
+    - label: XP multiplier
+      value: {fileID: 660310306}
+    - label: Damage multiplier
+      value: {fileID: 2028476968}
+    - label: Pickup radius
+      value: {fileID: 1270785353}
+    - label: Max health
+      value: {fileID: 1681069389}
+    - label: Health
+      value: {fileID: 699320410}
+    - label: Move speed
+      value: {fileID: 813440160}
+    upgrades:
+    - row: 0
+      button: {fileID: 357123205}
+      caption: {fileID: 1640317228}
+      cost: {fileID: 592668193}
+    - row: 1
+      button: {fileID: 1266147826}
+      caption: {fileID: 199829434}
+      cost: {fileID: 976933838}
+    - row: 2
+      button: {fileID: 2065135918}
+      caption: {fileID: 1777008932}
+      cost: {fileID: 387641839}
+    - row: 6
+      button: {fileID: 683105066}
+      caption: {fileID: 1898046915}
+      cost: {fileID: 515110238}
+    - row: 8
+      button: {fileID: 1857486628}
+      caption: {fileID: 220663557}
+      cost: {fileID: 759715511}
 --- !u!114 &1341762892
 MonoBehaviour:
   m_ObjectHideFlags: 0

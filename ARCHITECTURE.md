@@ -70,6 +70,8 @@ Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersio
 
 În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. Folosește pergamentul din meniu și pictogramele din `Assets/UI/VoyageIcons.png`. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
 
+În SampleScene, VoyagePanels de pe Canvas asociază fiecare magazin cu panoul său de statistici. Câmpul row indică poziția atributului în lista rows, începând de la zero. Dacă schimbi ordinea, verifică valorile din coloana Current, prețurile și soldul după cumpărare.
+
 În timpul jocului, Escape deschide și închide `PauseMenu`. Din opțiuni, Escape revine la meniul din care ai intrat. Verifică dacă butonul Resume reia jocul și dacă Escape păstrează pauza în timpul alegerii unei cărți sau pe ecranul de moarte.
 
 La lovitura fatală, `PlayerHealth.Die` resetează valurile și oprește controlul, coliziunile și tragerea pe durata scufundării. `ShipMotion.SinkPlayer` păstrează nava originală ascunsă și trimite către `Shipwreck` o copie vizuală cu grilă și material proprii. Timpul se oprește și apare `RespawnUI` după dispariția epavei. Dacă jocul este deja în pauză sau copia nu poate fi creată, meniul apare imediat.

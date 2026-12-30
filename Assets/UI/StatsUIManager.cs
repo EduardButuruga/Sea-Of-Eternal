@@ -64,48 +64,48 @@ public class StatsUIManager : MonoBehaviour
 
     private void UpdateHandCannonStats()
     {
-        handCannonDamageText.text = $"Damage: {playerStats.HandCannonDamage}";
-        handCannonAttackSpeedText.text = $"Attack Speed: {playerStats.HandCannonAttackSpeed}";
-        handCannonCannonballSpeedText.text = $"Cannonball Speed: {playerStats.HandCannonCannonballSpeed}";
-        handCannonCriticalStrikeChanceText.text = $"Critical Chance: {playerStats.HandCannonCriticalStrikeChance * 100}%";
-        handCannonCriticalDamageMultiplierText.text = $"Critical Damage Multiplier: {playerStats.HandCannonCriticalDamageMultiplier}";
+        handCannonDamageText.text = $"{playerStats.HandCannonDamage:0.##}";
+        handCannonAttackSpeedText.text = $"{playerStats.HandCannonAttackSpeed:0.##}";
+        handCannonCannonballSpeedText.text = $"{playerStats.HandCannonCannonballSpeed:0.##}";
+        handCannonCriticalStrikeChanceText.text = $"{playerStats.HandCannonCriticalStrikeChance * 100:0.##}%";
+        handCannonCriticalDamageMultiplierText.text = $"{playerStats.HandCannonCriticalDamageMultiplier:0.##}";
     }
 
     private void UpdateDoubleCannonStats()
     {
-        doubleCannonDamageText.text = $"Damage: {playerStats.damage}";
-        doubleCannonAttackSpeedText.text = $"Attack Speed: {playerStats.attackSpeed}";
-        doubleCannonCannonballSpeedText.text = $"Cannonball Speed: {playerStats.cannonballSpeed}";
-        doubleCannonCriticalStrikeChanceText.text = $"Critical Chance: {playerStats.criticalStrikeChance * 100}%";
-        doubleCannonCriticalDamageMultiplierText.text = $"Critical Damage Multiplier: {playerStats.criticalDamageMultiplier}";
-        doubleCannonBulletsPerSideText.text = $"Bullets Per Side: {playerStats.bulletsPerSide}";
+        doubleCannonDamageText.text = $"{playerStats.damage:0.##}";
+        doubleCannonAttackSpeedText.text = $"{playerStats.attackSpeed:0.##}";
+        doubleCannonCannonballSpeedText.text = $"{playerStats.cannonballSpeed:0.##}";
+        doubleCannonCriticalStrikeChanceText.text = $"{playerStats.criticalStrikeChance * 100:0.##}%";
+        doubleCannonCriticalDamageMultiplierText.text = $"{playerStats.criticalDamageMultiplier:0.##}";
+        doubleCannonBulletsPerSideText.text = $"{playerStats.bulletsPerSide:0.##}";
     }
 
     private void UpdateBarrelStats()
     {
-        barrelDamageText.text = $"Damage: {playerStats.BarrelDamage}";
-        barrelExplosionRadiusText.text = $"Explosion Radius: {playerStats.BarrelExplosionRadius}";
-        barrelCooldownText.text = $"Cooldown: {playerStats.barrelCooldown}";
+        barrelDamageText.text = $"{playerStats.BarrelDamage:0.##}";
+        barrelExplosionRadiusText.text = $"{playerStats.BarrelExplosionRadius:0.##}";
+        barrelCooldownText.text = $"{playerStats.barrelCooldown:0.##}";
     }
 
     private void UpdateHarpoonStats()
     {
-        harpoonLaunchSpeedText.text = $"Launch Speed: {playerStats.launchSpeed}";
-        harpoonReturnSpeedText.text = $"Return Speed: {playerStats.returnSpeed}";
-        harpoonMaxDistanceText.text = $"Max Distance: {playerStats.maxDistance}";
+        harpoonLaunchSpeedText.text = $"{playerStats.launchSpeed:0.##}";
+        harpoonReturnSpeedText.text = $"{playerStats.returnSpeed:0.##}";
+        harpoonMaxDistanceText.text = $"{playerStats.maxDistance:0.##}";
     }
 
     private void UpdateGeneralStats()
     {
-        luckText.text = $"Luck: {playerStats.luck}";
-        armorText.text = $"Armor: {playerStats.armor}";
-        lifeRegenText.text = $"Life Regen: {playerStats.lifeRegen}";
-        xpMultiplierText.text = $"XP Multiplier: {playerStats.xpMultiplier}";
-        dmgMultiplierText.text = $"Damage Multiplier: {playerStats.dmgMultiplier}";
-        pickupRadiusText.text = $"Pickup Radius: {playerStats.pickupRadius}";
-        maxHealthText.text = $"Max Health: {playerStats.maxHealth}";
-        currentHealthText.text = $"Current Health: {playerStats.currentHealth}";
-        moveSpeedText.text = $"Move Speed: {playerStats.moveSpeed}";
+        luckText.text = $"{playerStats.luck:0.##}";
+        armorText.text = $"{playerStats.armor:0.##}";
+        lifeRegenText.text = $"{playerStats.lifeRegen:0.##}";
+        xpMultiplierText.text = $"{playerStats.xpMultiplier:0.##}";
+        dmgMultiplierText.text = $"{playerStats.dmgMultiplier:0.##}";
+        pickupRadiusText.text = $"{playerStats.pickupRadius:0.##}";
+        maxHealthText.text = $"{playerStats.maxHealth:0.##}";
+        currentHealthText.text = $"{playerStats.currentHealth:0.##}";
+        moveSpeedText.text = $"{playerStats.moveSpeed:0.##}";
     }
 
     public void ToggleHandCannonStats()
