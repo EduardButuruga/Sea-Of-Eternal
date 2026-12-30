@@ -23,7 +23,7 @@ public class UpgradeManager : MonoBehaviour
 
     public int arsenalDamageIncrease;
     [Min(0.01f)] public float arsenalAttackSpeedIncrease = 0.1f;
-    public int arsenalCritChanceIncrease;
+    public float arsenalCritChanceIncrease;
     public float arsenalCritMultiplierIncrease;
     public int arsenalBulletsPerSideIncrease;
     public int arsenalAttackVelocityIncrease;
@@ -167,7 +167,7 @@ public class UpgradeManager : MonoBehaviour
 
     public void BuyArsenalCritChance()
     {
-        if (CoinManager.instance.TrySpendInPort(prices.arsenalHubUpgrades.critChancePrice))
+        if (arsenalCritChanceIncrease > 0 && CoinManager.instance.TrySpendInPort(prices.arsenalHubUpgrades.critChancePrice))
         {
             playerStats.criticalStrikeChance += arsenalCritChanceIncrease;
             UpdateText(prices.arsenalHubUpgrades.critChancePriceText, playerStats.criticalStrikeChance);
@@ -258,14 +258,7 @@ public class UpgradeManager : MonoBehaviour
 
     private void IncreasePrice(ref int price, float increase, bool isPercentage)
     {
-        if (isPercentage)
-        {
-            price = Mathf.RoundToInt(price * (1 + increase / 100));
-        }
-        else
-        {
-            price += Mathf.RoundToInt(increase);
-        }
+        price = Prices.NextPrice(price, increase, isPercentage);
     }
 
     private void UpdateText(Text textComponent, float value)

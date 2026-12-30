@@ -50,9 +50,71 @@ public class GameData
     public HarpoonStationUpgradesData harpoonStationUpgradesData;
     public ArsenalHubUpgradesData arsenalHubUpgradesData;
 
+    public bool usesSoulPrices;
+    public int luckPrice, maxHealthPrice, armorPrice, moveSpeedPrice, lifeRegenPrice;
+
     // Money
     public int Coins;
     public int Souls;
+
+    // Reconstruct purchased ranks using the original coin schedule. Keep the
+    // first Souls schedule fixed here so later tuning cannot change old saves.
+    public void PrepareSoulPrices()
+    {
+        if (usesSoulPrices) return;
+        var hand = artilleryUpgradesData;
+        hand.damagePrice = Reprice(hand.damagePrice, 25, 20, 8, 40);
+        hand.attackSpeedPrice = Reprice(hand.attackSpeedPrice, 50, 50, 10, 45);
+        hand.attackVelocityPrice = Reprice(hand.attackVelocityPrice, 100, 200, 8, 35);
+        hand.critChancePrice = Reprice(hand.critChancePrice, 50, 50, 9, 35);
+        hand.critMultiplierPrice = Reprice(hand.critMultiplierPrice, 100, 25, 10, 35);
+
+        var barrel = barrelFactoryUpgradesData;
+        barrel.damagePrice = Reprice(barrel.damagePrice, 75, 25, 10, 40);
+        barrel.boomRadiusPrice = Reprice(barrel.boomRadiusPrice, 100, 50, 14, 45);
+        barrel.barrelCooldownPrice = Reprice(barrel.barrelCooldownPrice, 100, 1000, 24, 60);
+
+        var hook = harpoonStationUpgradesData;
+        hook.launchSpeedPrice = AtRank(8, 35, hook.launchSpeedPrice / 100 - 1);
+        hook.returnSpeedPrice = AtRank(8, 35, hook.returnSpeedPrice / 100 - 1);
+        hook.maxDistancePrice = AtRank(9, 35, hook.maxDistancePrice / 100 - 1);
+
+        var side = arsenalHubUpgradesData;
+        side.damagePrice = Reprice(side.damagePrice, 25, 20, 10, 40);
+        side.attackSpeedPrice = Reprice(side.attackSpeedPrice, 25, 50, 12, 45);
+        side.critChancePrice = Reprice(side.critChancePrice, 50, 75, 9, 35);
+        side.critMultiplierPrice = Reprice(side.critMultiplierPrice, 100, 25, 10, 35);
+        side.bulletsPerSidePrice = Reprice(side.bulletsPerSidePrice, 1000, 200, 58, 75);
+        side.attackVelocityPrice = Reprice(side.attackVelocityPrice, 25, 30, 8, 35);
+
+        // Older profiles only stored the ship's permanent attributes.
+        luckPrice = AtRank(9, 35, Mathf.RoundToInt(luck));
+        maxHealthPrice = AtRank(8, 35, maxHealth - 50);
+        armorPrice = AtRank(16, 50, Mathf.RoundToInt(armor));
+        moveSpeedPrice = AtRank(12, 45, Mathf.RoundToInt((moveSpeed - 40) / 5));
+        lifeRegenPrice = AtRank(42, 65, Mathf.RoundToInt(lifeRegen));
+        usesSoulPrices = true;
+    }
+
+    private static int Reprice(int saved, int coins, int oldGrowth, int start, int growth)
+    {
+        int rank = 0;
+        while (coins < saved)
+        {
+            int next = Mathf.RoundToInt(coins * (1 + oldGrowth / 100f));
+            if (next <= coins || next > saved) break;
+            coins = next;
+            rank++;
+        }
+        return AtRank(start, growth, rank);
+    }
+
+    private static int AtRank(int price, int growth, int rank)
+    {
+        for (int i = 0; i < Mathf.Min(rank, 1000); i++)
+            price = Prices.NextPrice(price, growth, true);
+        return price;
+    }
 }
 
 [System.Serializable]

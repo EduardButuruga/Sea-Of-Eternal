@@ -28,9 +28,8 @@ public class CoinManager : MonoBehaviour
 
     public bool TrySpendInPort(int cost)
     {
-        if (cost <= 0 || cost > coins || PlayerHealth.Instance?.playerStats?.InVoyage == true)
+        if (PlayerHealth.Instance?.playerStats?.InVoyage == true || !Souls.TrySpend(cost))
             return false;
-        coins -= cost;
         VoyageSounds.Current?.Purchase();
         return true;
     }
@@ -49,10 +48,10 @@ public class CoinManager : MonoBehaviour
             shownBalance = balance;
             coinText.text = "x" + balance;
         }
-        if (coinText2 && shownPort != coins)
+        if (coinText2 && shownPort != Souls.Balance)
         {
-            shownPort = coins;
-            coinText2.text = "x" + coins;
+            shownPort = Souls.Balance;
+            coinText2.text = "x" + shownPort;
         }
     }
 }

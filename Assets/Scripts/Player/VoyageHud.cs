@@ -19,6 +19,7 @@ public sealed class VoyageHud : MonoBehaviour
     private Text regen, experience;
     private Image soulFrame;
     private Text soulBalance;
+    private Image coinFrame;
     private int shownSouls = -1;
     private int level = -1, recovery = int.MinValue, xp = -1, target = -1;
     private float health = -1, remaining, hold;
@@ -83,16 +84,16 @@ public sealed class VoyageHud : MonoBehaviour
         var purse = (RectTransform)coins.transform.parent;
         purse.GetComponent<Image>().enabled = false;
         Place(purse, -113, -52, 200, 74);
-        var coinFrame = Paper(purse, 0, 0, 200, 74);
+        coinFrame = Paper(purse, 0, 0, 200, 74);
         coinFrame.sprite = frame;
         coinFrame.pixelsPerUnitMultiplier = .36f;
-        var coin = Block(purse, "Doubloon", -55, 0, 54, 54, Color.white);
+        var coin = Block(coinFrame.transform, "Doubloon", -55, 0, 54, 54, Color.white);
         coin.texture = pixelIcons;
         coin.uvRect = new Rect(1f / 7f, 0, 1f / 7f, 1);
-        Label(coins, purse, 30, 0, 110, 52, 30);
+        Label(coins, coinFrame.transform, 30, 0, 110, 52, 30);
         coins.font = pixelFont;
         coins.color = new Color32(255, 223, 145, 255);
-        soulFrame = Paper(purse, -233, 0, 250, 74);
+        soulFrame = Paper(purse, -26, 0, 250, 74);
         soulFrame.name = "Port souls";
         soulFrame.sprite = frame;
         soulFrame.pixelsPerUnitMultiplier = coinFrame.pixelsPerUnitMultiplier;
@@ -278,6 +279,7 @@ public sealed class VoyageHud : MonoBehaviour
     private void LateUpdate()
     {
         bool inPort = !player.playerStats.InVoyage;
+        if (coinFrame.gameObject.activeSelf == inPort) coinFrame.gameObject.SetActive(!inPort);
         if (soulFrame.gameObject.activeSelf != inPort) soulFrame.gameObject.SetActive(inPort);
         if (inPort && CoinManager.instance && shownSouls != CoinManager.instance.Souls.Balance)
         {

@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 8/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează reducerea prețurilor din port în etapa 09. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 9/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează migrarea soldului vechi în etapa 10. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -28,7 +28,7 @@
 - [x] **06. Souls.** Introdu soldul permanent pentru îmbunătățiri și deblocări în port.
 - [x] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
 - [x] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
-- [ ] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
+- [x] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
 - [ ] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.
 
 În etapele 06–09 păstrează citirea datelor vechi. Verifică migrarea pe copii înainte ca noua economie să poată suprascrie o salvare existentă.
@@ -46,6 +46,24 @@
 | Contract îndeplinit într-un val obișnuit, după integrarea scrollurilor | 5–25 |
 
 La scufundare rămân toate recompensele deja acordate. Progresul către următoarele 50 de eliminări se resetează la plecare. În etapa 32, apelează `TryCompleteContract` la confirmarea obiectivului, cu numărul valului începând de la 1 și recompensa convenită. [Testele Edit Mode](Assets/Editor/VoyageSoulsTests.cs) verifică limitele și prevenirea plăților duplicate.
+
+### Prețurile din port
+
+[Simularea din Unity](Assets/Editor/PortPriceTests.cs) pornește de la zero și elimină toți inamicii configurați, fără cufere, întăriri sau contracte. Fiecare coloană de achiziții folosește separat întregul buget. Strategia mixtă cumpără de fiecare dată cel mai ieftin dintre cele cinci atribute ale navei.
+
+| Valuri încheiate | Souls | Strategie mixtă | Doar viață maximă |
+| ---: | ---: | ---: | ---: |
+| 3 | 8 | 1 | 1 |
+| 5 | 27 | 2 | 2 |
+| 10 | 58 | 5 | 4 |
+| 15 | 95 | 7 | 5 |
+| 20 | 136 | 10 | 6 |
+| 25 | 179 | 11 | 7 |
+| 30 cu victorie | 327 | 16 | 9 |
+
+Atelierul tunului manual costă 8 Souls, harponul 20, tunurile laterale 38 și butoaiele 48. După valul 5, atelierul, prima îmbunătățire a daunelor tunului manual și prima îmbunătățire de viață costă împreună 24 Souls. Rămân 3 Souls pentru următoarea expediție.
+
+Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, iar cinci victorii finanțează 35. Aceste valori măsoară puterea de cumpărare. Verifică ritmul în luptă după introducerea magazinului dintre valuri și a contractelor.
 
 ## Faza 3 — Magazinul dintre valuri
 

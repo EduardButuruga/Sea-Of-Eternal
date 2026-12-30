@@ -40267,7 +40267,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weapons:
   - name: Tunuri
-    price: 250
+    price: 38
     weaponImage: {fileID: 1297822243}
     buyButton: {fileID: 734589315}
     priceText: {fileID: 535900936}
@@ -40277,7 +40277,7 @@ MonoBehaviour:
     relatedUnlockButton: {fileID: 1188158839}
     scriptToEnable: {fileID: 565056948}
   - name: Harpoon
-    price: 100
+    price: 20
     weaponImage: {fileID: 77902063}
     buyButton: {fileID: 434725429}
     priceText: {fileID: 1285489228}
@@ -40287,7 +40287,7 @@ MonoBehaviour:
     relatedUnlockButton: {fileID: 246134692}
     scriptToEnable: {fileID: 565056952}
   - name: Explosive Barrel
-    price: 350
+    price: 48
     weaponImage: {fileID: 370621080}
     buyButton: {fileID: 1704921573}
     priceText: {fileID: 1731609252}
@@ -40297,7 +40297,7 @@ MonoBehaviour:
     relatedUnlockButton: {fileID: 1498029787}
     scriptToEnable: {fileID: 0}
   - name: Cannon
-    price: 100
+    price: 8
     weaponImage: {fileID: 16162653}
     buyButton: {fileID: 1826216123}
     priceText: {fileID: 1880447223}
@@ -40321,97 +40321,97 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   artilleryUpgrades:
-    damagePrice: 25
+    damagePrice: 8
     damagePriceText: {fileID: 1129879645}
-    damagePriceIncrease: 20
+    damagePriceIncrease: 40
     isDamagePriceIncreasePercentage: 1
-    attackSpeedPrice: 50
+    attackSpeedPrice: 10
     attackSpeedPriceText: {fileID: 297685347}
-    attackSpeedPriceIncrease: 50
+    attackSpeedPriceIncrease: 45
     isAttackSpeedPriceIncreasePercentage: 1
-    attackVelocityPrice: 100
+    attackVelocityPrice: 8
     attackVelocityPriceText: {fileID: 1947458504}
-    attackVelocityPriceIncrease: 200
+    attackVelocityPriceIncrease: 35
     isAttackVelocityPriceIncreasePercentage: 1
-    critChancePrice: 50
+    critChancePrice: 9
     critChancePriceText: {fileID: 1235738952}
-    critChancePriceIncrease: 50
+    critChancePriceIncrease: 35
     isCritChancePriceIncreasePercentage: 1
-    critMultiplierPrice: 100
+    critMultiplierPrice: 10
     critMultiplierPriceText: {fileID: 348816531}
-    critMultiplierPriceIncrease: 25
+    critMultiplierPriceIncrease: 35
     isCritMultiplierPriceIncreasePercentage: 1
   barrelFactoryUpgrades:
-    damagePrice: 75
+    damagePrice: 10
     damagePriceText: {fileID: 1604537635}
-    damagePriceIncrease: 25
+    damagePriceIncrease: 40
     isDamagePriceIncreasePercentage: 1
-    boomRadiusPrice: 100
+    boomRadiusPrice: 14
     boomRadiusPriceText: {fileID: 1278445127}
-    boomRadiusPriceIncrease: 50
+    boomRadiusPriceIncrease: 45
     isBoomRadiusPriceIncreasePercentage: 1
-    barrelCooldownPrice: 100
+    barrelCooldownPrice: 24
     barrelCooldownPriceText: {fileID: 880686863}
-    barrelCooldownPriceIncrease: 1000
+    barrelCooldownPriceIncrease: 60
     isBarrelCooldownPriceIncreasePercentage: 1
   harpoonStationUpgrades:
-    launchSpeedPrice: 100
+    launchSpeedPrice: 8
     launchSpeedPriceText: {fileID: 781770898}
-    launchSpeedPriceIncrease: 100
-    isLaunchSpeedPriceIncreasePercentage: 0
-    returnSpeedPrice: 100
+    launchSpeedPriceIncrease: 35
+    isLaunchSpeedPriceIncreasePercentage: 1
+    returnSpeedPrice: 8
     returnSpeedPriceText: {fileID: 1650564173}
-    returnSpeedPriceIncrease: 100
-    isReturnSpeedPriceIncreasePercentage: 0
-    maxDistancePrice: 100
+    returnSpeedPriceIncrease: 35
+    isReturnSpeedPriceIncreasePercentage: 1
+    maxDistancePrice: 9
     maxDistancePriceText: {fileID: 118820762}
-    maxDistancePriceIncrease: 100
-    isMaxDistancePriceIncreasePercentage: 0
+    maxDistancePriceIncrease: 35
+    isMaxDistancePriceIncreasePercentage: 1
   arsenalHubUpgrades:
-    damagePrice: 25
+    damagePrice: 10
     damagePriceText: {fileID: 38427281}
-    damagePriceIncrease: 20
+    damagePriceIncrease: 40
     isDamagePriceIncreasePercentage: 1
-    attackSpeedPrice: 25
+    attackSpeedPrice: 12
     attackSpeedPriceText: {fileID: 998027141}
-    attackSpeedPriceIncrease: 50
+    attackSpeedPriceIncrease: 45
     isAttackSpeedPriceIncreasePercentage: 1
-    critChancePrice: 50
+    critChancePrice: 9
     critChancePriceText: {fileID: 16238713}
-    critChancePriceIncrease: 75
+    critChancePriceIncrease: 35
     isCritChancePriceIncreasePercentage: 1
-    critMultiplierPrice: 100
+    critMultiplierPrice: 10
     critMultiplierPriceText: {fileID: 1573179023}
-    critMultiplierPriceIncrease: 25
+    critMultiplierPriceIncrease: 35
     isCritMultiplierPriceIncreasePercentage: 1
-    bulletsPerSidePrice: 1000
+    bulletsPerSidePrice: 58
     bulletsPerSidePriceText: {fileID: 459741178}
-    bulletsPerSidePriceIncrease: 200
+    bulletsPerSidePriceIncrease: 75
     isBulletsPerSidePriceIncreasePercentage: 1
-    attackVelocityPrice: 25
+    attackVelocityPrice: 8
     attackVelocityPriceText: {fileID: 1292437177}
-    attackVelocityPriceIncrease: 30
+    attackVelocityPriceIncrease: 35
     isAttackVelocityPriceIncreasePercentage: 1
   statsUpgradePrices:
-    luckPrice: 100
+    luckPrice: 9
     luckPriceText: {fileID: 592668193}
-    luckPriceIncrease: 15
+    luckPriceIncrease: 35
     isLuckPriceIncreasePercentage: 1
-    maxHealthPrice: 50
+    maxHealthPrice: 8
     maxHealthPriceText: {fileID: 515110238}
-    maxHealthPriceIncrease: 50
+    maxHealthPriceIncrease: 35
     isMaxHealthPriceIncreasePercentage: 1
-    armorPrice: 100
+    armorPrice: 16
     armorPriceText: {fileID: 976933838}
-    armorPriceIncrease: 100
+    armorPriceIncrease: 50
     isArmorPriceIncreasePercentage: 1
-    moveSpeedPrice: 100
+    moveSpeedPrice: 12
     moveSpeedPriceText: {fileID: 759715511}
-    moveSpeedPriceIncrease: 25
+    moveSpeedPriceIncrease: 45
     isMoveSpeedPriceIncreasePercentage: 1
-    lifeRegenPrice: 1000
+    lifeRegenPrice: 42
     lifeRegenPriceText: {fileID: 387641839}
-    lifeRegenPriceIncrease: 10
+    lifeRegenPriceIncrease: 65
     isLifeRegenPriceIncreasePercentage: 1
 --- !u!114 &1612453695
 MonoBehaviour:
@@ -40440,7 +40440,7 @@ MonoBehaviour:
   harpoonMaxDistanceIncrease: 1
   arsenalDamageIncrease: 1
   arsenalAttackSpeedIncrease: 0.1
-  arsenalCritChanceIncrease: 0
+  arsenalCritChanceIncrease: 0.01
   arsenalCritMultiplierIncrease: 0.1
   arsenalBulletsPerSideIncrease: 1
   arsenalAttackVelocityIncrease: 1

@@ -130,6 +130,14 @@ public class Prices : MonoBehaviour
     public ArsenalHubUpgrades arsenalHubUpgrades;
     public StatsUpgradePrices statsUpgradePrices;
 
+    public static int NextPrice(int price, float increase, bool percentage)
+    {
+        // Limit late price jumps while keeping high-impact upgrades more expensive.
+        double step = percentage ? System.Math.Min(increase >= 50 ? 50 : 20,
+            System.Math.Round(price * (double)increase / 100)) : System.Math.Round(increase);
+        return (int)System.Math.Min(int.MaxValue, price + step);
+    }
+
     public void Update()
     {
         UpdateUI();

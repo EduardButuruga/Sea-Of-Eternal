@@ -141,7 +141,7 @@ public sealed class VoyagePanels : MonoBehaviour
         var wallet = armoryBalance.transform.parent.GetComponent<Image>();
         wallet.enabled = false;
         Place(wallet.rectTransform, 324, 261, 176, 60);
-        Icon(wallet.transform, 1, -60, 0, 52);
+        SoulIcon(wallet.transform, -60, 0, 52);
         Print(armoryBalance, armoryBalance.text, 28, 0, 126, 54, 35, Ink);
 
         Label(root, "Weapon", -237, 167, 320, 42, 31, RedInk, TextAnchor.MiddleLeft);
@@ -172,7 +172,7 @@ public sealed class VoyagePanels : MonoBehaviour
             price.transform.SetParent(panel.unlock.transform, false);
             Print(price, price.text, 59, 0, 72, 48, 30, Ink);
             Label(panel.unlock.transform, "Buy", -53, 0, 76, 46, 31, Ink);
-            Icon(panel.unlock.transform, 1, 4, 0, 38);
+            SoulIcon(panel.unlock.transform, 4, 0, 38);
             panel.owned = Label(weapon.transform, "Owned", 304, 0, 206, 54, 34, GreenInk);
             panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
             y -= 72;
@@ -208,7 +208,7 @@ public sealed class VoyagePanels : MonoBehaviour
         Rule(root, top - 123, 666);
         Label(root, "Upgrade", -160, top - 148, 304, 40, 29, RedInk, TextAnchor.MiddleLeft);
         Label(root, "Current", 77, top - 148, 160, 40, 29, RedInk);
-        Label(root, "Cost", 245, top - 148, 132, 40, 29, RedInk);
+        Label(root, "Souls", 245, top - 148, 132, 40, 29, RedInk);
         for (int i = 0; i < panel.upgrades.Length; i++)
         {
             var item = panel.upgrades[i];
@@ -220,7 +220,7 @@ public sealed class VoyagePanels : MonoBehaviour
             item.current = Label(row, "", 77, 0, 147, 48, 34, GreenInk);
             Print(item.cost, item.cost.text, 266, 0, 111, 48, 32, Ink);
             item.cost.GetComponentInChildren<Image>(true).enabled = false;
-            Icon(row, 1, 192, 0, 42);
+            SoulIcon(row, 192, 0, 42);
         }
         ButtonStyle(panel.close, 0, -top + 68, 242, 68);
         Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, RedInk);
@@ -265,6 +265,13 @@ public sealed class VoyagePanels : MonoBehaviour
         graphic.transform.SetParent(parent, false);
         graphic.raycastTarget = false;
         return graphic;
+    }
+
+    private static void SoulIcon(Transform parent, float x, float y, float size)
+    {
+        var icon = New<RawImage>(parent, "Soul");
+        icon.texture = VoyageTextures.Soul();
+        Place(icon.rectTransform, x, y, size, size);
     }
 
     private void Icon(Transform parent, int cell, float x, float y, float size)

@@ -110,7 +110,11 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 
 [CoinManager](Assets/Scripts/Currency/CoinManager.cs) păstrează un [SoulWallet](Assets/Scripts/Currency/SoulWallet.cs) separat de monede. Folosește `Souls.TryCredit(amount)` la acordare și `Souls.TrySpend(cost)` înainte de a livra o achiziție. Ambele refuză valori nepozitive. O creditare peste limita numerică sau o plată fără fonduri lasă soldul intact. Niciuna nu schimbă `Run.Gold.Earned`.
 
-În port, [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează soldul Souls lângă monedele vechi. Verifică ascunderea la plecare și reapariția după scufundare sau victorie. Până la trecerea magazinelor la Souls, plățile din port folosesc exclusiv soldul vechi, prin `CoinManager.TrySpendInPort`. Prețurile noi sunt prevăzute în etapa 09 din [plan](PLAN.md).
+În port, [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) și magazinul de arme afișează soldul Souls. Atelierele și deblocările folosesc exclusiv `CoinManager.TrySpendInPort`, care refuză plata în larg. Verifică schimbarea pictogramei la plecare și revenirea la soldul permanent după scufundare sau victorie.
+
+Prețurile inițiale și procentele de creștere sunt configurate în SampleScene. [Prices.NextPrice](Assets/Scripts/Currency/Prices.cs) limitează scumpirea unei trepte la 20 Souls pentru procente sub 50% și la 50 Souls pentru celelalte. [Testele de progresie](Assets/Editor/PortPriceTests.cs) folosesc valurile și prețurile din scenă. La schimbarea configurației, verifică și [bugetele din plan](PLAN.md).
+
+La încărcare, `GameData.PrepareSoulPrices` reconstruiește rangurile din prețurile vechi ale armelor și atributele permanente ale navei. Salvările cu `usesSoulPrices` păstrează direct toate cele 22 de prețuri. Acest marcaj privește doar prețurile. Soldul `Coins` rămâne separat până în etapa 10.
 
 [SaveLoadManager](Assets/Scripts/Save/SaveLoadManager.cs) scrie separat câmpurile `Coins` și `Souls` din [GameData](Assets/Scripts/Save/GameData.cs) la salvarea manuală. Un profil nou sau o salvare fără câmpul `Souls` pornește cu zero Souls. Încărcarea înlocuiește soldul și tratează valorile negative ca zero. Verifică încărcarea repetată a aceleiași copii și păstrarea aurului, a prețurilor salvate și a deblocărilor. [Testele Edit Mode](Assets/Editor/SoulWalletTests.cs) acoperă formatul anterior și limitele tranzacțiilor.
 
@@ -120,7 +124,7 @@ Ambele rapoarte citesc `Run.Souls.Earned`, iar portul citește `CoinManager.inst
 
 ## Aurul expediției
 
-La plecare, [WaveManager](Assets/Scripts/Wave/WaveManager.cs) creează un [VoyageGold](Assets/Scripts/Currency/VoyageGold.cs) cu sold zero în `Run.Gold`. Pe mare, contorul din dreapta sus arată `Balance`. În port arată din nou `PortCoins`, valoarea păstrată în câmpul vechi `Coins`. Aurul expediției nu se scrie în salvare și nu se convertește în Souls. Fiecare [Coin](Assets/Scripts/Currency/Coin.cs) aparține expediției în care a apărut și se poate colecta o singură dată. `TrySpend` scade numai soldul disponibil, păstrând totalul câștigat în `Earned`.
+La plecare, [WaveManager](Assets/Scripts/Wave/WaveManager.cs) creează un [VoyageGold](Assets/Scripts/Currency/VoyageGold.cs) cu sold zero în `Run.Gold`. Pe mare, contorul din dreapta sus arată `Balance`. Aurul expediției nu se scrie în salvare și nu se convertește în Souls. Fiecare [Coin](Assets/Scripts/Currency/Coin.cs) aparține expediției în care a apărut și se poate colecta o singură dată. `TrySpend` scade numai soldul disponibil, păstrând totalul câștigat în `Earned`.
 
 La victorie, [PlayerHealth](Assets/Scripts/Player/PlayerHealth.cs) colectează monedele rămase înainte de raport. La scufundare, cele neridicate dispar fără recompensă. [VoyageScreens](Assets/UI/VoyageScreens.cs) citește totalul câștigat și aurul necheltuit la semnalul `VoyageEnded`. Abia după raport, `FinishVoyage` închide soldul și eliberează `Run`. Verifică ambele rezultate, plecarea următoare și salvarea pe mare. [Testele Edit Mode](Assets/Editor/VoyageGoldTests.cs) acoperă plățile, limitele și colectările întârziate.
 

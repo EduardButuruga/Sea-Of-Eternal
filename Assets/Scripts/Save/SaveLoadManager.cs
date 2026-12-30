@@ -44,6 +44,12 @@ public class SaveLoadManager : MonoBehaviour
             maxDistance = permanent.maxDistance,
             Coins = coinManager.PortCoins,
             Souls = coinManager.Souls.Balance,
+            usesSoulPrices = true,
+            luckPrice = prices.statsUpgradePrices.luckPrice,
+            maxHealthPrice = prices.statsUpgradePrices.maxHealthPrice,
+            armorPrice = prices.statsUpgradePrices.armorPrice,
+            moveSpeedPrice = prices.statsUpgradePrices.moveSpeedPrice,
+            lifeRegenPrice = prices.statsUpgradePrices.lifeRegenPrice,
             artilleryUpgradesData = new ArtilleryUpgradesData
             {
                 damagePrice = prices.artilleryUpgrades.damagePrice,
@@ -125,6 +131,12 @@ public class SaveLoadManager : MonoBehaviour
             coinManager.RestorePortCoins(gameData.Coins);
             coinManager.Souls.Restore(gameData.Souls);
 
+            gameData.PrepareSoulPrices();
+            prices.statsUpgradePrices.luckPrice = gameData.luckPrice;
+            prices.statsUpgradePrices.maxHealthPrice = gameData.maxHealthPrice;
+            prices.statsUpgradePrices.armorPrice = gameData.armorPrice;
+            prices.statsUpgradePrices.moveSpeedPrice = gameData.moveSpeedPrice;
+            prices.statsUpgradePrices.lifeRegenPrice = gameData.lifeRegenPrice;
             prices.artilleryUpgrades.damagePrice = gameData.artilleryUpgradesData.damagePrice;
             prices.artilleryUpgrades.attackSpeedPrice = gameData.artilleryUpgradesData.attackSpeedPrice;
             prices.artilleryUpgrades.attackVelocityPrice = gameData.artilleryUpgradesData.attackVelocityPrice;
