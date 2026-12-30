@@ -8785,6 +8785,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   workshops: {fileID: 679928317}
+  waterfront: {fileID: 21300000, guid: c9ec12f08e974ea4aef4b3408c482973, type: 3}
   lantern: {fileID: 21300000, guid: 96a082a456e3437e9e0675fa42e4354f, type: 3}
   harborShader: {fileID: 4800000, guid: 7c0b7566b06649b89757203a3dce18ea, type: 3}
   lightShader: {fileID: 4800000, guid: 885aaafe2ae543df8c582ab494a12772, type: 3}

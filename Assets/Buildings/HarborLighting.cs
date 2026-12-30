@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class HarborLighting : MonoBehaviour
 {
     [SerializeField] private Transform workshops;
+    [SerializeField] private Sprite waterfront;
     [SerializeField] private Sprite lantern;
     [SerializeField] private Shader harborShader;
     [SerializeField] private Shader lightShader;
@@ -22,6 +23,8 @@ public sealed class HarborLighting : MonoBehaviour
     private SpriteRenderer[] buildings;
     private Material originalDeck;
     private Material[] originals;
+    private Mesh workshopFrame, officeFrame;
+    private GameObject[] frames;
 
     private void OnEnable()
     {
@@ -40,10 +43,22 @@ public sealed class HarborLighting : MonoBehaviour
         facade.SetFloat("_Facade", 1);
         buildings = workshops.GetComponentsInChildren<SpriteRenderer>(true);
         originals = new Material[buildings.Length];
+        frames = new GameObject[buildings.Length];
+        workshopFrame = HarborFrame.Create(false);
+        officeFrame = HarborFrame.Create(true);
         for (int i = 0; i < buildings.Length; i++)
         {
-            originals[i] = buildings[i].sharedMaterial;
-            buildings[i].sharedMaterial = facade;
+            var building = buildings[i];
+            originals[i] = building.sharedMaterial;
+            building.sharedMaterial = facade;
+            var frame = frames[i] = new GameObject("Timber frame");
+            frame.transform.SetParent(building.transform, false);
+            frame.AddComponent<MeshFilter>().sharedMesh =
+                building.sprite.name == "Stats" ? officeFrame : workshopFrame;
+            var surface = frame.AddComponent<MeshRenderer>();
+            surface.sharedMaterial = facade;
+            surface.sortingLayerID = building.sortingLayerID;
+            surface.sortingOrder = building.sortingOrder - 1;
         }
 
         glow = new Material(lightShader);
@@ -54,6 +69,13 @@ public sealed class HarborLighting : MonoBehaviour
             Vector2.one * .5f, white.width, 0, SpriteMeshType.FullRect);
         fixtures = new GameObject("Pier Lights");
         fixtures.transform.SetParent(transform, false);
+        if (waterfront)
+        {
+            // The gangway meets the middle of the pier, above the surf.
+            AddSprite("Waterfront", waterfront, facade, new(-8.1f, .55f), Vector2.one, 2);
+            AddSprite("Beacon", quad, glow, new(-9.24f, 4.24f), Vector2.one * 3, 3);
+            AddSprite("Market lamp", quad, glow, new(-7.02f, -2.64f), Vector2.one, 3);
+        }
 
         var lights = new Vector4[posts.Length];
         for (int i = 0; i < posts.Length; i++)
@@ -94,6 +116,9 @@ public sealed class HarborLighting : MonoBehaviour
             if (buildings[i] && buildings[i].sharedMaterial == facade)
                 buildings[i].sharedMaterial = originals[i];
         Destroy(fixtures);
+        foreach (var frame in frames) Destroy(frame);
+        Destroy(workshopFrame);
+        Destroy(officeFrame);
         Destroy(quad);
         Destroy(deck);
         Destroy(facade);
