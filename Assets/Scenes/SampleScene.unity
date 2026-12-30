@@ -3251,7 +3251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.93, g: 0.68, b: 0.35, a: 1}
+  m_Color: {r: 0.93, g: 0.68, b: 0.35, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -31677,6 +31677,7 @@ GameObject:
   - component: {fileID: 1265504762}
   - component: {fileID: 1265504764}
   - component: {fileID: 1265504763}
+  - component: {fileID: 1265504765}
   m_Layer: 5
   m_Name: MainMenu
   m_TagString: Untagged
@@ -31684,6 +31685,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &1265504765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265504761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30de08840aa41509222931ae0e3405a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  title: {fileID: 21300000, guid: 00ffb9035df84390aebf4ccaeaecd975, type: 3}
+  seaShader: {fileID: 4800000, guid: a144e8316b36465796395cf2a1e913da, type: 3}
 --- !u!224 &1265504762
 RectTransform:
   m_ObjectHideFlags: 0
@@ -48678,7 +48693,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.035, g: 0.08, b: 0.13, a: 1}
+  m_Color: {r: 0.035, g: 0.08, b: 0.13, a: 0.35}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
