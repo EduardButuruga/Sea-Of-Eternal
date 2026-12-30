@@ -58,7 +58,7 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HealthRegenCoroutine());
     }
 
-    public void TakeDamage(int damage, Vector3 enemypos, int minimumDamage = 1)
+    public void TakeDamage(int damage, Vector3 enemypos, int minimumDamage = 1, bool flicker = true)
     {
         if (isInvulnerable || isDead || HasWon)
             return;
@@ -80,7 +80,7 @@ public class PlayerHealth : MonoBehaviour
         }
         else
         {
-            if (damageFlicker != null)
+            if (flicker && damageFlicker != null)
             {
                 damageFlicker.StartFlicker();
             }

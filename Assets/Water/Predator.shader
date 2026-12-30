@@ -14,7 +14,7 @@ Shader "Sea/Predator"
             #include "UnityCG.cginc"
             #include "SeaNoise.cginc"
             sampler2D _MainTex;
-            float4 _Region, _Stroke, _Tint;
+            float4 _Region, _Stroke, _Tint, _Bite;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -40,16 +40,26 @@ Shader "Sea/Predator"
                 [unroll] for (int j=0; j<6; j++)
                 {
                     float d = reach*(j+.5)/6;
-                    angle = .76*d*sin(t-6.1*d);
+                    angle = (.76+.34*abs(_Bite.y))*d*sin(t-6.1*d)+.32*d*_Bite.z;
                     spine -= float2(cos(angle),sin(angle))*(reach/6);
                 }
                 float2 axis = lerp(float2(.55,.835),float2(.96,-.28),orca);
                 float3 p = float3(spine.x-h*sin(angle)*axis.x,spine.y*axis);
                 p.y += h*cos(angle*axis.x);
                 p.z -= .04*saturate(1-10*h*h)*sin(UNITY_PI*u);
-                float jaw = smoothstep(.82,.99,u)*(1-smoothstep(.22,.44,v.texcoord.y));
-                p.y -= jaw*(.008+.009*sin(t*.71));
+                // Rotate each jaw around the corner of the mouth, leaving the gills fixed.
+                float fish = step(.5,_Stroke.z)-orca;
+                float hinge = .84-.055*fish-.035*orca;
+                float seam = .48-.087*fish+.013*orca;
+                float lower = 1-smoothstep(seam-.045,seam+.02,v.texcoord.y);
+                float gape = _Bite.x*(.52+.22*fish+.14*orca)-.08+.036*sin(t*.71);
+                float rotation = lerp(.22,-.86,lower)*gape*smoothstep(hinge-.025,hinge+.062,u);
+                float2 pivot = float2(hinge-.5,(seam-.5)*_Region.w/_Region.z);
+                float sn = sin(rotation), cs = cos(rotation);
+                p.xy = pivot + mul(float2x2(cs,-sn,sn,cs),p.xy-pivot);
+                p.y += .038*_Bite.z*(u-.5);
                 p.y = flip*(p.y+.009*sin(t*.47+u*3));
+                p.y += .043*_Bite.y*(.18+.82*u);
                 o.depth = p.z;
                 o.local = v.texcoord;
                 o.uv = _Region.xy + v.texcoord*_Region.zw;
@@ -69,11 +79,11 @@ Shader "Sea/Predator"
                 float swell = sin(.62*p.x+1.19*p.y-1.65*t+.54*sin(.83*p.x-.47*p.y+.46*t));
                 float chop = seaNoise(p*float2(5,11)+float2(.68,-.91)*t);
                 float height = i.local.y+.074*swell+.14*(chop-.5)-i.depth;
-                float submerged = 1-smoothstep(.12,.47,height);
+                float submerged = 1-smoothstep(.12,.47,height+.19*_Bite.y-_Bite.w*.92);
                 float sheen = 1-smoothstep(.008,.045,abs(chop-.52));
                 c.rgb = lerp(c.rgb*1.08,c.rgb*float3(.27,.56,.67)+float3(.014,.059,.082),submerged);
                 c.rgb += float3(.15,.43,.57)*sheen*(.045+.15*submerged);
-                c.a *= 1-.48*submerged;
+                c.a *= (1-.48*submerged)*(1-.68*_Bite.w);
                 return c;
             }
             ENDCG

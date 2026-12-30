@@ -8,6 +8,13 @@ public class DamageDealer : MonoBehaviour
     [SerializeField, Min(0)] private int maximumDamage;
     public PlayerHealth playerHealth; // Referință la componenta PlayerHealth a jucătorului
     public WaveManager waveManager;
+    internal bool UsesBite { get; set; }
+
+    internal void Bite(Vector2 point)
+    {
+        if (playerHealth && isActiveAndEnabled)
+            playerHealth.TakeDamage(damage, point, minimumDamage, false);
+    }
 
     private void Start()
     {
@@ -28,6 +35,7 @@ public class DamageDealer : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (UsesBite) return;
         if (collision.CompareTag("Player")) // Verifică dacă obiectul colizionat este jucătorul
         {
             if (playerHealth != null)

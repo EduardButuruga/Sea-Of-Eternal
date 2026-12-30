@@ -161,6 +161,28 @@ public sealed class WaterContact : MonoBehaviour
         }
     }
 
+    public void BiteSplash(Vector2 contact, Vector2 direction, float strength)
+    {
+        if (!foam || !spray) return;
+        Vector2 tangent = Vector2.Perpendicular(direction);
+        float radius = .22f+.24f*strength;
+        for (int i=0; i<52*strength; i++)
+        {
+            float spread = random.NextFloat(-1,1);
+            Vector2 origin = contact + radius*(tangent*spread - direction*random.NextFloat(0,.52f));
+            Splash(origin,-direction,tangent,.09f,strength);
+            float rise = random.NextFloat(1.7f,4.8f)*Mathf.Sqrt(strength);
+            Vector2 v = tangent*(spread*2.35f) - direction*random.NextFloat(.22f,1.32f);
+            v.y = rise;
+            spray.Emit(new ParticleSystem.EmitParams {
+                position = origin, velocity = v, startLifetime = rise*.2f,
+                startSize = random.NextFloat(.025f,.092f), startColor = new Color(.86f,.97f,1,.95f)
+            },1);
+        }
+        if (CannonballEffects.Current)
+            CannonballEffects.Current.Splash(contact,-direction,.58f*strength);
+    }
+
     private void Splash(Vector2 p, Vector2 normal, Vector2 tangent, float span, float impact)
     {
         p += tangent * (random.NextFloat(-.5f,.5f) * span) + normal * random.NextFloat(-.04f,.065f);

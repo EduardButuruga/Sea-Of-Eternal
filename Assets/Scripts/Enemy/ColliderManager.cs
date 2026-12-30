@@ -10,6 +10,7 @@ public class EnemyColliderManager : MonoBehaviour
     }
 
     public DirectionalCollider[] directionalColliders;
+    public Collider2D ActiveCollider { get; private set; }
 
     private string currentSpriteName = "";
 
@@ -29,6 +30,7 @@ public class EnemyColliderManager : MonoBehaviour
 
     private void DeactivateAllColliders()
     {
+        ActiveCollider = null;
         foreach (var collider in directionalColliders)
         {
             collider.colliderObject.SetActive(false);
@@ -42,6 +44,7 @@ public class EnemyColliderManager : MonoBehaviour
             if (collider.spriteName == spriteName)
             {
                 collider.colliderObject.SetActive(true);
+                ActiveCollider = collider.colliderObject.GetComponent<Collider2D>();
                 break;
             }
         }

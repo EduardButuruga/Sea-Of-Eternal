@@ -7,6 +7,7 @@ public class SimpleEnemyChase : MonoBehaviour
 
     private Rigidbody2D rb;  // Rigidbody2D component of the enemy
     private Vector2 movement;  // Movement direction
+    private PredatorAttack attack;
     private SpriteRenderer spriteRenderer; // SpriteRenderer component of the enemy
 
     void Start()
@@ -23,16 +24,24 @@ public class SimpleEnemyChase : MonoBehaviour
         if (player == null)
         {
             Debug.LogError("Player not found. Make sure the player object is tagged 'Player'.");
+            return;
         }
-    }
-
-    void Update()
-    {
-       
+        if (TryGetComponent(out PredatorMotion predator) && predator.Length > 0 &&
+            player.TryGetComponent(out PlayerHealth target))
+        {
+            var dealer = GetComponentInChildren<DamageDealer>();
+            if (dealer && target.colliderManager)
+                attack = new PredatorAttack(predator, dealer, target, rb, spriteRenderer);
+        }
     }
 
     void FixedUpdate()
     {
+        if (attack != null)
+        {
+            if (player) attack.Step(speed);
+            return;
+        }
         if (player != null)
         {
             // Calculate the direction from the enemy to the player

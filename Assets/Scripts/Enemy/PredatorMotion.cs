@@ -4,7 +4,10 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class PredatorMotion : MonoBehaviour
 {
-    private enum Species { Shark, Piranha, Orca }
+    internal enum Species { Shark, Piranha, Orca }
+    internal Species Kind => species;
+    internal float Length => length;
+    internal Vector4 BitePose { get; set; }
     [SerializeField] private Species species;
     [SerializeField] private Texture2D atlas;
     [SerializeField] private Shader skinShader, foamShader;
@@ -100,6 +103,7 @@ public sealed class PredatorMotion : MonoBehaviour
         float rate = species == Species.Piranha ? 15 : species == Species.Orca ? 4.1f : 7.3f;
         if (length > 5) rate *= .62f;
         settings.SetVector("_Stroke",new Vector4(phase+Time.time*rate,source.flipY?-1:1,(int)species,length));
+        settings.SetVector("_Bite",BitePose);
         settings.SetColor("_Tint",source.color);
         body.SetPropertyBlock(settings);
     }
@@ -114,7 +118,7 @@ public sealed class PredatorMotion : MonoBehaviour
         if (!body.isVisible || !body.enabled) return;
         Pose();
         float moved = delta.magnitude;
-        if (Time.deltaTime <= 0 || moved < .0001f || moved > 1) return;
+        if (Time.deltaTime <= 0 || moved < .0001f || moved > 1 || BitePose.w > .5f) return;
         Vector2 forward = delta/moved;
         Vector2 side = Vector2.Perpendicular(forward);
         float spacing = Mathf.Clamp(length*.027f,.051f,.095f);
@@ -146,7 +150,7 @@ public sealed class PredatorMotion : MonoBehaviour
 
     private static Mesh BuildBody()
     {
-        const int n=48, rows=12;
+        const int n=48, rows=24;
         var vertices = new Vector3[(n+1)*(rows+1)];
         var uv = new Vector2[vertices.Length];
         var indices = new int[n*rows*6];

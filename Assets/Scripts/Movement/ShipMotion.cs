@@ -25,6 +25,14 @@ public sealed class ShipMotion : MonoBehaviour
     private Material canvas;
     private Sprite current;
     private float heave, roll, liftVelocity, rollVelocity, pressure, gustVelocity;
+    private float biteRoll, biteLift;
+
+    public void BiteImpulse(Vector2 contact, float strength)
+    {
+        float side = Mathf.Clamp(contact.x-transform.position.x,-1,1);
+        biteRoll = Mathf.Clamp(biteRoll-side*strength*5,-6,6);
+        biteLift = Mathf.Min(.13f,biteLift+.1f*strength);
+    }
     private bool cannonHidden;
     private float waterline;
     private Transform rig;
@@ -96,10 +104,13 @@ public sealed class ShipMotion : MonoBehaviour
         float slope = 1.86f*Mathf.Cos(phase) + .65f*Mathf.Cos(cross);
         heave = Mathf.SmoothDamp(heave, height, ref liftVelocity, .28f);
         roll = Mathf.SmoothDamp(roll, slope, ref rollVelocity, .4f);
-        Quaternion rotation = Quaternion.Euler(0, 0, roll);
+        float decay = Mathf.Exp(-8*Time.deltaTime);
+        biteRoll *= decay;
+        biteLift *= decay;
+        Quaternion rotation = Quaternion.Euler(0, 0, roll + biteRoll);
         Vector3 pivot = Vector3.down * (waterline*fleetScale);
         rig.localRotation = rotation;
-        rig.localPosition = pivot - rotation*pivot + Vector3.up*(heave + deckOffset*fleetScale);
+        rig.localPosition = pivot - rotation*pivot + Vector3.up*(heave + deckOffset*fleetScale - biteLift);
 
         float gust = .62f*Mathf.Sin(t*2.35f) + .38f*Mathf.Sin(t*3.71f + center.y*.18f);
         pressure = Mathf.SmoothDamp(pressure, gust, ref gustVelocity, .19f);
