@@ -17109,7 +17109,6 @@ MonoBehaviour:
   damageFlicker: {fileID: 565056959}
   respawnUI: {fileID: 580245754}
   victoryUI: {fileID: 2109000008}
-  victorySummary: {fileID: 2109000013}
   playerXp: {fileID: 565056956}
   invulnerabilityDuration: 1
   rb: {fileID: 565056944}
@@ -34566,6 +34565,11 @@ MonoBehaviour:
     deathPanel: {fileID: 1079987801}
     respawn: {fileID: 1140250897}
     tip: {fileID: 715837874}
+    victoryPanel: {fileID: 2109000022}
+    victoryTitle: {fileID: 2109000043}
+    victorySummary: {fileID: 2109000013}
+    returnToPort: {fileID: 2109000031}
+    trophy: {fileID: 2800000, guid: f927d58706b04709b369f2a8299d4140, type: 3}
   rewardDescriptions:
   - {fileID: 2032285522}
   - {fileID: 1709140663}

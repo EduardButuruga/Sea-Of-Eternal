@@ -9,12 +9,11 @@ public class PlayerHealth : MonoBehaviour
     public DamageFlicker damageFlicker;
     public GameObject respawnUI;
     [SerializeField] private GameObject victoryUI;
-    [SerializeField] private UnityEngine.UI.Text victorySummary;
     public bool HasWon { get; private set; }
     public PlayerXp playerXp;
 
     public static PlayerHealth Instance { get; private set; }
-    public event System.Action<PlayerHealth> Sunk;
+    public event System.Action<PlayerHealth> VoyageEnded;
     private bool isDead;
     private Shipwreck wreck;
     private PlayerCtrl controls;
@@ -103,7 +102,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         // Capture the final values before resetting waves or waiting for the wreck.
-        Sunk?.Invoke(this);
+        VoyageEnded?.Invoke(this);
         if (Time.timeScale > 0 && TryGetComponent(out ShipMotion motion))
             wreck = motion.SinkPlayer(rb.linearVelocity);
         ClearBarrels();
@@ -160,8 +159,8 @@ public class PlayerHealth : MonoBehaviour
         foreach (var coin in FindObjectsByType<Coin>())
             coin.Collect();
 
-        victorySummary.text = $"Hell Boss defeated   /   {WaveManager.Instance.waves.Count} waves cleared\n" +
-            $"Level {playerXp.currentLevel}     <color=#FFCF65>{CoinManager.instance.coins} coins</color>";
+        // Include the final drops before WaveManager clears the run.
+        VoyageEnded?.Invoke(this);
         victoryUI.SetActive(true);
     }
 

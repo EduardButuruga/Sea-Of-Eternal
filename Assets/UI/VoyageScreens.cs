@@ -10,6 +10,12 @@ public sealed class VoyageScreens
     [SerializeField] private Button reroll, respawn;
     [SerializeField] private Image deathPanel;
     [SerializeField] private Text tip;
+    [SerializeField] private Image victoryPanel;
+    [SerializeField] private Text victoryTitle, victorySummary;
+    [SerializeField] private Button returnToPort;
+    [SerializeField] private Texture2D trophy;
+
+    private RectTransform sheet;
 
     private static readonly Color32 Ink = new(49, 23, 16, 255);
     private static readonly Color32 RedInk = new(142, 35, 29, 255);
@@ -55,12 +61,12 @@ public sealed class VoyageScreens
     {
         Shade(deathPanel);
         var plaque = Add<Image>(deathPanel.transform, "Voyage report");
-        var sheet = plaque.transform;
+        sheet = plaque.rectTransform;
         sheet.SetAsFirstSibling();
         Place(plaque, 0, 0, 1020, 760);
         Frame(plaque, .47f, parchment);
-        Token(sheet, -177, 274, 128).uvRect = Cell(10);
-        Label(sheet, "Ship sunk", 67, 277, 440, 90, 72, RedInk);
+        Token(deathPanel.transform, -177, 274, 128).uvRect = Cell(10);
+        Label(deathPanel.transform, "Ship sunk", 67, 277, 440, 90, 72, RedInk);
 
         Rule(sheet, 202);
         duration = Metric(sheet, "Time at sea", -324);
@@ -84,10 +90,23 @@ public sealed class VoyageScreens
 
         tip.text = "Ship and weapon upgrades bought at the harbor are permanent.";
         Style(tip, 0, -203, 860, 64, 27, Ink);
-        Action(respawn, 0, -291, 356);
-        var colors = respawn.colors;
+        ReportButton(respawn, 356);
+
+        Shade(victoryPanel);
+        var cup = Token(victoryPanel.transform, -177, 274, 128);
+        cup.texture = trophy;
+        victoryTitle.text = "Victory";
+        Style(victoryTitle, 67, 277, 440, 90, 72, GreenInk);
+        Style(victorySummary, 0, -203, 860, 64, 27, Ink);
+        ReportButton(returnToPort, 446);
+    }
+
+    private void ReportButton(Button button, float width)
+    {
+        Action(button, 0, -291, width);
+        var colors = button.colors;
         colors.normalColor = new Color32(244, 211, 165, 255);
-        respawn.colors = colors;
+        button.colors = colors;
     }
 
     private static void Rule(Transform sheet, float y)
@@ -121,7 +140,12 @@ public sealed class VoyageScreens
 
     public void ShowReport(PlayerHealth player)
     {
+        // Both outcomes use the same parchment and the same twelve fields.
+        sheet.SetParent(player.HasWon ? victoryPanel.transform : deathPanel.transform, false);
+        sheet.SetAsFirstSibling();
         var waves = WaveManager.Instance;
+        if (player.HasWon)
+            victorySummary.text = $"Hell Boss defeated   •   {waves.waves.Count} waves cleared   •   Balance: {CoinManager.instance.coins} coins";
         var run = waves.Run;
         var stats = player.playerStats;
         int seconds = run?.Seconds ?? 0;

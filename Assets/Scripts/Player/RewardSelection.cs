@@ -35,13 +35,13 @@ public class RewardSelection : MonoBehaviour
         }
         screens.Build(this);
         health = playerXP.GetComponent<PlayerHealth>();
-        health.Sunk += screens.ShowReport;
+        health.VoyageEnded += screens.ShowReport;
         rewardPanel.SetActive(false);
     }
 
     private void OnDestroy()
     {
-        if (health) health.Sunk -= screens.ShowReport;
+        if (health) health.VoyageEnded -= screens.ShowReport;
     }
 
     public void ShowRewardSelection()

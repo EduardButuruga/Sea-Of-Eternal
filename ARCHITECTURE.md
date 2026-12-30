@@ -106,7 +106,7 @@ Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersio
 
 În timpul jocului, Escape deschide și închide `PauseMenu`. Din opțiuni, Escape revine la meniul din care ai intrat. Verifică dacă butonul Resume reia jocul și dacă Escape păstrează pauza în timpul alegerii unei cărți sau pe ecranul de moarte.
 
-La plecare, `WaveManager.StartWaves` inițializează `Run`. Timpul folosește ceasul jocului și exclude pauza și selecția de cărți. Se înregistrează doar monedele primite, XP-ul după aplicarea multiplicatorului, cărțile confirmate și viața efectiv pierdută după armură, fără dauna care depășește viața rămasă. `PlayerHealth.Sunk` transmite valorile către `VoyageScreens.ShowReport` înainte de resetarea valurilor. Verifică dacă timpul și câștigurile rămân fixe în timpul scufundării și dacă următoarea expediție începe cu contoarele la zero.
+La plecare, `WaveManager.StartWaves` inițializează `Run`. Timpul folosește ceasul jocului și exclude pauza și selecția de cărți. Se înregistrează doar monedele primite, XP-ul după aplicarea multiplicatorului, cărțile confirmate și viața efectiv pierdută după armură, fără dauna care depășește viața rămasă. `PlayerHealth.VoyageEnded` transmite valorile către `VoyageScreens.ShowReport` înainte de resetarea valurilor, atât la scufundare, cât și la victorie. Verifică dacă timpul și câștigurile rămân fixe în timpul scufundării și dacă următoarea expediție începe cu contoarele la zero.
 
 La lovitura fatală, `PlayerHealth.Die` resetează valurile și oprește controlul, coliziunile și tragerea pe durata scufundării. `ShipMotion.SinkPlayer` păstrează nava originală ascunsă și trimite către `Shipwreck` o copie vizuală cu grilă și material proprii. Timpul se oprește și apare `RespawnUI` după dispariția epavei. Dacă jocul este deja în pauză sau copia nu poate fi creată, meniul apare imediat.
 
@@ -121,7 +121,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Verificarea cărților
 
-- `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților și pentru rezumatul din RespawnUI. Ambele ecrane folosesc pictograme din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
+- `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților și pentru rezumatul comun din RespawnUI și VictoryUI. La victorie apare trofeul din `Assets/UI/VoyageTrophy.png`, iar la scufundare craniul din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
 - În pauza de la level up, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
 - Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 
@@ -163,5 +163,5 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 - În valul 30, Hell Boss are 265.000 HP și viteza 1,85. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 60 după armură.
 - După 45 de secunde de joc, Hell Boss se supraîncălzește o singură dată. Nava devine portocalie, fiecare tun trece de la 0,7 la 0,98 salve pe secundă, iar bossul primește de 2,5 ori mai multe daune inclusiv de la butoaie.
 - Cele două nave de întărire trebuie să apară în puncte distincte și să dispară la distrugerea bossului. Verifică acordarea celor 5.000 XP de bază și a bonusului de experiență.
-- După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică rezumatul, pauza și absența unui val 31.
+- După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică toate cele 12 valori din rezumat, inclusiv monedele ultimului șef, soldul total separat, pauza și absența unui val 31. După revenirea în port, verifică și o scufundare pentru a confirma că pergamentul revine în RespawnUI.
 - Butonul Return to Port păstrează monedele și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.
