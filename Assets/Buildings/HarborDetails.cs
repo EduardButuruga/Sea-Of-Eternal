@@ -19,6 +19,7 @@ internal sealed class HarborDetails
 
     public void Dress(SpriteRenderer building)
     {
+        CastShadow(building);
         switch (building.sprite.name)
         {
             case "Stats":
@@ -50,8 +51,19 @@ internal sealed class HarborDetails
         Slice(shore, "Gangway", new(0, .38f, 1, .14f), 0);
         var cottage = Slice(shore, "Lighthouse cottage", new(0, .52f, 1, .48f), 0);
         shore.enabled = false;
+        CastShadow(cottage);
+        CastShadow(market);
         Cloth(market, "Market awning", new(.29f, .16f, .44f, .059f), -.135f);
         Smoke(cottage, .49f, .90f);
+    }
+
+    private void CastShadow(SpriteRenderer owner)
+    {
+        // Project from the base of each sprite, following its owner's unlock state.
+        var shadow = Part(owner, "Building shadow", owner.sprite, -1);
+        var props = new MaterialPropertyBlock();
+        props.SetFloat("_ShadowHeight", owner.sprite.bounds.extents.y);
+        shadow.SetPropertyBlock(props);
     }
 
     private SpriteRenderer Part(SpriteRenderer owner, string label, Sprite sprite, int offset)

@@ -14977,6 +14977,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   sea: {fileID: 1500003654}
   coast: {fileID: 1142426906}
+  shoreGarden: {fileID: 2800000, guid: e818aaa42dff44d8a3694287fee98c33, type: 3}
   sandShader: {fileID: 4800000, guid: 746c7c5eee444569bd2060cb00dc4fb2, type: 3}
   maskShader: {fileID: 4800000, guid: 570f0e9b08c94260b65bfc7f3b8ff9f0, type: 3}
   waterShader: {fileID: 4800000, guid: 4059197904844225be085e102dcd1652, type: 3}
@@ -44424,7 +44425,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1783100021
 Transform:
   m_ObjectHideFlags: 0
@@ -44516,7 +44517,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1783100031
 Transform:
   m_ObjectHideFlags: 0

@@ -9,6 +9,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
     [SerializeField] private Transform coast;
     [SerializeField] private Shader maskShader;
     [SerializeField] private Shader sandShader;
+    [SerializeField] private Texture2D shoreGarden;
     [SerializeField, Min(30f)] private float dayLength = 120f;
     private static readonly int VoyageSky = Shader.PropertyToID("_VoyageSky");
     private Material sand;
@@ -135,6 +136,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
         if (!sandShader || !sandShader.isSupported) return;
         sand = new Material(sandShader);
         sand.SetVector("_Map", map);
+        sand.SetTexture("_Garden", shoreGarden);
         sand.SetTexture("_Coast", coastMask);
         beaches = coast.GetComponentsInChildren<SpriteRenderer>();
         beachMaterials = new Material[beaches.Length];

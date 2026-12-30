@@ -12,8 +12,7 @@ public sealed class HarborLighting : MonoBehaviour
     // Mooring post bases in the pier sprite's local space, also used by Harbor.shader.
     private static readonly Vector2[] posts =
     {
-        new(-6f, 1.53f), new(-1.25f, 1.53f), new(-3.91f, -1.03f),
-        new(-3.38f, -3.81f), new(.56f, -3.81f), new(2.47f, -1.03f)
+        new(-6f, 1.53f), new(-3.38f, -3.81f), new(2.47f, -1.03f)
     };
 
     private Material deck, facade, glow, reflection;
@@ -90,7 +89,7 @@ public sealed class HarborLighting : MonoBehaviour
             Vector2 point = posts[i];
             lights[i] = transform.TransformPoint(point);
             AddSprite("Lantern", lantern, facade, point + Vector2.up * .45f, Vector2.one, 21);
-            AddSprite("Glow", quad, glow, point + Vector2.up * .63f, Vector2.one * 2.25f, 22);
+            AddSprite("Glow", quad, glow, point + Vector2.up * .63f, Vector2.one * 1.85f, 22);
             // Render behind the dock so the deck occludes the reflection.
             AddSprite("Reflection", quad, reflection, point - Vector2.up * 1.5f,
                 new Vector2(1.75f, 3), -1);

@@ -3,7 +3,7 @@ Shader "Sea/Harbor"
     Properties { [PerRendererData] _MainTex ("Sprite", 2D) = "white" {} }
     SubShader
     {
-        Tags { "Queue"="Transparent" "RenderType"="Transparent" }
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "DisableBatching"="True" }
         Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
         Pass
         {
@@ -18,7 +18,8 @@ Shader "Sea/Harbor"
             float _Smoke;
             float4 _Panel;
             float _Wind;
-            float4 _Lamps[6];
+            float4 _Lamps[3];
+            float _ShadowHeight;
             struct Varyings
             {
                 float4 pos : SV_POSITION;
@@ -29,6 +30,13 @@ Shader "Sea/Harbor"
             Varyings vert(appdata_full v)
             {
                 Varyings o;
+                if (_ShadowHeight > 0)
+                {
+                    float height = v.vertex.y + _ShadowHeight;
+                    float reach = height * min(1, 1.1 / _ShadowHeight);
+                    v.vertex.x += reach * .29;
+                    v.vertex.y = -.82 * _ShadowHeight - height * .15;
+                }
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.texcoord.xy;
                 o.world = mul(unity_ObjectToWorld,v.vertex).xy;
@@ -37,6 +45,8 @@ Shader "Sea/Harbor"
             }
             half4 frag(Varyings i) : SV_Target
             {
+                if (_ShadowHeight > 0)
+                    return half4(.026,.015,.048,.58 * tex2D(_MainTex,i.uv).a);
                 float t = _Time.y;
                 float2 p = (floor(i.world*32)+.5)/32;
                 if (_Smoke > .5)
@@ -87,7 +97,7 @@ Shader "Sea/Harbor"
                     wood *= grain > .58 ? 1.08 : .96;
                     wood += float3(.045,.085,.12)*step(.61,wet)*step(.45,grain);
                     float light = 0;
-                    [unroll] for (int k=0;k<6;k++)
+                    [unroll] for (int k=0;k<3;k++)
                     {
                         float2 d = (p-_Lamps[k].xy)*float2(.87,1.22);
                         float f = .94+.06*sin(t*4.3+k*13)+.04*sin(t*8.7+k);

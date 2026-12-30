@@ -66,7 +66,9 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 ## Portul
 
-Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru mal și 64×64 pentru fiecare clădire de pe ponton. Desenele sunt scalate cu filtrare Point la dimensiunile texturilor existente pentru a păstra scara din scenă. Verifică rozeta de la pasarelă, luminile, steagul și copertinele cu atelierele blocate și deblocate.
+Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru mal și 64×64 pentru fiecare clădire de pe ponton. Păstrează libere locurile atelierelor blocate. HarborDetails atașează umbrele clădirilor, iar Harbor.shader le proiectează de la baza fiecărui sprite. Verifică umbrele, steagul și copertinele înainte și după deblocare.
+
+SeaAtmosphere transmite textura `Assets/Buildings/ShoreGarden.png` către TidalSand. Cele patru rânduri de câte patru celule de 128×128 conțin de jos în sus scoici, stânci cu vegetație și două rânduri de palmieri. Distribuția folosește masca țărmului și poziția pontonului pentru a lăsa loc valurilor și clădirilor de pe mal.
 
 `HarborLighting` plasează farul și piața din `Assets/Buildings/Waterfront.png` pe plajă, cu pasarela peste marginea vestică a pontonului. Extinderea pe uscat păstrează conturul navigabil existent. La schimbarea imaginii verifică îmbinarea pasarelei și pozițiile luminilor de la far și piață.
 
@@ -74,7 +76,7 @@ Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru 
 
 `Assets/Buildings/HarborDetails.cs` separă la activare piața, pasarela și casa farului. Decupează steagul, copertinele și draperiile în sprite-uri copil și maschează zonele corespunzătoare din fațadă. Coșurile au emisii de fum independente. `Harbor.shader` animă materialele textile și fumul, iar `LanternLight.shader` controlează pulsația farului. Coordonatele decupajelor și coșurilor sunt relative la textura originală, cu originea jos în stânga. Păstrează aceste texturi în afara atlaselor și verifică pozițiile la schimbarea desenelor.
 
-Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
+Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele trei poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png și celor trei lumini din Harbor.shader. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
 
 Port.png are 480 × 270 pixeli la 32 de pixeli pe unitate. La modificarea siluetei actualizează împreună EdgeCollider2D de pe Port, conturul dock din WaterContact și pozițiile felinarelor. Clădirile și obiectele animate folosesc filtrare Point și păstrează pivoturile și scările originale.
 
