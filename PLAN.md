@@ -61,7 +61,7 @@ La scufundare rămân toate recompensele deja acordate. Progresul către următo
 | 25 | 179 | 11 | 7 |
 | 30 cu victorie | 327 | 16 | 9 |
 
-Atelierul tunului manual costă 8 Souls, harponul 20, tunurile laterale 38 și butoaiele 48. După valul 5, atelierul, prima îmbunătățire a daunelor tunului manual și prima îmbunătățire de viață costă împreună 24 Souls. Rămân 3 Souls pentru următoarea expediție.
+Tunul manual și atelierul său sunt disponibile gratuit de la început. Harponul costă 20 Souls, tunurile laterale 38 și butoaiele 48. După valul 5, prima îmbunătățire a daunelor tunului manual și prima îmbunătățire de viață costă împreună 16 Souls. Rămân 11 Souls pentru următoarea expediție.
 
 Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, iar cinci victorii finanțează 35. Aceste valori măsoară puterea de cumpărare. Verifică ritmul în luptă după introducerea magazinului dintre valuri și a contractelor.
 

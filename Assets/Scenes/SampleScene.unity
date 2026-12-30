@@ -40311,7 +40311,7 @@ MonoBehaviour:
     relatedUnlockButton: {fileID: 1498029787}
     scriptToEnable: {fileID: 0}
   - name: Cannon
-    price: 8
+    price: 0
     weaponImage: {fileID: 16162653}
     buyButton: {fileID: 1826216123}
     priceText: {fileID: 1880447223}

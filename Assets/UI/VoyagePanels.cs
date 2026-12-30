@@ -36,6 +36,8 @@ public sealed class VoyagePanels : MonoBehaviour
         public Toggle cardSet;
         public Button unlock;
         [System.NonSerialized] public Text owned;
+        [System.NonSerialized] public Text weaponName;
+        [System.NonSerialized] public RawImage weaponIcon;
         public Text heading;
         public Image shop;
         public Text shopHeading;
@@ -156,8 +158,8 @@ public sealed class VoyagePanels : MonoBehaviour
             weapon.enabled = false;
             Place(weapon.rectTransform, 0, y, 810, 72);
             var price = weapon.GetComponentInChildren<Text>(true);
-            Icon(weapon.transform, panel.iconCell, -360, 0, 68);
-            Label(weapon.transform, panel.title, -156, 0, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
+            panel.weaponIcon = Icon(weapon.transform, panel.iconCell, -360, 0, 68);
+            panel.weaponName = Label(weapon.transform, "???", -156, 0, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
 
             var toggle = panel.cardSet;
             Place((RectTransform)toggle.transform, 74, y, 80, 72);
@@ -174,10 +176,11 @@ public sealed class VoyagePanels : MonoBehaviour
             Label(panel.unlock.transform, "Buy", -53, 0, 76, 46, 31, Ink);
             SoulIcon(panel.unlock.transform, 4, 0, 38);
             panel.owned = Label(weapon.transform, "Owned", 304, 0, 206, 54, 34, GreenInk);
-            panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
+            RefreshWeapon(panel);
             y -= 72;
         }
-        Label(root, "Musketeers (TO DO)", -156, y, 304, 56, 34, RedInk, TextAnchor.MiddleLeft);
+        // Musketeers has no unlock action yet.
+        Label(root, "???", -156, y, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
         Rule(root, -221, 804);
         ButtonStyle(armoryClose, 0, -275, 242, 68);
         armoryBack.transform.SetParent(armoryClose.transform, false);
@@ -226,12 +229,21 @@ public sealed class VoyagePanels : MonoBehaviour
         Print(panel.close.GetComponentInChildren<Text>(true), "Back", 0, 0, 180, 51, 35, RedInk);
     }
 
+    private static void RefreshWeapon(Panel panel)
+    {
+        bool owned = !panel.unlock.gameObject.activeSelf;
+        panel.owned.enabled = owned;
+        panel.weaponIcon.enabled = owned;
+        panel.weaponName.text = owned ? panel.title : "???";
+        panel.cardSet.gameObject.SetActive(owned);
+    }
+
     private void LateUpdate()
     {
         foreach (var panel in panels)
         {
-            if (armory.isActiveAndEnabled && panel.owned)
-                panel.owned.enabled = !panel.unlock.gameObject.activeSelf;
+            if (armory.isActiveAndEnabled && panel.owned && panel.owned.enabled == panel.unlock.gameObject.activeSelf)
+                RefreshWeapon(panel);
             if (!panel.shop.isActiveAndEnabled) continue;
             foreach (var item in panel.upgrades)
                 item.current.text = panel.rows[item.row].value.text;
@@ -274,12 +286,13 @@ public sealed class VoyagePanels : MonoBehaviour
         Place(icon.rectTransform, x, y, size, size);
     }
 
-    private void Icon(Transform parent, int cell, float x, float y, float size)
+    private RawImage Icon(Transform parent, int cell, float x, float y, float size)
     {
         var icon = New<RawImage>(parent, "Panel icon");
         icon.texture = icons;
         icon.uvRect = new Rect(cell / 7f, 0, 1f / 7f, 1);
         Place(icon.rectTransform, x, y, size, size);
+        return icon;
     }
 
     private static void Rule(Transform parent, float y, float width)

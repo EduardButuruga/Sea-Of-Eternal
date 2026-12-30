@@ -31,6 +31,11 @@ public class UnlockManager : MonoBehaviour
         {
             weapon.lockedColor = weapon.weaponImage.color;
             weapon.initiallyActive = weapon.weaponGameObject && weapon.weaponGameObject.activeSelf;
+            if (weapon.price == 0)
+            {
+                SetOwned(weapon, true);
+                continue;
+            }
             weapon.priceText.text = weapon.price.ToString();
             weapon.buyButton.onClick.AddListener(() => BuyWeapon(weapon));
 
@@ -56,7 +61,7 @@ public class UnlockManager : MonoBehaviour
     {
         // Loading replaces ownership, including purchases made since the last save.
         foreach (var weapon in weapons)
-            SetOwned(weapon, unlockedWeapons.Contains(weapon.name));
+            SetOwned(weapon, weapon.price == 0 || unlockedWeapons.Contains(weapon.name));
     }
 
     private void SetOwned(Weapon weapon, bool owned)
@@ -73,8 +78,7 @@ public class UnlockManager : MonoBehaviour
         switch (weapon.name)
         {
             case "Cannon":
-                // The starter cannon is available even without its workshop.
-                weaponUnlocks.isHandCannonUnlocked = true;
+                weaponUnlocks.isHandCannonUnlocked = owned;
                 break;
             case "Harpoon":
                 weaponUnlocks.isHarpoonUnlocked = owned;

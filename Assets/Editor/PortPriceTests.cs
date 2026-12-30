@@ -6,6 +6,33 @@ using UnityEngine;
 public class PortPriceTests
 {
     [Test]
+    public void LoadingWithoutStarterPurchaseKeepsOnlyStarterAndSavedWeapons()
+    {
+        var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");
+        try
+        {
+            var manager = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<UnlockManager>(true)).Single();
+            manager.UpdateWeaponStates(new() { "Harpoon" });
+            Assert.IsTrue(manager.weaponUnlocks.isHarpoonUnlocked);
+            manager.UpdateWeaponStates(new());
+            Assert.IsTrue(manager.weaponUnlocks.isHandCannonUnlocked);
+            Assert.IsFalse(manager.weaponUnlocks.isHarpoonUnlocked);
+            foreach (var weapon in manager.weapons)
+            {
+                bool starter = weapon.name == "Cannon";
+                Assert.AreEqual(starter, weapon.associatedBuilding.activeSelf, weapon.name);
+                Assert.AreEqual(!starter, weapon.buyButton.gameObject.activeSelf, weapon.name);
+                Assert.AreEqual(!starter, weapon.priceText.gameObject.activeSelf, weapon.name);
+            }
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+        }
+    }
+
+    [Test]
     public void ShipPurchasesAcrossConfiguredWaves()
     {
         var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");
@@ -46,8 +73,8 @@ public class PortPriceTests
             var unlocks = roots.SelectMany(r => r.GetComponentsInChildren<UnlockManager>(true)).Single();
             int unlockCost = unlocks.weapons.Sum(w => w.price);
             Assert.That(unlockCost, Is.InRange(rewards[5] + 1, rewards[6]));
-            int workshop = unlocks.weapons.Single(w => w.name == "Cannon").price;
-            Assert.LessOrEqual(workshop + ship.maxHealthPrice + prices.artilleryUpgrades.damagePrice, rewards[3]);
+            Assert.AreEqual(0, unlocks.weapons.Single(w => w.name == "Cannon").price);
+            Assert.LessOrEqual(ship.maxHealthPrice + prices.artilleryUpgrades.damagePrice, rewards[3]);
         }
         finally
         {
