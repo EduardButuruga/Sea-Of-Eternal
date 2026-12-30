@@ -11,6 +11,7 @@ public class HealthBar : MonoBehaviour
     public HealthBar healthBar;
     void Start()
     {
+        if (playerStats && healthBar == this) VoyageHud.Build(this);
         if (playerStats != null && healthBar != null)
         {
             healthBar.SetMaxHealth(playerStats.maxHealth);
