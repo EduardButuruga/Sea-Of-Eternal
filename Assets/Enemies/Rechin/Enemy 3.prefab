@@ -5304,7 +5304,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   species: 0
-  atlas: {fileID: 2800000, guid: 66275d3ea14448bda20f5f34ebf5e0a0, type: 3}
+  atlas: {fileID: 2800000, guid: e52b9bfb32a04c7d80da249672ba5463, type: 3}
   skinShader: {fileID: 4800000, guid: 0c875e7ecf3b4054986afdd6a1742b65, type: 3}
   foamShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}
   oldFoam: {fileID: 1385739819203758631}

@@ -51,7 +51,7 @@ public sealed class PredatorMotion : MonoBehaviour
         // Atlas bounds in pixels, measured from the top left.
         (Vector4 rect, float size) = species switch
         {
-            Species.Shark => (new Vector4(2,2,1250,421),1.25f),
+            Species.Shark => (new Vector4(0,34,112,44),1.25f),
             Species.Piranha => (new Vector4(260,426,700,372),.54f),
             _ => (new Vector4(2,799,1248,453),3.12f)
         };
