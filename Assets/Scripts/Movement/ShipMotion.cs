@@ -248,7 +248,8 @@ public sealed class ShipMotion : MonoBehaviour
             indices[k++] = i+1; indices[k++] = i+n+1; indices[k++] = i+n+2;
         }
         var mesh = new Mesh { name = "Sail Grid", vertices = vertices, uv = uv, triangles = indices };
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(3.6f,3.6f,1));
+        // Include the lantern trails below the lowest deck, even when the hull leaves the view.
+        mesh.bounds = new Bounds(Vector3.down, new Vector3(4.6f,5.6f,1));
         return mesh;
     }
 

@@ -29,6 +29,11 @@ public sealed class HarborLighting : MonoBehaviour
             !harborShader.isSupported || !lightShader.isSupported) return;
 
         pier = GetComponent<SpriteRenderer>();
+        // The pier is a static, unrotated sprite. Its alpha cuts out ship reflections.
+        Bounds bounds = pier.bounds;
+        Shader.SetGlobalTexture("_PierMask", pier.sprite.texture);
+        Shader.SetGlobalVector("_PierMap", new Vector4(bounds.min.x, bounds.min.y,
+            1f / bounds.size.x, 1f / bounds.size.y));
         originalDeck = pier.sharedMaterial;
         deck = new Material(harborShader);
         facade = new Material(harborShader);
@@ -82,6 +87,8 @@ public sealed class HarborLighting : MonoBehaviour
     private void OnDisable()
     {
         if (!deck) return;
+        Shader.SetGlobalTexture("_PierMask", null);
+        Shader.SetGlobalVector("_PierMap", Vector4.zero);
         if (pier && pier.sharedMaterial == deck) pier.sharedMaterial = originalDeck;
         for (int i = 0; i < buildings.Length; i++)
             if (buildings[i] && buildings[i].sharedMaterial == facade)

@@ -5,6 +5,70 @@ Shader "Sea/WindCanvas"
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "DisableBatching"="True" }
         Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+        // Draw the two pools of light before the hull, using the same rig and lamp anchors.
+        Pass
+        {
+            Blend One One
+            ColorMask RGB
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            #include "UnityCG.cginc"
+            #include "SeaNoise.cginc"
+            sampler2D _SeaCoastMask, _PierMask;
+            float4 _SeaCoastMap, _PierMap, _LampsUV, _Size, _Sinking, _Tint;
+            float _Mirror;
+            struct Reflection
+            {
+                float4 position : SV_POSITION;
+                float2 world : TEXCOORD0;
+                float4 lamps : TEXCOORD1;
+                float scale : TEXCOORD2;
+            };
+
+            float2 lampPosition(float2 uv)
+            {
+                float2 local = (uv-.5)*float2(_Mirror,-1)*_Size.xy;
+                return mul(unity_ObjectToWorld,float4(local,0,1)).xy;
+            }
+
+            Reflection vert(appdata_img v)
+            {
+                Reflection o;
+                float2 a = lampPosition(_LampsUV.xy);
+                float2 b = lampPosition(_LampsUV.zw);
+                o.lamps = float4(a,b);
+                o.scale = length(unity_ObjectToWorld._m00_m10);
+                float2 lo = min(a,b)-float2(.75,2.25)*o.scale;
+                float2 hi = max(a,b)+float2(.75,0)*o.scale;
+                o.world = lerp(lo,hi,v.texcoord*step(.001,_VoyageSky.x)*(1-step(.334,_Sinking.x)));
+                o.position = UnityWorldToClipPos(float3(o.world,unity_ObjectToWorld._m23));
+                return o;
+            }
+
+            half4 frag(Reflection i) : SV_Target
+            {
+                float2 p = (floor(i.world*32)+.5)/32;
+                float2 coast = (p-_SeaCoastMap.xy)*_SeaCoastMap.zw;
+                float wet = 1-smoothstep(.08,.55,tex2D(_SeaCoastMask,coast).r);
+                float2 pier = (p-_PierMap.xy)*_PierMap.zw;
+                if (all(pier > 0) && all(pier < 1))
+                    wet *= 1-tex2Dlod(_PierMask,float4(pier,0,0)).a;
+                float t = _Time.y;
+                float warp = seaNoise(p*float2(1.7,4.2)-float2(.36,.88)*t)-.5;
+                float ripple = seaNoise(p*float2(2.8,12)+float2(.48,-1.35)*t);
+                float2 depth = (i.lamps.yw-p.y)/i.scale;
+                float2 x = (p.x-i.lamps.xz)/i.scale + warp*(.16+.2*depth);
+                float2 width = .09+.115*saturate(depth);
+                float2 trail = exp2(-x*x/(width*width)-1.48*depth);
+                trail *= smoothstep(.06,.32,depth)*(1-smoothstep(1.45,2.25,depth));
+                float sparkle = .1+1.65*smoothstep(.29,.82,ripple+.28*warp);
+                float fade = _VoyageSky.x*(1-saturate(_Sinking.x*3))*_Tint.a;
+                return half4(float3(1,.47,.085)*(trail.x+trail.y)*sparkle*wet*fade,0);
+            }
+            ENDCG
+        }
         Pass
         {
             CGPROGRAM

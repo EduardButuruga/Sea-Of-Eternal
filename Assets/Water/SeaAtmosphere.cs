@@ -128,6 +128,8 @@ public sealed class SeaAtmosphere : MonoBehaviour
             Graphics.ExecuteCommandBuffer(commands);
         }
         Destroy(mask);
+        Shader.SetGlobalVector("_SeaCoastMap", map);
+        Shader.SetGlobalTexture("_SeaCoastMask", coastMask);
         water.SetVector("_Map", map);
         water.SetTexture("_Coast", coastMask);
         if (!sandShader || !sandShader.isSupported) return;
@@ -160,6 +162,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
     private void OnDisable()
     {
         Shader.SetGlobalVector(VoyageSky, Vector4.zero);
+        Shader.SetGlobalTexture("_SeaCoastMask", null);
         current = conditions[0];
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;

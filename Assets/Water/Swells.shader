@@ -53,21 +53,36 @@ Shader "Sea/Swells"
                 sea += float3(.19,.42,.49)*glint;
                 sea += float3(.50,.72,.74)*foam*_Weather.z*_Weather.z;
                 sea += float3(.38,.28,.11)*glint*_Weather.w*(1-_VoyageSky.x);
-                if (_VoyageSky.x > 0)
+                float twilight = _VoyageSky.y + _VoyageSky.z;
+                if (_VoyageSky.x + twilight > 0)
                 {
-                    // The moon follows the viewing angle. The broken highlights follow the waves.
+                    // Sky positions are relative to the camera, wave facets stay in world space.
                     float2 d = (p-_WorldSpaceCameraPos.xy)/unity_OrthoParams.y;
-                    d.x -= _VoyageSky.w*unity_OrthoParams.x/unity_OrthoParams.y;
+                    float aspect = unity_OrthoParams.x/unity_OrthoParams.y;
                     d.y -= .27;
                     float rough = .35+.65*_Weather.z;
                     d.x += ((ripple-.5)*.045+(chop-.5)*.074)*rough;
+                    float glitter = smoothstep(.44,.9,ripple*.72+chop*.24+slope*.28);
+                    if (twilight > 0)
+                    {
+                        float sunset = step(_VoyageSky.y,_VoyageSky.z);
+                        float2 sun = d-float2(lerp(-.135,.3,sunset)*aspect,.045);
+                        float spread = .09+.14*saturate(-sun.y)+.04*rough;
+                        float trail = exp2(-sun.x*sun.x/(spread*spread)-abs(sun.y)*2.9);
+                        float glow = exp2(-48*dot(sun,sun));
+                        float core = 1-smoothstep(.047,.079,length(sun*float2(1,.94)));
+                        float3 gold = lerp(float3(1,.64,.19),float3(1,.29,.067),sunset);
+                        float sparkle = trail*(.08+1.6*glitter+.68*glint)+.31*glow;
+                        sea += (gold*sparkle+float3(1,.8,.41)*core*(.7+ripple))
+                             * twilight*(.42+.58*_Weather.w);
+                    }
+                    d.x -= _VoyageSky.w*aspect;
                     float disc = 1-smoothstep(.046,.065,length(d*float2(1,.88)));
                     float halo = exp2(-65*dot(d,d));
                     float width = .085+.13*saturate(-d.y)+.07*rough;
                     float path = exp2(-d.x*d.x/(width*width)-abs(d.y)*3.2);
-                    float glitter = smoothstep(.44,.9,ripple*.72+chop*.24+slope*.28);
                     float silver = disc*(.44+.72*ripple)+.24*halo+path*(.06+1.4*glitter);
-                    sea += float3(.62,.85,1)*silver*_VoyageSky.x*(.52+.48*_Weather.w);
+                    sea += float3(.62,.85,1)*silver*_VoyageSky.x*(1-twilight)*(.52+.48*_Weather.w);
                 }
                 sea += float3(.46,.69,1)*seaLightning(t)*(.08+.76*glint+.38*foam);
                 float shore = coastField(p);
