@@ -39,8 +39,9 @@ Shader "SeaOfEternal/MenuSea"
             // The light and horizon coordinates are relative to the sunset illustration.
             half4 frag(Varyings input) : SV_Target
             {
-                float2 uv = input.uv;
-                float t = _MenuTime;
+                float2 grid = float2(640, 360);
+                float2 uv = (floor(input.uv * grid) + 0.5) / grid;
+                float t = floor(_MenuTime * 15) / 15;
                 half4 c = tex2D(_MainTex, uv);
                 float2 p = uv * float2(1672, 941);
 

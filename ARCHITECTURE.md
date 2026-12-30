@@ -48,6 +48,8 @@ MusicManager redă continuu StormRain.wav și StormWind.wav din `Assets/Music/Re
 
 La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pescăruși. Shipwreck.Begin anunță scufundarea. Verifică dacă scufundarea jucătorului reduce muzica timp de patru secunde și dacă glisorul de efecte controlează atât ambianța, cât și epavele.
 
+MenuTheme aplică în SampleScene rama VoyageFrame, fontul pixel art și pictogramele din MenuSymbols pe controalele existente. Procentele de volum urmăresc pozițiile normalizate ale glisoarelor. MenuSeascape afișează sigla și animă fundalul folosind timpul real, inclusiv în pauză. Verifică lizibilitatea în 16:9 și 21:9, revenirea din opțiuni și confirmările după salvare și încărcare.
+
 Menu.Start conectează butoanele din meniul principal, pauză și opțiuni la MenuClick. CoinManager.AddCoin redă PortUpgrade când o achiziție scade soldul. Verifică dacă o încercare fără fonduri rămâne silențioasă.
 
 La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pentru text, cât și pentru sunetul din `Assets/Music/Resources/Voyage`. Testează CardCommon, CardRare, CardEpic, CardLegendary și CardDemonic cu jocul în pauză. Cărțile cu numele intern `demonic` au sunet propriu chiar dacă raritatea serializată este Legendary. Confirmarea nu repetă sunetul.

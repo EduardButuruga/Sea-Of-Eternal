@@ -7,8 +7,11 @@ public class Menu : MonoBehaviour
     public GameObject settingsUI;
     [SerializeField] private GameObject pauseMenuUI;
 
+    [SerializeField] private MenuTheme theme;
+
     void Start()
     {
+        theme.Apply(mainMenuUI.transform, pauseMenuUI.transform, settingsUI.transform);
         BindClicks(mainMenuUI);
         BindClicks(pauseMenuUI);
         BindClicks(settingsUI);
