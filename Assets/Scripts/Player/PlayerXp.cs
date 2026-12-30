@@ -50,7 +50,9 @@ public class PlayerXp : MonoBehaviour
 
         levelText.text = "Level: " + currentLevel;
 
-        if (audioSource != null && shootSound != null)
+        if (VoyageSounds.Current)
+            VoyageSounds.Current.LevelUp();
+        else if (audioSource != null && shootSound != null)
         {
             audioSource.PlayOneShot(shootSound);
         }
