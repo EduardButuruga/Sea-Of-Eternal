@@ -1,71 +1,136 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(HealthBar))]
 public sealed class VoyageHud : MonoBehaviour
 {
+    [SerializeField] private Sprite parchment;
+    [SerializeField] private Font lettering;
+    [SerializeField] private Texture2D icons;
+    [SerializeField] private Text wave, coins, announcement, warning;
+
+    private static readonly Color32 Ink = new(49, 23, 16, 255);
+    private static readonly Color32 Cream = new(255, 242, 207, 255);
     private HealthBar bar;
     private PlayerXp player;
-    private RawImage badge, liquid, trail, wavePlate;
-    private Text number, regen, wave;
-    private int level = -1, recovery = -1;
+    private RawImage heart, liquid, trail;
+    private Text regen, experience;
+    private int level = -1, recovery = int.MinValue, xp = -1, target = -1;
     private float health = -1, remaining, hold;
-    private Texture2D coin, glass, rim, plate;
+    private Texture2D glass;
 
-    public static void Build(HealthBar bar)
+    private void Start()
     {
-        var root = (RectTransform)bar.transform;
-        var wave = root.parent.Find("TimerText")?.GetComponent<Text>();
-        var player = bar.playerStats.GetComponent<PlayerXp>();
-        if (!wave || !player) return;
-        var hud = root.gameObject.AddComponent<VoyageHud>();
-        hud.bar = bar;
-        hud.wave = wave;
-        hud.player = player;
-        hud.Create(root);
-    }
-
-    private void Create(RectTransform root)
-    {
-        coin = VoyageTextures.Medallion();
-        glass = VoyageTextures.Liquid();
-        rim = VoyageTextures.Frame(630, 78, false);
-        plate = VoyageTextures.Frame(570, 54, true);
+        bar = GetComponent<HealthBar>();
+        player = bar.playerStats.GetComponent<PlayerXp>();
+        var root = (RectTransform)transform;
         bar.slider.interactable = false;
         bar.fill.enabled = false;
         root.Find("Heart").gameObject.SetActive(false);
         root.Find("Border").gameObject.SetActive(false);
-        root.anchoredPosition = new Vector2(214, -49);
-        root.sizeDelta = new Vector2(315, 39);
+        Place(root, 265, -54, 314, 38);
+        Paper(root, -34, -38, 446, 158);
+        Icon(root, "Captain", 0, -204, -15, 80);
+        Label(player.levelText, root, -204, -67, 94, 34, 26);
 
-        var well = Paint(root, "Hull well", null, 0, 0, 307, 30);
-        well.color = new Color32(68, 34, 30, 255);
-        trail = Paint(root, "Damage", null, -153, 0, 0, 30);
-        trail.color = new Color32(255, 222, 168, 235);
-        liquid = Paint(root, "Health liquid", glass, -153, 0, 0, 30);
+        glass = VoyageTextures.Liquid();
+        Block(root, "Hull well", 0, 0, 314, 38, Ink);
+        trail = Block(root, "Damage", -153, 0, 0, 30, new Color32(164, 83, 39, 255));
+        liquid = Block(root, "Health liquid", -153, 0, 0, 30, Color.white);
+        liquid.texture = glass;
         liquid.rectTransform.pivot = trail.rectTransform.pivot = new Vector2(0, .5f);
-        Paint(root, "Brass rim", rim, 0, 0, 315, 39);
-        badge = Paint(root, "Level medallion", coin, -162, 0, 62, 62);
-        number = Caption(badge.transform, "Level", 0, 0, 48, 36, 26);
-        number.GetComponent<Shadow>().effectDistance = new Vector2(.5f, -.5f);
-        number.color = new Color32(81, 46, 26, 255);
-        number.GetComponent<Shadow>().effectColor = new Color(1, .9f, .6f, .65f);
-        Style(bar.healthText, 24);
-        bar.healthText.rectTransform.SetAsLastSibling();
-        Place(bar.healthText.rectTransform, 15, 0, 268, 34);
+        heart = Icon(root, "Hull", 2, -135, 0, 52);
+        Label(bar.healthText, root, 6, 0, 232, 34, 26, true);
+        bar.healthText.transform.SetAsLastSibling();
 
-        Style(wave, 19);
-        wave.rectTransform.anchoredPosition = new Vector2(229, -92);
-        wave.rectTransform.sizeDelta = new Vector2(270, 26);
-        wavePlate = Paint(root, "Wave enamel", plate, 15, -43, 285, 27);
-        // Keep the existing wave label in its original canvas and above the enamel.
-        if (wave.transform.GetSiblingIndex() < root.GetSiblingIndex())
-            wave.transform.SetSiblingIndex(root.GetSiblingIndex());
+        var meter = player.xpSlider;
+        var track = (RectTransform)meter.transform;
+        Center(track, root);
+        Place(track, 0, -39, 314, 24);
+        meter.interactable = false;
+        var background = track.Find("Background").GetComponent<Image>();
+        background.sprite = null;
+        background.color = Ink;
+        background.rectTransform.anchorMin = Vector2.zero;
+        background.rectTransform.anchorMax = Vector2.one;
+        Place(background.rectTransform, 0, 0, 0, 0);
+        var fill = meter.fillRect.GetComponent<Image>();
+        fill.sprite = null;
+        fill.color = new Color32(15, 145, 147, 255);
+        // Keep the fill in its own inset area so zero XP never leaves a visible sliver.
+        var area = new GameObject("XP track", typeof(RectTransform)).GetComponent<RectTransform>();
+        Center(area, track);
+        Place(area, 0, 0, 308, 18);
+        meter.fillRect = null;
+        fill.rectTransform.SetParent(area, false);
+        Place(fill.rectTransform, 0, 0, 0, 0);
+        meter.fillRect = fill.rectTransform;
+        experience = Caption(track, "Experience", 0, 0, 285, 24, 21, true);
+        Label(wave, root, -73, -76, 182, 34, 25);
+        regen = Caption(root, "Hull regeneration", 97, -76, 130, 34, 24);
+        Block(root, "Divider", 23, -76, 2, 20, new Color32(121, 71, 37, 160));
 
-        regen = Caption(root, "Hull regeneration", 31, -73, 260, 30, 19);
-        regen.alignment = TextAnchor.MiddleLeft;
-        var cross = Paint(root, "Recovery seal", coin, -119, -73, 24, 24);
-        Paint(cross.transform, "Vertical", null, 0, 0, 4, 13).color =
-            Paint(cross.transform, "Horizontal", null, 0, 0, 13, 4).color = new Color32(47, 119, 72, 255);
+        var purse = (RectTransform)coins.transform.parent;
+        purse.GetComponent<Image>().enabled = false;
+        Place(purse, -113, -52, 200, 74);
+        Paper(purse, 0, 0, 200, 74);
+        Icon(purse, "Doubloon", 1, -60, 0, 68);
+        Label(coins, purse, 27, 0, 112, 52, 34);
+        Style(announcement, 54, true);
+        Style(warning, 46, true);
+        foreach (var boss in root.parent.GetComponentsInChildren<BossHealthBar>(true))
+            StyleBoss(boss);
+    }
+
+    private void StyleBoss(BossHealthBar boss)
+    {
+        var root = (RectTransform)boss.transform;
+        var border = root.Find("Border");
+        if (!border || !boss.fill) return;
+        border.gameObject.SetActive(false);
+        root.sizeDelta = new Vector2(930, 32);
+        var well = Block(root, "Boss hull", 0, 0, 942, 42, Ink);
+        well.transform.SetAsFirstSibling();
+        Paper(root, 0, 0, 1000, 80);
+        Place(boss.fill.rectTransform, 0, 0, 0, 0);
+        if (root.Find("Image") is RectTransform portrait)
+            Place(portrait, -480, 12, 144, 144);
+    }
+
+    private void Paper(Transform parent, float x, float y, float width, float height)
+    {
+        var image = new GameObject("Parchment", typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(parent, false);
+        image.transform.SetAsFirstSibling();
+        image.raycastTarget = false;
+        image.sprite = parchment;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = .78f;
+        Place(image.rectTransform, x, y, width, height);
+    }
+
+    private RawImage Icon(Transform parent, string name, int index, float x, float y, float size)
+    {
+        var image = Block(parent, name, x, y, size, size, Color.white);
+        image.texture = icons;
+        image.uvRect = new Rect(index / 3f, 0, 1f / 3f, 1);
+        return image;
+    }
+
+    private static RawImage Block(Transform parent, string name, float x, float y, float w, float h, Color color)
+    {
+        var image = new GameObject(name, typeof(RawImage)).GetComponent<RawImage>();
+        image.transform.SetParent(parent, false);
+        image.raycastTarget = false;
+        image.color = color;
+        Place(image.rectTransform, x, y, w, h);
+        return image;
+    }
+
+    private static void Center(RectTransform rect, Transform parent)
+    {
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
     }
 
     private static void Place(RectTransform rect, float x, float y, float width, float height)
@@ -74,54 +139,57 @@ public sealed class VoyageHud : MonoBehaviour
         rect.sizeDelta = new Vector2(width, height);
     }
 
-    private static RawImage Paint(Transform parent, string name, Texture texture, float x, float y, float w, float h)
+    private Text Caption(Transform parent, string name, float x, float y, float w, float h, int size, bool light = false)
     {
-        var image = new GameObject(name, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-        image.transform.SetParent(parent, false);
-        image.raycastTarget = false;
-        image.texture = texture;
-        Place(image.rectTransform, x, y, w, h);
-        return image;
-    }
-
-    private static Text Caption(Transform parent, string name, float x, float y, float w, float h, int size)
-    {
-        var label = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-        label.transform.SetParent(parent, false);
-        Place(label.rectTransform, x, y, w, h);
-        Style(label, size);
+        var label = new GameObject(name, typeof(Text)).GetComponent<Text>();
+        Label(label, parent, x, y, w, h, size, light);
         return label;
     }
 
-    private static void Style(Text label, int size)
+    private void Label(Text label, Transform parent, float x, float y, float w, float h, int size, bool light = false)
     {
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontStyle = FontStyle.Bold;
+        Center(label.rectTransform, parent);
+        Place(label.rectTransform, x, y, w, h);
+        Style(label, size, light);
+    }
+
+    private void Style(Text label, int size, bool light)
+    {
+        label.font = lettering;
+        label.fontStyle = FontStyle.Normal;
         label.alignment = TextAnchor.MiddleCenter;
         label.resizeTextForBestFit = true;
         label.resizeTextMinSize = 12;
         label.resizeTextMaxSize = label.fontSize = size;
-        label.color = new Color32(255, 238, 204, 255);
+        label.color = light ? Cream : Ink;
         label.raycastTarget = false;
-        var shadow = label.GetComponent<Shadow>() ?? label.gameObject.AddComponent<Outline>();
-        shadow.effectColor = new Color32(55, 33, 25, 235);
-        shadow.effectDistance = new Vector2(1, -1.5f);
+        var outline = label.GetComponent<Outline>();
+        if (light && !outline) outline = label.gameObject.AddComponent<Outline>();
+        if (!outline) return;
+        outline.enabled = light;
+        outline.effectColor = Ink;
+        outline.effectDistance = Vector2.one * (size >= 40 ? 2 : 1);
     }
 
     private void LateUpdate()
     {
-        wavePlate.enabled = wave.isActiveAndEnabled && !string.IsNullOrEmpty(wave.text);
         if (level != player.currentLevel)
         {
             level = player.currentLevel;
-            number.text = level.ToString();
+            player.levelText.text = $"Lv. {level}";
+        }
+        if (xp != player.currentXP || target != player.xpToNextLevel)
+        {
+            xp = player.currentXP;
+            target = player.xpToNextLevel;
+            experience.text = $"XP   {xp} / {target}";
         }
         int rate = Mathf.FloorToInt(bar.playerStats.lifeRegen);
         if (rate != recovery)
         {
             recovery = rate;
-            regen.text = $"+{rate} HP/s";
-            regen.color = rate > 0 ? new Color32(150, 236, 118, 255) : new Color32(255, 238, 204, 255);
+            regen.text = $"{rate:+0;-0;0} HP/s";
+            regen.color = rate > 0 ? new Color32(21, 86, 54, 255) : Ink;
         }
         float next = bar.slider.normalizedValue;
         if (next < health) hold = .25f;
@@ -133,15 +201,12 @@ public sealed class VoyageHud : MonoBehaviour
         liquid.rectTransform.sizeDelta = new Vector2(306 * health, 30);
         liquid.uvRect = new Rect(Time.time * .07f % 1, 0, health, 1);
         float pulse = health > 0 && health <= .4f ? Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time * 9)), 4) : 0;
-        badge.rectTransform.localScale = Vector3.one * (1 + pulse * .09f);
-        badge.color = Color.Lerp(Color.white, new Color(1, .55f, .48f), pulse);
+        heart.rectTransform.localScale = Vector3.one * (1 + pulse * .09f);
+        heart.color = Color.Lerp(Color.white, new Color(1, .55f, .48f), pulse);
     }
 
     private void OnDestroy()
     {
-        Destroy(coin);
         Destroy(glass);
-        Destroy(rim);
-        Destroy(plate);
     }
 }

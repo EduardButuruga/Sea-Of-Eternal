@@ -3287,6 +3287,7 @@ GameObject:
   - component: {fileID: 122034571}
   - component: {fileID: 122034573}
   - component: {fileID: 122034572}
+  - component: {fileID: 122034574}
   m_Layer: 5
   m_Name: Health bar
   m_TagString: Untagged
@@ -3294,6 +3295,25 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &122034574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122034570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0468fbb463d4d9797e604052f623742, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
+  lettering: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
+  wave: {fileID: 434941354}
+  coins: {fileID: 267643268}
+  announcement: {fileID: 446346309}
+  warning: {fileID: 443883467}
 --- !u!224 &122034571
 RectTransform:
   m_ObjectHideFlags: 0

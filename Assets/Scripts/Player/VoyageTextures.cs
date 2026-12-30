@@ -6,7 +6,7 @@ internal static class VoyageTextures
     {
         var texture = new Texture2D(w, h, TextureFormat.RGBA32, true)
         {
-            name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
+            name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point
         };
         var pixels = new Color32[w * h];
         for (int y = 0; y < h; y++)
@@ -15,42 +15,6 @@ internal static class VoyageTextures
         texture.SetPixels32(pixels);
         texture.Apply(true, true);
         return texture;
-    }
-
-    internal static Texture2D Medallion()
-    {
-        return Bake("Gilt level seal", 192, 192, (x, y) =>
-        {
-            var p = new Vector2(x - 96, y - 96);
-            float light = .48f + (p.y - p.x * .32f) / 192;
-            float radius = p.magnitude;
-            Color edge = Color.Lerp(new Color32(130, 75, 36, 255), new Color32(231, 173, 86, 255), light);
-            Color face = Color.Lerp(new Color32(243, 197, 126, 255), new Color32(255, 232, 179, 255), light);
-            Color result = Color.Lerp(edge, face, 84 - radius);
-            if (radius > 73 && radius < 77) result = Color.Lerp(result, edge, .45f);
-            result.a = Mathf.Clamp01(93 - radius);
-            return result;
-        });
-    }
-
-    internal static Texture2D Frame(int width, int height, bool enamel)
-    {
-        return Bake(enamel ? "Wave enamel" : "Health frame", width, height, (x, y) =>
-        {
-            const float radius = 15;
-            float dx = Mathf.Abs(x - width * .5f) - width * .5f + radius;
-            float dy = Mathf.Abs(y - height * .5f) - height * .5f + radius;
-            float inset = radius - new Vector2(Mathf.Max(dx, 0), Mathf.Max(dy, 0)).magnitude
-                - Mathf.Min(Mathf.Max(dx, dy), 0);
-            float t = y / height;
-            Color c = new Color32(75, 42, 30, 255);
-            if (inset >= 3 && inset < 7.5f)
-                c = Color.Lerp(new Color32(160, 98, 54, 255), new Color32(246, 202, 125, 255), t);
-            if (inset >= 10 && enamel)
-                c = Color.Lerp(new Color32(16, 75, 64, 255), new Color32(46, 163, 109, 255), t);
-            c.a = Mathf.Clamp01(inset + .5f) * (enamel ? 1 : Mathf.Clamp01(11 - inset));
-            return c;
-        });
     }
 
     internal static Texture2D Liquid()
@@ -63,6 +27,8 @@ internal static class VoyageTextures
 
         var texture = Bake("Ruby current", 256, 64, (x, y) =>
         {
+            x = Mathf.Floor(x / 4) * 4;
+            y = Mathf.Floor(y / 4) * 4;
             float u = x / 256, v = y / 64;
             float wave = Mathf.Sin(2 * Mathf.PI * (3 * u + .9f * v));
             float swirl = Mathf.Sin(2 * Mathf.PI * (5 * u - 1.4f * v) + 1.7f);
