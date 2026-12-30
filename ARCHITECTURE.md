@@ -20,7 +20,7 @@ SimpleEnemyChase execută PredatorAttack la fiecare pas de fizică. Animalele ur
 
 WaterContact urmărește conturul navei pentru spumă și stropi. Pe Player urmărește și pontonul. AuxiliarObjects emite spuma din urmă în funcție de distanța parcursă. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `ShipMotion.WavePhase`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
 
-În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
+În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. Tunul jucătorului și bateriile celor șase nave inamice folosesc același sprite pixel art `HandCannon.png` cu filtrare Point. Păstrează pivotul (0,5 și 0,61), rezoluția de 1942 × 809 și axa țevii la redesenare. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
 
 La moarte, PredatorMotion transferă corpul vizual către PredatorDeath și eliberează inamicul din val. Bullet transmite punctul și direcția impactului. PredatorDeath controlează reculul, răsucirea și scufundarea, iar CannonballEffects păstrează spuma și sângele în spațiul lumii după dispariția corpului.
 
