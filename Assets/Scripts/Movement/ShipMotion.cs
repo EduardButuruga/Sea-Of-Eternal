@@ -259,7 +259,7 @@ public sealed class ShipMotion : MonoBehaviour
         foreach (var gun in copy.GetComponentsInChildren<SpriteRenderer>())
             gun.sortingLayerID = hull.sortingLayerID;
         var wreck = copy.gameObject.AddComponent<Shipwreck>();
-        wreck.Begin(material, mesh, waterline, false, velocity);
+        wreck.Begin(material, mesh, waterline, false, velocity, player: true);
         rig.gameObject.SetActive(false);
         return wreck;
     }

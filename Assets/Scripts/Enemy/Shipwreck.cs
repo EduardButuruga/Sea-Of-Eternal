@@ -3,6 +3,7 @@ using UnityEngine;
 // A detached visual only. Its waterline stays in world space as the deck rolls under.
 public sealed class Shipwreck : MonoBehaviour
 {
+    public static event System.Action<Vector2, bool, bool> Started;
     private Material canvas;
     private Mesh grid;
     private SpriteRenderer[] guns;
@@ -15,8 +16,9 @@ public sealed class Shipwreck : MonoBehaviour
     private int burst, pulse;
     private bool large;
 
-    public void Begin(Material material, Mesh mesh, float waterline, bool flagship, Vector2 velocity)
+    public void Begin(Material material, Mesh mesh, float waterline, bool flagship, Vector2 velocity, bool player = false)
     {
+        Started?.Invoke(transform.position, player, flagship);
         name = "Sinking Wreck";
         canvas = material;
         grid = mesh;

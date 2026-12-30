@@ -30,6 +30,12 @@ Pe navele inamice, BossCannon așteaptă o direcție validă și cere poziția g
 
 La distrugerea unei nave inamice, Die apelează ShipMotion.Sink o singură dată. Shipwreck preia partea vizuală, tunurile, materialul și grila, fără AI sau coliziuni. Recompensele rămân în logica de viață. Epava încetinește pornind de la viteza măsurată de WaterContact, iar WindCanvas maschează partea scufundată la nivelul valurilor. CannonballEffects menține fumul, lemnul și spuma după dispariția epavei. La final, Shipwreck eliberează grila și materialul.
 
+## Muzica și sunetele mării
+
+`Assets/MusicManager.cs` alternează tema de mare din Inspector cu MoonlitPursuit și Fogbound. Două surse suprapun piesele timp de două secunde și urmăresc volumul sursei din meniu. În port se aude portMusic. La apariția unui șef, componenta de viață de pe prefab selectează tema. Nava neagră folosește bossMusic, iar ceilalți cinci șefi au piese în `Assets/Music/Resources/Voyage`.
+
+La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pescăruși. Shipwreck.Begin anunță scufundarea. Verifică dacă scufundarea jucătorului reduce muzica timp de patru secunde și dacă glisorul de efecte controlează atât ambianța, cât și epavele.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
