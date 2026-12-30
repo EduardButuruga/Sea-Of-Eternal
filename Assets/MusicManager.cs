@@ -14,6 +14,7 @@ public class MusicManager : MonoBehaviour
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
     AudioClip[] ambience;
+    readonly Dictionary<string, AudioClip> rewardThemes = new();
     AudioClip sinking, rewardMusic;
     bool rewardPending;
     AudioSource current, previous, weather, wrecks;
@@ -27,7 +28,11 @@ public class MusicManager : MonoBehaviour
     {
         ambience = new[] { Load("Surf"), Load("Wind"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
-        rewardMusic = Load("BlackTide");
+        rewardThemes["Common"] = Load("LanternDrift");
+        rewardThemes["Rare"] = Load("ReefRunner");
+        rewardThemes["Epic"] = Load("BlackTide");
+        rewardThemes["Legendary"] = Load("StormCrown");
+        rewardThemes["Demonic"] = Load("AbyssUnbound");
         foreach (var wave in waveManager.waves)
             if (wave.bossPrefab) themes[wave.bossPrefab] = BossTheme(wave.bossPrefab);
 
@@ -131,8 +136,9 @@ public class MusicManager : MonoBehaviour
 
     void OnCardConfirmed(Card card)
     {
-        if (card.RarityLabel is "Epic" or "Legendary" or "Demonic")
-            rewardPending = true;
+        if (!rewardThemes.TryGetValue(card.RarityLabel, out var theme) || !theme) return;
+        rewardMusic = theme;
+        rewardPending = true;
     }
 
     void PlayWreck(Vector2 position, bool player, bool flagship)
