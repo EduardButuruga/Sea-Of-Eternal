@@ -12,6 +12,7 @@ public sealed class CannonballEffects : MonoBehaviour
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
     private ParticleSystem driftwood, churn, blood;
+    private ParticleSystem playerSmoke, playerFlash, playerFragments;
     private Unity.Mathematics.Random random;
 
     private void Awake()
@@ -50,7 +51,7 @@ public sealed class CannonballEffects : MonoBehaviour
         if (Current == this) Current = null;
     }
 
-    private ParticleSystem Emitter(string label, int kind, int order, float gravity, bool expanding)
+    private ParticleSystem Emitter(string label, int kind, int order, float gravity, bool expanding, int layer = 0)
     {
         var item = new GameObject(label);
         item.transform.SetParent(transform,false);
@@ -96,6 +97,7 @@ public sealed class CannonballEffects : MonoBehaviour
             renderer.lengthScale = 1.4f;
         }
         renderer.sharedMaterial = materials[kind];
+        renderer.sortingLayerID = layer;
         renderer.sortingOrder = order;
         system.Play();
         return system;
@@ -186,25 +188,44 @@ public sealed class CannonballEffects : MonoBehaviour
         Vector2 direction = velocity.normalized;
         float distance = Mathf.Max(0,Vector2.Dot(hit-incoming,direction)-.12f);
         float delay = stopped ? 0 : Mathf.Min(.35f,distance/Mathf.Max(.1f,velocity.magnitude));
-        StartCoroutine(BurstAtHull(target.transform,target.transform.InverseTransformPoint(hit),hit,direction,delay));
+        var motion = target.GetComponentInParent<ShipMotion>();
+        bool player = motion && !motion.IsEnemy;
+        if (player && !playerSmoke)
+        {
+            // Separate emitters keep simultaneous enemy hits and wrecks on their own layer.
+            var hullRenderer = motion.GetComponent<SpriteRenderer>();
+            int layer = hullRenderer.sortingLayerID;
+            int order = hullRenderer.sortingOrder;
+            playerSmoke = Emitter("Player Impact Smoke",5,order+2,0,true,layer);
+            playerFlash = Emitter("Player Hull Flash",6,order+3,0,false,layer);
+            playerFragments = Emitter("Player Splinters",4,order+4,10,false,layer);
+        }
+        if (motion && motion.IsEnemy && (motion.Facing == "Left" || motion.Facing == "Right"))
+        {
+            // Some detection circles extend below the visible broadside. Move only the VFX.
+            float x = Mathf.Clamp((hit.x-motion.transform.position.x)/motion.HullScale,-.94f,.94f);
+            Vector2 line = motion.ContactPoint(new Vector2(x,-motion.Waterline));
+            if (hit.y < line.y) hit = line;
+        }
+        StartCoroutine(BurstAtHull(target.transform,target.transform.InverseTransformPoint(hit),hit,direction,delay,player));
     }
 
-    private IEnumerator BurstAtHull(Transform target, Vector3 local, Vector2 hit, Vector2 direction, float delay)
+    private IEnumerator BurstAtHull(Transform target, Vector3 local, Vector2 hit, Vector2 direction, float delay, bool player)
     {
         if (delay > 0) yield return new WaitForSeconds(delay);
         if (target) hit = target.TransformPoint(local);
         Splash(hit+Vector2.down*.34f,direction,.59f);
-        Emit(flash,hit,Vector2.zero,1.62f,.15f,.78f);
+        Emit(player ? playerFlash : flash,hit,Vector2.zero,1.62f,.15f,.78f, hullImpact:true);
         for (int i=0; i<19; i++)
         {
             Vector2 v = (Vector2)random.NextFloat2Direction()*random.NextFloat(1.1f,3.8f)
                       + Vector2.up*2.12f - direction*.74f;
-            Emit(fragments,hit,v,random.NextFloat(.081f,.34f),random.NextFloat(.4f,.91f),1);
+            Emit(player ? playerFragments : fragments,hit,v,random.NextFloat(.081f,.34f),random.NextFloat(.4f,.91f),1, hullImpact:true);
         }
         for (int i=0; i<11; i++)
         {
             Vector2 v = (Vector2)random.NextFloat2Direction()*.51f + Vector2.up*.68f + direction*.2f;
-            Emit(smoke,hit,v,random.NextFloat(1.04f,1.96f),random.NextFloat(.95f,1.84f),.54f);
+            Emit(player ? playerSmoke : smoke,hit,v,random.NextFloat(1.04f,1.96f),random.NextFloat(.95f,1.84f),.54f, hullImpact:true);
         }
     }
 
@@ -247,12 +268,15 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
-    private void Emit(ParticleSystem system, Vector2 p, Vector2 velocity, float size, float life, float alpha, float shade = 1)
+    private void Emit(ParticleSystem system, Vector2 p, Vector2 velocity, float size, float life, float alpha,
+        float shade = 1, bool hullImpact = false)
     {
         system.Emit(new ParticleSystem.EmitParams
         {
             position = p, velocity = velocity, startSize = size, startLifetime = life,
-            rotation = system == rings ? 0 : random.NextFloat(0,360), startColor = new Color(shade,shade,shade,alpha)
+            rotation = system == rings ? 0 : random.NextFloat(0,360),
+            // Green distinguishes impact particles from wreck debris in the same emitter.
+            startColor = new Color(shade,hullImpact ? 0 : shade,shade,alpha)
         },1);
     }
 

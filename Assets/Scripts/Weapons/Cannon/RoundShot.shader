@@ -73,12 +73,16 @@ Shader "Sea/RoundShot"
                 }
                 if (_Kind < 2.5)
                 {
-                    float n = seaNoise(p*14+_Time.y*.64);
-                    float edge = length(p*float2(1,1.72)) + .074*(n-.5);
-                    float ring = 1-smoothstep(.012,.087,abs(edge-.87));
-                    float inner = 1-smoothstep(.015,.13,abs(edge-.62));
-                    return half4(lerp(float3(.14,.41,.49),float3(.88,.99,1),n),
-                        i.color.a*(ring*(.28+n*.7)+inner*.45));
+                    float2 tile = (floor(p*40)+.5)/40;
+                    float n = seaNoise(tile*14+_Time.y*.64);
+                    float edge = length(tile*float2(1,1.72)) + .074*(n-.5);
+                    float crest = abs(edge-.87);
+                    float inner = abs(edge-.62);
+                    float band = crest < .025 ? .88 : (crest < .055 ? .47 : 0);
+                    if (inner < .036) band = .38;
+                    float3 foam = n > .57 ? float3(.92,1,1) :
+                        (n > .36 ? float3(.48,.86,.92) : float3(.16,.51,.63));
+                    return half4(foam,i.color.a*band*(.32+.68*n));
                 }
                 if (_Kind > 9.5)
                 {
@@ -99,9 +103,28 @@ Shader "Sea/RoundShot"
                 }
                 if (_Kind < 3.5 || _Kind > 6)
                 {
-                    float edge = r + .48*(seaNoise(p*3.2+_Time.y*.55)-.5);
-                    float a = 1-smoothstep(.22,1,edge);
-                    return half4(lerp(float3(.19,.51,.63),float3(.98,1,1),saturate(.64-p.x*.76)),a*i.color.a);
+                    // Coarse beads and longer streaks carried by the existing stretch renderer.
+                    float grid = _Kind > 6 ? 7 : 4;
+                    float2 tile = (floor(p*grid)+.5)/grid;
+                    float edge = length(tile) + .48*(seaNoise(tile*3.2+_Time.y*.55)-.5);
+                    float light = .72 - tile.x*.68 + tile.y*.25 - edge*.26;
+                    float3 water = light > .72 ? float3(.96,1,1) :
+                        (light > .43 ? float3(.60,.90,.98) :
+                        (light > .17 ? float3(.24,.66,.82) : float3(.09,.36,.53)));
+                    return half4(water,i.color.a*(edge < .55 ? 1 : (edge < .82 ? .58 : 0)));
+                }
+                if (i.color.g < .01)
+                {
+                    // Split oak: stepped fracture, dark bark and exposed amber grain.
+                    float2 chip = floor(p*8)+.5;
+                    float x = chip.x + floor(chip.y*.16+.5);
+                    float width = chip.y > 1 ? 2 : (chip.y > -4 ? 1.5 : 1);
+                    if (abs(x) > width || chip.y > 7 || chip.y < -7 ||
+                        (chip.y > 4 && x == .5) || (chip.y < -5 && x > 0)) return 0;
+                    float3 oak = x < -1 ? float3(.27,.105,.07) :
+                        (x < 0 ? float3(.68,.32,.13) : float3(.93,.59,.25));
+                    if (x > 1 || chip.y > 5) oak = float3(1,.83,.49);
+                    return half4(oak,i.color.a);
                 }
                 // Split timber with a tapered end, jagged grain and a sunlit edge.
                 float width = .18+.075*p.y+.083*seaNoise(p*float2(2,7));

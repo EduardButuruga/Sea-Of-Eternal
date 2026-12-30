@@ -42,9 +42,12 @@ Shader "Sea/PowderBlast"
                         (cell.x + cell.y < 2.5 ? float3(1,.58,.08) : float3(.96,.18,.025));
                     return half4(ember * a * 1.55, a);
                 }
-                float grid = _Fire > .5 ? 7 : 10;
-                p = (floor(p * grid) + .5) / grid;
+                bool pixelArt = true;
+                #else
+                bool pixelArt = i.color.g < .01;
                 #endif
+                float grid = _Fire > .5 ? 7 : 10;
+                if (pixelArt) p = (floor(p * grid) + .5) / grid;
                 float r = dot(p,p);
                 float t = _Time.y;
                 float billow = seaNoise(p*2.7 + float2(t*.31,-t*.58));
@@ -53,8 +56,7 @@ Shader "Sea/PowderBlast"
                 float turbulence = .56*billow + .29*curl + .15*fine;
                 float density = 1-smoothstep(.03,.94,r+.83*(turbulence-.5));
                 density *= 1-smoothstep(.67,1,r);
-                #if defined(PIXEL_MUZZLE)
-                if (_Fire > .5)
+                if (pixelArt && _Fire > .5)
                 {
                     float heat = density * (.55 + .72*i.color.a);
                     float3 flame = heat > .90 ? float3(1,.96,.71) :
@@ -66,14 +68,16 @@ Shader "Sea/PowderBlast"
                     float a = i.color.a * step(.13,density) * falloff;
                     return half4(flame * a * 1.13, a * .95);
                 }
-                // Cool shadow, slate midtone and silver edges on the powder clouds.
-                float light = .64*billow - .24*curl - .33*p.y;
-                float3 ash = light < .07 ? float3(.13,.16,.23) :
-                    (light < .24 ? float3(.32,.37,.45) :
-                    (light < .39 ? float3(.52,.58,.63) : float3(.77,.79,.78)));
-                float a = i.color.a * (density > .68 ? .92 : (density > .32 ? .64 : .34)) * step(.12,density);
-                return half4(ash * a,a);
-                #else
+                if (pixelArt)
+                {
+                    // Cool shadow, slate midtone and silver edges on the powder clouds.
+                    float light = .64*billow - .24*curl - .33*p.y;
+                    float3 ash = light < .07 ? float3(.13,.16,.23) :
+                        (light < .24 ? float3(.32,.37,.45) :
+                        (light < .39 ? float3(.52,.58,.63) : float3(.77,.79,.78)));
+                    float a = i.color.a * (density > .68 ? .92 : (density > .32 ? .64 : .34)) * step(.12,density);
+                    return half4(ash * a,a);
+                }
                 if (_Fire > .5)
                 {
                     float core = density*density*i.color.a;
@@ -84,7 +88,6 @@ Shader "Sea/PowderBlast"
                 float3 smoke = lerp(float3(.105,.124,.14),float3(.65,.66,.63),
                                     saturate(.27-.33*p.y+.64*billow-.24*curl));
                 return half4(smoke*i.color.rgb*opacity,opacity);
-                #endif
             }
             ENDCG
         }

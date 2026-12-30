@@ -35,6 +35,8 @@ public class EnemyBullet : MonoBehaviour
         if (spent) return;
         spent = true;
         VoyageSounds.Current?.SplashDown(transform.position);
+        if (CannonballEffects.Current && TryGetComponent(out Rigidbody2D body))
+            CannonballEffects.Current.Splash(transform.position, body.linearVelocity.normalized);
         Destroy(gameObject);
     }
 
