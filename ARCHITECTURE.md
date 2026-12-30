@@ -128,6 +128,8 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [CannonballEffects](Assets/Scripts/Weapons/Cannon/CannonballEffects.cs) emite două inele aurii, 32 de raze și 96 de scântei în jurul bordajului. [RoundShot](Assets/Scripts/Weapons/Cannon/RoundShot.shader) desenează efectul pe straturi, iar particulele se sting în cel mult 1,48 secunde de joc. Verifică dacă o recompensă ce trece mai multe praguri produce o singură explozie și un singur sunet, fără modificarea contorului de cărți. [Testele de nivel](Assets/Editor/LevelBonusesTests.cs) verifică bonusurile, pragurile și resetarea.
 
+[VoyageHud](Assets/Scripts/Player/VoyageHud.cs) primește prin `PlayerXp.LevelGained` suma bonusurilor aplicate în același cadru. Mesajul urmărește nava, urcă ușor și dispare după 2,4 secunde de joc. Folosește același canvas ca bara XP și lasă comenzile să treacă. Verifică dacă viața recuperată reflectă vindecarea efectivă, inclusiv aproape de maxim. La trecerea de la nivelul 2 la 5 într-un singur cadru trebuie să apară un singur mesaj cu 9% daune, 3% cadență și, pentru arma principală activă, încă 5% daune. Mesajul se ascunde la scufundare, victorie sau revenire în port.
+
 ## Verificarea unei expediții
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.

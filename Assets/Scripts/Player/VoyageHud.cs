@@ -20,6 +20,11 @@ public sealed class VoyageHud : MonoBehaviour
     private int level = -1, recovery = int.MinValue, xp = -1, target = -1;
     private float health = -1, remaining, hold;
     private Texture2D glass;
+    private RectTransform notice;
+    private CanvasGroup noticeGroup;
+    private Text heading, combat, hull, mastery;
+    private Camera view;
+    private float noticeStart;
 
     private void Start()
     {
@@ -88,6 +93,85 @@ public sealed class VoyageHud : MonoBehaviour
         Style(warning, 46, true);
         foreach (var boss in root.parent.GetComponentsInChildren<BossHealthBar>(true))
             StyleBoss(boss);
+        player.LevelGained += ShowBonuses;
+    }
+
+    private void BuildNotice()
+    {
+        notice = new GameObject("Level bonuses", typeof(RectTransform), typeof(CanvasGroup))
+            .GetComponent<RectTransform>();
+        Center(notice, player.levelText.canvas.rootCanvas.transform);
+        notice.sizeDelta = new Vector2(510, 160);
+        noticeGroup = notice.GetComponent<CanvasGroup>();
+        noticeGroup.blocksRaycasts = noticeGroup.interactable = false;
+        var gold = new Color32(255, 220, 86, 255);
+        heading = Caption(notice, "Level", 0, 52, 248, 56, 42, true);
+        heading.color = gold;
+        heading.font = pixelFont;
+        combat = Caption(notice, "Weapons", 0, 7, 495, 42, 32, true);
+        hull = Caption(notice, "Health", 0, -30, 495, 42, 31, true);
+        hull.color = new Color32(159, 255, 189, 255);
+        mastery = Caption(notice, "Primary", 0, -68, 495, 42, 31, true);
+        mastery.color = gold;
+        foreach (var label in new[] { combat, hull, mastery })
+            label.GetComponent<Outline>().effectDistance = new Vector2(2, -2);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Block(notice, "Rule", side * 155, 52, 60, 3, gold);
+            Block(notice, "Diamond", side * 191, 52, 10, 10, gold)
+                .rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        }
+    }
+
+    private void ShowBonuses(LevelBonuses.Summary gain)
+    {
+        if (!isActiveAndEnabled) return;
+        if (!notice) BuildNotice();
+        view = Camera.main;
+        heading.text = $"LEVEL {player.currentLevel}";
+        combat.text = $"+{gain.Levels * LevelBonuses.DamagePercent}% Damage    +{gain.Levels * LevelBonuses.RatePercent}% Fire Rate";
+        string capacity = gain.ExtraHealth > 0 ? $"+{gain.ExtraHealth} Max HP" : "";
+        string heal = gain.Restored > 0 ? $"+{gain.Restored} HP" : "";
+        hull.text = (capacity + "    " + heal).Trim();
+        string weapon = gain.Weapon switch
+        {
+            ShipStat.HandCannonDamage => "Hand Cannon",
+            ShipStat.DoubleCannonDamage => "Side Cannons",
+            ShipStat.BarrelDamage => "Barrel",
+            _ => null
+        };
+        mastery.text = weapon == null ? "" : $"+{gain.PrimaryDamage}% {weapon} Damage";
+        mastery.rectTransform.anchoredPosition = new Vector2(0, hull.text.Length == 0 ? -30 : -68);
+        noticeStart = Time.time;
+        notice.gameObject.SetActive(true);
+        UpdateNotice();
+    }
+
+    private void UpdateNotice()
+    {
+        float age = Time.time - noticeStart;
+        if (!view || age >= 2.4f || !player.playerStats.InVoyage || player.playerStats.currentHealth <= 0 ||
+            (PlayerHealth.Instance && PlayerHealth.Instance.HasWon))
+        {
+            notice.gameObject.SetActive(false);
+            return;
+        }
+
+        var canvas = (RectTransform)notice.parent;
+        Vector3 point = view.WorldToViewportPoint(player.transform.position);
+        float rise = Mathf.SmoothStep(0, 1, age / .32f);
+        // Keep the last line above the expanding gold ring, even on milestone levels.
+        float offset = string.IsNullOrEmpty(mastery.text) ? 268 : 332;
+        float y = (point.y - .5f) * canvas.rect.height + offset + 28 * rise + 12 * age;
+        float limit = Mathf.Max(0, canvas.rect.height * .5f - 94);
+        notice.anchoredPosition = new Vector2((point.x - .5f) * canvas.rect.width, Mathf.Min(y, limit));
+        notice.localScale = Vector3.one * Mathf.Lerp(.86f, 1, rise);
+        noticeGroup.alpha = Mathf.Clamp01(.4f + age * 6) * Mathf.SmoothStep(1, 0, (age - 1.85f) / .55f);
+    }
+
+    private void OnDisable()
+    {
+        if (notice) notice.gameObject.SetActive(false);
     }
 
     private void StyleBoss(BossHealthBar boss)
@@ -182,6 +266,7 @@ public sealed class VoyageHud : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (notice && notice.gameObject.activeSelf) UpdateNotice();
         if (level != player.currentLevel)
         {
             level = player.currentLevel;
@@ -216,6 +301,8 @@ public sealed class VoyageHud : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (player) player.LevelGained -= ShowBonuses;
+        if (notice) Destroy(notice.gameObject);
         Destroy(glass);
     }
 }

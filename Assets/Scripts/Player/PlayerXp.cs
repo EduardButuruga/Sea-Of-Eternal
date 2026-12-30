@@ -13,7 +13,8 @@ public class PlayerXp : MonoBehaviour
 
     public AudioSource audioSource; // Componenta AudioSource
     public AudioClip shootSound; // Sunetul de împușcare
-    private bool burstPending;
+    public event System.Action<LevelBonuses.Summary> LevelGained;
+    private LevelBonuses.Summary pending;
 
     void Start()
     {
@@ -42,11 +43,10 @@ public class PlayerXp : MonoBehaviour
             currentXP -= xpToNextLevel;
             currentLevel++;
             xpToNextLevel = ExperienceCurve.RequiredForNextLevel(currentLevel);
-            LevelBonuses.Apply(playerStats, currentLevel, currentLevel % 5 == 0 ? PrimaryWeapon() : null);
-            burstPending = true;
+            LevelBonuses.Apply(playerStats, currentLevel, currentLevel % 5 == 0 ? PrimaryWeapon() : null, ref pending);
         }
 
-        if (burstPending) levelText.text = $"Lv. {currentLevel}";
+        if (pending.Levels > 0) levelText.text = $"Lv. {currentLevel}";
         UpdateXPUI();
     }
 
@@ -65,8 +65,9 @@ public class PlayerXp : MonoBehaviour
     // Multiple kills in one frame share one burst and sound.
     private void LateUpdate()
     {
-        if (!burstPending) return;
-        burstPending = false;
+        if (pending.Levels == 0) return;
+        var summary = pending;
+        pending = default;
         if (CannonballEffects.Current && TryGetComponent(out SpriteRenderer hull))
             CannonballEffects.Current.LevelBurst(hull);
 
@@ -76,6 +77,7 @@ public class PlayerXp : MonoBehaviour
         {
             audioSource.PlayOneShot(shootSound);
         }
+        LevelGained?.Invoke(summary);
     }
 
     private void UpdateXPUI()
@@ -85,7 +87,7 @@ public class PlayerXp : MonoBehaviour
 
     public void ResetLevel()
     {
-        burstPending = false;
+        pending = default;
         currentXP = 0;
         currentLevel = 1;
         xpToNextLevel = ExperienceCurve.FirstThreshold;

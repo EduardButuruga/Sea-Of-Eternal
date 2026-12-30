@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 4/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. În etapa 05 rămâne de afișat textul bonusurilor lângă navă. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, curba de experiență, bonusurile automate și explozia aurie.
+**Progres: 5/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează introducerea monedei Souls în etapa 06. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, curba de experiență, bonusurile automate și afișarea lor lângă navă.
 
 ## Experiența urmărită
 
@@ -21,7 +21,7 @@
 - [x] **02. Separarea statisticilor.** Delimitează baza permanentă, bonusurile expediției, echipamentele și efectele temporare. Păstrează valorile actuale în această etapă.
 - [x] **03. Curba de experiență.** Simulează câștigurile din 30 de valuri, inclusiv XP în exces, și calibrează progresia pentru aproximativ 25–35 de niveluri.
 - [x] **04. Niveluri automate.** Aplică bonusurile fără pauză sau selecție de cărți. Procesează toate pragurile depășite la o singură recompensă. Redă o singură explozie aurie și un singur sunet pentru nivelurile câștigate în același cadru.
-- [ ] **05. Feedback la nivel nou.** Afișează discret bonusurile lângă navă și sincronizează sunetul, efectele și bara XP.
+- [x] **05. Feedback la nivel nou.** Afișează discret bonusurile lângă navă și sincronizează sunetul, efectele și bara XP.
 
 ## Faza 2 — Economia și portul
 

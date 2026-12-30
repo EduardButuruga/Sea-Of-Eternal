@@ -58,4 +58,21 @@ public class LevelBonusesTests
         Assert.AreEqual(10, stats.HandCannonDamage);
         Assert.AreEqual(50, stats.BarrelDamage);
     }
+
+    [Test]
+    public void SummaryCombinesLevelsAndReportsOnlyActualHealing()
+    {
+        stats.currentHealth = 49;
+        var gain = new LevelBonuses.Summary();
+        LevelBonuses.Apply(stats, 2, null, ref gain);
+        Assert.AreEqual(2, gain.Restored);
+        Assert.IsNull(gain.Weapon);
+        for (int level = 3; level <= 5; level++)
+            LevelBonuses.Apply(stats, level, ShipStat.HandCannonDamage, ref gain);
+        Assert.AreEqual(4, gain.Levels);
+        Assert.AreEqual(4, gain.ExtraHealth);
+        Assert.AreEqual(5, gain.Restored);
+        Assert.AreEqual(ShipStat.HandCannonDamage, gain.Weapon);
+        Assert.AreEqual(5, gain.PrimaryDamage);
+    }
 }
