@@ -76,14 +76,14 @@ Shader "Sea/Harbor"
                 {
                     float flicker = seaNoise(p*.9 + t*2);
                     s.rgb *= float3(.88,.92,1.04);
-                    s.rgb += amber*flame*(.66+.48*flicker+.17*sin(t*3+p.x*2));
+                    s.rgb += amber*flame*(.38+.31*flicker+.12*sin(t*3+p.x*2));
                 }
                 else
                 {
                     float grain = seaNoise(p*float2(2,38));
                     float wet = seaNoise(p*float2(.92,2.1)+grain*.23);
                     float luma = dot(s.rgb,float3(.21,.72,.07));
-                    float3 wood = lerp(s.rgb,luma.xxx,.14)*float3(.77,.85,1.03);
+                    float3 wood = lerp(s.rgb,luma.xxx,.08)*float3(.91,.91,1.02);
                     wood *= grain > .58 ? 1.08 : .96;
                     wood += float3(.045,.085,.12)*step(.61,wet)*step(.45,grain);
                     float light = 0;

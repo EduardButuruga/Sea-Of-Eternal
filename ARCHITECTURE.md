@@ -66,6 +66,8 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 ## Portul
 
+Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru mal și 64×64 pentru fiecare clădire de pe ponton. Desenele sunt scalate cu filtrare Point la dimensiunile texturilor existente pentru a păstra scara din scenă. Verifică rozeta de la pasarelă, luminile, steagul și copertinele cu atelierele blocate și deblocate.
+
 `HarborLighting` plasează farul și piața din `Assets/Buildings/Waterfront.png` pe plajă, cu pasarela peste marginea vestică a pontonului. Extinderea pe uscat păstrează conturul navigabil existent. La schimbarea imaginii verifică îmbinarea pasarelei și pozițiile luminilor de la far și piață.
 
 `Assets/Buildings/HarborFrame.cs` generează două modele 3D pentru pereți laterali, acoperișuri și trepte. Căpitănia folosește sprite-ul Stats, iar cele patru ateliere împart același model. Fiecare model este copilul clădirii sale și se activează odată cu aceasta.

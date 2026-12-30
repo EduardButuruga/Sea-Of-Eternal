@@ -22,20 +22,20 @@ internal sealed class HarborDetails
         switch (building.sprite.name)
         {
             case "Stats":
-                Cloth(building, "Pennant", new(.52f, .866f, .26f, .134f), .18f);
+                Cloth(building, "Pennant", new(.516f, .86f, .29f, .14f), .18f);
                 Smoke(building, .81f, .89f);
                 break;
             case "CasaButoi":
-                Cloth(building, "Shop awning", new(.074f, .26f, .29f, .137f), -.13f);
+                Cloth(building, "Shop awning", new(.0625f, .25f, .32f, .125f), -.13f);
                 Smoke(building, .78f, .97f);
                 break;
             case "CasaDubluTunuri":
-                Cloth(building, "Gunport curtains", new(.13f, .23f, .61f, .13f), -.11f);
-                Smoke(building, .72f, .96f);
-                Smoke(building, .79f, .97f);
+                Cloth(building, "Gunport curtains", new(.1875f, .25f, .625f, .125f), -.11f);
+                Smoke(building, .70f, .95f);
+                Smoke(building, .844f, .97f);
                 break;
             case "CasaHarpon":
-                Smoke(building, .77f, .94f);
+                Smoke(building, .78f, .94f);
                 break;
             case "CasaTun":
                 Smoke(building, .79f, .94f);
@@ -50,7 +50,7 @@ internal sealed class HarborDetails
         Slice(shore, "Gangway", new(0, .38f, 1, .14f), 0);
         var cottage = Slice(shore, "Lighthouse cottage", new(0, .52f, 1, .48f), 0);
         shore.enabled = false;
-        Cloth(market, "Market awning", new(.29f, .11f, .43f, .109f), -.135f);
+        Cloth(market, "Market awning", new(.29f, .16f, .44f, .059f), -.135f);
         Smoke(cottage, .49f, .90f);
     }
 
