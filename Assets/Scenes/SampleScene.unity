@@ -16637,6 +16637,7 @@ GameObject:
   - component: {fileID: 565056952}
   - component: {fileID: 565056955}
   - component: {fileID: 565056961}
+  - component: {fileID: 565056962}
   - component: {fileID: 565056956}
   - component: {fileID: 565056954}
   - component: {fileID: 565056957}
@@ -17075,6 +17076,20 @@ MonoBehaviour:
   startWaves: {fileID: 405981615}
   port: {fileID: 271934193}
   cannonController: {fileID: 2076924727}
+--- !u!114 &565056962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 565056943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5de510d27adb45638a59328f2db04ae9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  sailShader: {fileID: 4800000, guid: 8ca437cce20f442b94dbdf6367e61722, type: 3}
+  cannon: {fileID: 2076924726}
 --- !u!114 &565056961
 MonoBehaviour:
   m_ObjectHideFlags: 0

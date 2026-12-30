@@ -10,7 +10,9 @@ La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile s
 
 Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Păstrează dimensiunile, pivotul și referințele celor opt direcții la actualizarea graficii.
 
-WaterContact de pe Player folosește contururile locale ale pontonului și navei pentru spumă și stropi. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `BreakWaves` din `Assets/Water/WaterContact.cs`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
+`Assets/Scripts/Movement/ShipMotion.cs` păstrează Animator și coliziunile pe Player. Un obiect vizual separat se leagănă în jurul liniei de plutire și urmărește tunul. `Assets/Water/WindCanvas.shader` curbează suprafața pânzei pe o grilă, folosind coordonatele vergii și marginii inferioare definite în SetView pentru fiecare orientare. Sprite-urile folosesc textura întreagă, fără atlas.
+
+WaterContact de pe Player folosește contururile locale ale pontonului și navei pentru spumă și stropi. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `ShipMotion.WavePhase`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
 
 ## Portul
 

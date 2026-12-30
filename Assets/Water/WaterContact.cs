@@ -41,6 +41,7 @@ public sealed class WaterContact : MonoBehaviour
 
     private SpriteRenderer ship;
     private Rigidbody2D body;
+    private ShipMotion motion;
     private Sprite lastSprite;
     private Vector2[] hull;
     private float mirror;
@@ -52,6 +53,7 @@ public sealed class WaterContact : MonoBehaviour
     {
         ship = GetComponent<SpriteRenderer>();
         body = GetComponent<Rigidbody2D>();
+        motion = GetComponent<ShipMotion>();
         random = new Unity.Mathematics.Random(9427);
         if (!pier || !particleShader || !particleShader.isSupported) return;
         material = new Material(particleShader);
@@ -121,11 +123,14 @@ public sealed class WaterContact : MonoBehaviour
     {
         float t = Time.time;
         float dt = Mathf.Min(.08f, Time.deltaTime);
+        bool movingHull = outline == hull && motion;
         Vector2 a = outline[^1];
         a.x *= flip;
+        if (movingHull) a = motion.ContactPoint(a) - center;
         foreach (Vector2 vertex in outline)
         {
             Vector2 b = new Vector2(vertex.x * flip, vertex.y);
+            if (movingHull) b = motion.ContactPoint(b) - center;
             Vector2 edge = b - a;
             float length = edge.magnitude;
             Vector2 tangent = edge / length;
@@ -137,8 +142,7 @@ public sealed class WaterContact : MonoBehaviour
             {
                 Vector2 p = center + a + tangent * ((i + .5f) * span);
                 // Match the primary wave in Swells.shader, even while the ship is moored.
-                float phase = .62f*p.x + 1.19f*p.y - 1.65f*t
-                    + .54f*Mathf.Sin(.83f*p.x - .47f*p.y + .46f*t);
+                float phase = ShipMotion.WavePhase(p,t);
                 float crest = Mathf.SmoothStep(0, 1, (Mathf.Sin(phase) - .42f) / .58f);
                 float impact = Mathf.Clamp01(crest * .85f + bow);
                 float count = (16 + 181*impact) * span * dt;
