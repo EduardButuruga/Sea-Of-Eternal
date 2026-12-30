@@ -7,20 +7,21 @@ public sealed class VoyagePanels : MonoBehaviour
     private class Stat
     {
         public string label;
+        public Emoji emoji;
         public Text value;
     }
 
     private enum Emoji
     {
         Damage, AttackSpeed, ShotSpeed, CriticalChance, CriticalDamage, ShotsPerSide,
-        BlastRadius, Cooldown, LaunchSpeed, ReturnSpeed, Range, Luck, Armor, Regeneration, MaxHealth, MoveSpeed
+        BlastRadius, Cooldown, LaunchSpeed, ReturnSpeed, Range, Luck, Armor, Regeneration, MaxHealth, MoveSpeed,
+        XpMultiplier, DamageMultiplier, PickupRadius, Health
     }
 
     [System.Serializable]
     private class Upgrade
     {
         public int row;
-        public Emoji emoji;
         public Button button;
         public Text caption, cost;
         [System.NonSerialized] public Text current;
@@ -72,6 +73,15 @@ public sealed class VoyagePanels : MonoBehaviour
         BuildArmory();
     }
 
+    private void DrawEmoji(Transform parent, Emoji symbol, float x, float y)
+    {
+        var image = New<RawImage>(parent, "Stat emoji");
+        image.texture = upgradeEmoji;
+        float cell = (float)upgradeEmoji.height / upgradeEmoji.width;
+        image.uvRect = new Rect((int)symbol * cell, 0, cell, 1);
+        Place(image.rectTransform, x, y, 48, 48);
+    }
+
     private void BuildStats(Panel panel)
     {
         var key = panel.shortcut;
@@ -96,20 +106,21 @@ public sealed class VoyagePanels : MonoBehaviour
             Place(image.rectTransform, 0, 0, 82, 82);
         }
 
-        int height = 112 + panel.rows.Length * 36;
-        float center = Mathf.Min(y, -175 - height * .5f);
+        int height = 114 + panel.rows.Length * 54;
+        float center = Mathf.Clamp(y, -800 + height * .5f, -175 - height * .5f);
         var sheet = panel.stats;
-        Place(sheet.rectTransform, 331, center, 412, height, Vector2.up);
+        Place(sheet.rectTransform, 360, center, 470, height, Vector2.up);
         Frame(sheet, .83f);
         float top = height * .5f;
-        Print(panel.heading, panel.title + " stats", 0, top - 45, 332, 48, 36, RedInk);
-        Rule(sheet.transform, top - 73, 332);
+        Print(panel.heading, panel.title + " stats", 0, top - 45, 380, 48, 36, RedInk);
+        Rule(sheet.transform, top - 73, 380);
         for (int i = 0; i < panel.rows.Length; i++)
         {
             var stat = panel.rows[i];
-            float line = top - 98 - i * 36;
-            Label(sheet.transform, stat.label, -53, line, 226, 36, 27, Ink, TextAnchor.MiddleLeft);
-            Print(stat.value, stat.value.text, 114, line, 104, 36, 28, GreenInk, TextAnchor.MiddleRight);
+            float line = top - 105 - i * 54;
+            DrawEmoji(sheet.transform, stat.emoji, -170, line);
+            Label(sheet.transform, stat.label, -19, line, 232, 36, 27, Ink, TextAnchor.MiddleLeft);
+            Print(stat.value, stat.value.text, 147, line, 100, 36, 28, GreenInk, TextAnchor.MiddleRight);
         }
     }
 
@@ -202,11 +213,9 @@ public sealed class VoyagePanels : MonoBehaviour
             var item = panel.upgrades[i];
             var row = item.button.transform;
             ButtonStyle(item.button, 0, top - 207 - i * 76, 694, 70);
-            var emoji = New<RawImage>(row, "Upgrade emoji");
-            emoji.texture = upgradeEmoji;
-            emoji.uvRect = new Rect((int)item.emoji / 16f, 0, 1f / 16f, 1);
-            Place(emoji.rectTransform, -293, 0, 40, 40);
-            Print(item.caption, panel.rows[item.row].label, -134, 0, 260, 50, 33, Ink, TextAnchor.MiddleLeft);
+            var stat = panel.rows[item.row];
+            DrawEmoji(row, stat.emoji, -293, 0);
+            Print(item.caption, stat.label, -131, 0, 254, 50, 33, Ink, TextAnchor.MiddleLeft);
             item.current = Label(row, "", 77, 0, 147, 48, 34, GreenInk);
             Print(item.cost, item.cost.text, 266, 0, 111, 48, 32, Ink);
             item.cost.GetComponentInChildren<Image>(true).enabled = false;

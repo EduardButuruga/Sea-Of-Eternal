@@ -12,3 +12,8 @@ TextureImporter:
   nPOTScale: 0
   alphaIsTransparency: 1
   textureType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    textureCompression: 0

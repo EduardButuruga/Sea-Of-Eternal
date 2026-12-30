@@ -34231,38 +34231,38 @@ MonoBehaviour:
     close: {fileID: 338005586}
     rows:
     - label: Damage
+      emoji: 0
       value: {fileID: 2049556284}
     - label: Attack speed
+      emoji: 1
       value: {fileID: 812636332}
     - label: Shot speed
+      emoji: 2
       value: {fileID: 1637767205}
     - label: Critical chance
+      emoji: 3
       value: {fileID: 694950676}
     - label: Critical damage
+      emoji: 4
       value: {fileID: 1931266678}
     upgrades:
     - row: 0
-      emoji: 0
       button: {fileID: 546237450}
       caption: {fileID: 1645160747}
       cost: {fileID: 1129879645}
     - row: 1
-      emoji: 1
       button: {fileID: 2065266045}
       caption: {fileID: 1798337881}
       cost: {fileID: 297685347}
     - row: 2
-      emoji: 2
       button: {fileID: 38320597}
       caption: {fileID: 764514265}
       cost: {fileID: 1947458504}
     - row: 3
-      emoji: 3
       button: {fileID: 159980273}
       caption: {fileID: 1070072039}
       cost: {fileID: 1235738952}
     - row: 4
-      emoji: 4
       button: {fileID: 42697624}
       caption: {fileID: 1632440177}
       cost: {fileID: 348816531}
@@ -34278,45 +34278,45 @@ MonoBehaviour:
     close: {fileID: 2082525483}
     rows:
     - label: Damage
+      emoji: 0
       value: {fileID: 441892503}
     - label: Attack speed
+      emoji: 1
       value: {fileID: 1167132707}
     - label: Shot speed
+      emoji: 2
       value: {fileID: 1482925692}
     - label: Critical chance
+      emoji: 3
       value: {fileID: 2112978247}
     - label: Critical damage
+      emoji: 4
       value: {fileID: 304723507}
     - label: Shots per side
+      emoji: 5
       value: {fileID: 1694442002}
     upgrades:
     - row: 0
-      emoji: 0
       button: {fileID: 1300432728}
       caption: {fileID: 1215617928}
       cost: {fileID: 38427281}
     - row: 1
-      emoji: 1
       button: {fileID: 1787686907}
       caption: {fileID: 10050999}
       cost: {fileID: 998027141}
     - row: 3
-      emoji: 3
       button: {fileID: 417219589}
       caption: {fileID: 847330292}
       cost: {fileID: 16238713}
     - row: 4
-      emoji: 4
       button: {fileID: 156529727}
       caption: {fileID: 1484605246}
       cost: {fileID: 1573179023}
     - row: 2
-      emoji: 2
       button: {fileID: 553525472}
       caption: {fileID: 1224310224}
       cost: {fileID: 1292437177}
     - row: 5
-      emoji: 5
       button: {fileID: 1198869999}
       caption: {fileID: 1339558776}
       cost: {fileID: 459741178}
@@ -34332,24 +34332,24 @@ MonoBehaviour:
     close: {fileID: 684084908}
     rows:
     - label: Damage
+      emoji: 0
       value: {fileID: 1661044434}
     - label: Blast radius
+      emoji: 6
       value: {fileID: 1902176267}
     - label: Cooldown
+      emoji: 7
       value: {fileID: 128990265}
     upgrades:
     - row: 0
-      emoji: 0
       button: {fileID: 1957498217}
       caption: {fileID: 267581760}
       cost: {fileID: 1604537635}
     - row: 1
-      emoji: 6
       button: {fileID: 539718120}
       caption: {fileID: 988388349}
       cost: {fileID: 1278445127}
     - row: 2
-      emoji: 7
       button: {fileID: 1734435521}
       caption: {fileID: 1918230538}
       cost: {fileID: 880686863}
@@ -34365,24 +34365,24 @@ MonoBehaviour:
     close: {fileID: 1083288696}
     rows:
     - label: Launch speed
+      emoji: 8
       value: {fileID: 1886143467}
     - label: Return speed
+      emoji: 9
       value: {fileID: 1329013309}
     - label: Range
+      emoji: 10
       value: {fileID: 535239305}
     upgrades:
     - row: 0
-      emoji: 8
       button: {fileID: 342077783}
       caption: {fileID: 1081451214}
       cost: {fileID: 781770898}
     - row: 1
-      emoji: 9
       button: {fileID: 294168912}
       caption: {fileID: 1542593780}
       cost: {fileID: 1650564173}
     - row: 2
-      emoji: 10
       button: {fileID: 2021749612}
       caption: {fileID: 139813034}
       cost: {fileID: 118820762}
@@ -34396,46 +34396,50 @@ MonoBehaviour:
     close: {fileID: 1918819962}
     rows:
     - label: Luck
+      emoji: 11
       value: {fileID: 1561677053}
     - label: Armor
+      emoji: 12
       value: {fileID: 1695828818}
     - label: Regeneration
+      emoji: 13
       value: {fileID: 1530810878}
     - label: XP multiplier
+      emoji: 16
       value: {fileID: 660310306}
     - label: Damage multiplier
+      emoji: 17
       value: {fileID: 2028476968}
     - label: Pickup radius
+      emoji: 18
       value: {fileID: 1270785353}
     - label: Max health
+      emoji: 14
       value: {fileID: 1681069389}
     - label: Health
+      emoji: 19
       value: {fileID: 699320410}
     - label: Move speed
+      emoji: 15
       value: {fileID: 813440160}
     upgrades:
     - row: 0
-      emoji: 11
       button: {fileID: 357123205}
       caption: {fileID: 1640317228}
       cost: {fileID: 592668193}
     - row: 1
-      emoji: 12
       button: {fileID: 1266147826}
       caption: {fileID: 199829434}
       cost: {fileID: 976933838}
     - row: 2
-      emoji: 13
       button: {fileID: 2065135918}
       caption: {fileID: 1777008932}
       cost: {fileID: 387641839}
     - row: 6
-      emoji: 14
       button: {fileID: 683105066}
       caption: {fileID: 1898046915}
       cost: {fileID: 515110238}
     - row: 8
-      emoji: 15
       button: {fileID: 1857486628}
       caption: {fileID: 220663557}
       cost: {fileID: 759715511}
