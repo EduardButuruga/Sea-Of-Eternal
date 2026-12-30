@@ -60,7 +60,7 @@ La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pe
 
 MenuTheme aplică în SampleScene rama VoyageFrame, fontul pixel art și pictogramele din MenuSymbols pe controalele existente. Procentele de volum urmăresc pozițiile normalizate ale glisoarelor. MenuSeascape afișează sigla și animă fundalul folosind timpul real, inclusiv în pauză. Verifică lizibilitatea în 16:9 și 21:9, revenirea din opțiuni și confirmările după salvare și încărcare.
 
-Menu.Start conectează butoanele din meniul principal, pauză și opțiuni la MenuClick. CoinManager.AddCoin redă PortUpgrade când o achiziție scade soldul. Verifică dacă o încercare fără fonduri rămâne silențioasă.
+Menu.Start conectează butoanele din meniul principal, pauză și opțiuni la MenuClick. CoinManager.TrySpendInPort redă PortUpgrade după o plată reușită în port. Verifică dacă o încercare fără fonduri rămâne silențioasă.
 
 La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pentru text, cât și pentru sunetul din `Assets/Music/Resources/Voyage`. Testează CardCommon, CardRare, CardEpic, CardLegendary și CardDemonic cu jocul în pauză. Cărțile cu numele intern `demonic` au sunet propriu chiar dacă raritatea serializată este Legendary. Efectele de selecție cresc în intensitate și durată, de la lovitura scurtă de lemn până la lanțuri și un impact grav. Confirmarea nu repetă sunetul.
 
@@ -104,11 +104,17 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 
 ## Soldul Souls din port
 
-[CoinManager](Assets/Scripts/Currency/CoinManager.cs) păstrează un [SoulWallet](Assets/Scripts/Currency/SoulWallet.cs) separat de monede. Folosește `Souls.TryCredit(amount)` la acordare și `Souls.TrySpend(cost)` înainte de a livra o achiziție. Ambele refuză valori nepozitive. O creditare peste limita numerică sau o plată fără fonduri lasă soldul intact. Niciuna nu schimbă `Run.Coins`.
+[CoinManager](Assets/Scripts/Currency/CoinManager.cs) păstrează un [SoulWallet](Assets/Scripts/Currency/SoulWallet.cs) separat de monede. Folosește `Souls.TryCredit(amount)` la acordare și `Souls.TrySpend(cost)` înainte de a livra o achiziție. Ambele refuză valori nepozitive. O creditare peste limita numerică sau o plată fără fonduri lasă soldul intact. Niciuna nu schimbă `Run.Gold.Earned`.
 
-În port, [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează soldul Souls lângă aur. Verifică ascunderea la plecare și reapariția după scufundare sau victorie. În etapa 06, magazinele folosesc încă monedele existente. Recompensele Souls și prețurile noi sunt prevăzute în etapele 08 și 09 din [plan](PLAN.md).
+În port, [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează soldul Souls lângă monedele vechi. Verifică ascunderea la plecare și reapariția după scufundare sau victorie. Până la trecerea magazinelor la Souls, plățile din port folosesc exclusiv soldul vechi, prin `CoinManager.TrySpendInPort`. Recompensele Souls și prețurile noi sunt prevăzute în etapele 08 și 09 din [plan](PLAN.md).
 
 [SaveLoadManager](Assets/Scripts/Save/SaveLoadManager.cs) scrie separat câmpurile `Coins` și `Souls` din [GameData](Assets/Scripts/Save/GameData.cs) la salvarea manuală. Un profil nou sau o salvare fără câmpul `Souls` pornește cu zero Souls. Încărcarea înlocuiește soldul și tratează valorile negative ca zero. Verifică încărcarea repetată a aceleiași copii și păstrarea aurului, a prețurilor salvate și a deblocărilor. [Testele Edit Mode](Assets/Editor/SoulWalletTests.cs) acoperă formatul anterior și limitele tranzacțiilor.
+
+## Aurul expediției
+
+La plecare, [WaveManager](Assets/Scripts/Wave/WaveManager.cs) creează un [VoyageGold](Assets/Scripts/Currency/VoyageGold.cs) cu sold zero în `Run.Gold`. Pe mare, contorul din dreapta sus arată `Balance`. În port arată din nou `PortCoins`, valoarea păstrată în câmpul vechi `Coins`. Aurul expediției nu se scrie în salvare și nu se convertește în Souls. Fiecare [Coin](Assets/Scripts/Currency/Coin.cs) aparține expediției în care a apărut și se poate colecta o singură dată. `TrySpend` scade numai soldul disponibil, păstrând totalul câștigat în `Earned`.
+
+La victorie, [PlayerHealth](Assets/Scripts/Player/PlayerHealth.cs) colectează monedele rămase înainte de raport. La scufundare, cele neridicate dispar fără recompensă. [VoyageScreens](Assets/UI/VoyageScreens.cs) citește totalul câștigat și aurul necheltuit la semnalul `VoyageEnded`. Abia după raport, `FinishVoyage` închide soldul și eliberează `Run`. Verifică ambele rezultate, plecarea următoare și salvarea pe mare. [Testele Edit Mode](Assets/Editor/VoyageGoldTests.cs) acoperă plățile, limitele și colectările întârziate.
 
 ## Statistici permanente și bonusuri
 
@@ -207,5 +213,5 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 - În valul 30, Hell Boss are 265.000 HP și viteza 1,85. Verifică bara `HBossBar` la apariție, după o lovitură și după victorie. Ghiulelele produc 200 de daune înainte de armură, minimum 60 după armură.
 - După 45 de secunde de joc, Hell Boss se supraîncălzește o singură dată. Nava devine portocalie, fiecare tun trece de la 0,7 la 0,98 salve pe secundă, iar bossul primește de 2,5 ori mai multe daune inclusiv de la butoaie.
 - Cele două nave de întărire trebuie să apară în puncte distincte și să dispară la distrugerea bossului. Verifică acordarea celor 5.000 XP de bază și a bonusului de experiență.
-- După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică toate cele 12 valori din rezumat, inclusiv monedele ultimului șef, soldul total separat, pauza și absența unui val 31. După revenirea în port, verifică și o scufundare pentru a confirma că pergamentul revine în RespawnUI.
-- Butonul Return to Port păstrează monedele și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.
+- După eliminarea ultimului inamic și închiderea eventualei selecții de cărți, `WaveManager` oprește expediția la valul 30. `PlayerHealth.CompleteVoyage` colectează monedele rămase o singură dată și afișează `VictoryUI`. Verifică toate cele 12 valori din rezumat, inclusiv aurul ultimului șef, soldul necheltuit separat, pauza și absența unui val 31. După revenirea în port, verifică și o scufundare pentru a confirma că pergamentul revine în RespawnUI.
+- Butonul Return to Port păstrează Souls, soldul vechi din port și îmbunătățirile permanente, resetează nivelul și bonusurile temporare, apoi permite pornirea unei expediții noi din valul 1.

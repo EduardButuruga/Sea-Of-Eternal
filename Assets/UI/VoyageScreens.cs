@@ -72,7 +72,7 @@ public sealed class VoyageScreens
         duration = Metric(sheet, "Time at sea", -324);
         wave = Metric(sheet, "Wave", -108);
         level = Metric(sheet, "Level", 108);
-        coins = Metric(sheet, "Coins collected", 324);
+        coins = Metric(sheet, "Gold earned", 324);
         Rule(sheet, 76);
 
         experience = Row(sheet, "XP earned", -224, 29);
@@ -144,9 +144,12 @@ public sealed class VoyageScreens
         sheet.SetParent(player.HasWon ? victoryPanel.transform : deathPanel.transform, false);
         sheet.SetAsFirstSibling();
         var waves = WaveManager.Instance;
-        if (player.HasWon)
-            victorySummary.text = $"Hell Boss defeated   •   {waves.waves.Count} waves cleared   •   Balance: {CoinManager.instance.coins} coins";
         var run = waves.Run;
+        int unspent = run?.Gold.Balance ?? 0;
+        if (player.HasWon)
+            victorySummary.text = $"Hell Boss defeated   •   {waves.waves.Count} waves cleared   •   Unspent Gold: {unspent}";
+        else
+            tip.text = $"Unspent Gold: {unspent}   •   Gold resets after each voyage.";
         var stats = player.playerStats;
         int seconds = run?.Seconds ?? 0;
         duration.text = seconds >= 3600
@@ -154,7 +157,7 @@ public sealed class VoyageScreens
             : $"{seconds / 60:00}:{seconds % 60:00}";
         wave.text = (run == null ? 0 : waves.currentWave + 1).ToString();
         level.text = player.playerXp.currentLevel.ToString();
-        coins.text = (run?.Coins ?? 0).ToString();
+        coins.text = (run?.Gold.Earned ?? 0).ToString();
         experience.text = (run?.Experience ?? 0).ToString();
         cards.text = (run?.Cards ?? 0).ToString();
         healthLost.text = (run?.HealthLost ?? 0).ToString();

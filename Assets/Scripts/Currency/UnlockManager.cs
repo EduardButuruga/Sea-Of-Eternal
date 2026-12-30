@@ -44,9 +44,8 @@ public class UnlockManager : MonoBehaviour
 
     void BuyWeapon(Weapon weapon)
     {
-        if (CoinManager.instance.GetCoins() >= weapon.price)
+        if (CoinManager.instance.TrySpendInPort(weapon.price))
         {
-            CoinManager.instance.AddCoin(-weapon.price);
             weapon.weaponImage.color = Color.white;
             weapon.buyButton.gameObject.SetActive(false);
             weapon.priceText.gameObject.SetActive(false);

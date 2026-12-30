@@ -6,8 +6,12 @@ public class CoinManager : MonoBehaviour
     public static CoinManager instance;
     public Text coinText;
     public Text coinText2;
-    public int coins;
+    // Keep the original scene and save value until the port migration.
+    [SerializeField] private int coins;
+    public int PortCoins => coins;
     public SoulWallet Souls { get; } = new();
+    private int shownPort = -1;
+    private int shownBalance = -1;
 
     void Awake()
     {
@@ -21,35 +25,34 @@ public class CoinManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    void Update()
+
+    public bool TrySpendInPort(int cost)
     {
-        UpdateCoinText();
-    }
-    void Start()
-    {     
-        UpdateCoinText();
+        if (cost <= 0 || cost > coins || PlayerHealth.Instance?.playerStats?.InVoyage == true)
+            return false;
+        coins -= cost;
+        VoyageSounds.Current?.Purchase();
+        return true;
     }
 
-    public void AddCoin(int amount)
+    internal void RestorePortCoins(int savedCoins)
     {
-        coins += amount;
-        if (amount > 0 && WaveManager.Instance?.Run is { } run)
-            run.Coins += amount;
-        if (amount < 0) VoyageSounds.Current?.Purchase();
-        UpdateCoinText();
+        coins = savedCoins;
     }
 
-    public int GetCoins()
+    private void LateUpdate()
     {
-        return coins;
-    }
-
-    private void UpdateCoinText()
-    {
-        if (coinText != null)
+        bool atSea = PlayerHealth.Instance?.playerStats?.InVoyage == true;
+        int balance = atSea ? WaveManager.Instance?.Run?.Gold.Balance ?? 0 : coins;
+        if (coinText && shownBalance != balance)
         {
+            shownBalance = balance;
+            coinText.text = "x" + balance;
+        }
+        if (coinText2 && shownPort != coins)
+        {
+            shownPort = coins;
             coinText2.text = "x" + coins;
-            coinText.text = "x" + coins;
         }
     }
 }

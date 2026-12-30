@@ -6,8 +6,15 @@ public class Coin : MonoBehaviour
     public float magnetSpeed = 5f; // Viteza cu care moneda se apropie de jucător
     private bool isBeingAttracted = false; // Dacă moneda este atrasă către jucător
     private bool collected;
+    private VoyageGold gold;
 
     private Rigidbody2D rb;
+
+    private void Awake()
+    {
+        // A delayed pickup must never credit a subsequent expedition.
+        gold = WaveManager.Instance?.Run?.Gold;
+    }
 
     private void Start()
     {
@@ -44,8 +51,8 @@ public class Coin : MonoBehaviour
     {
         if (collected) return;
         collected = true;
-        CoinManager.instance.AddCoin(1);
-        VoyageSounds.Current?.CollectCoin();
+        if (gold != null && gold.TryCredit(1))
+            VoyageSounds.Current?.CollectCoin();
         Destroy(gameObject);
     }
 }

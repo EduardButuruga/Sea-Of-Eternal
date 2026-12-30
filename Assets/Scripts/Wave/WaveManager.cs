@@ -60,13 +60,15 @@ public class WaveManager : MonoBehaviour
     {
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
-        public int Coins, Experience, Cards, HealthLost;
+        public VoyageGold Gold { get; } = new();
+        public int Experience, Cards, HealthLost;
     }
 
     public VoyageTotals Run { get; private set; }
 
     public void StartWaves()
     {
+        if (Run != null) return;
         Run = new VoyageTotals();
         StartCoroutine(SpawnWaves());
     }
@@ -122,11 +124,10 @@ public class WaveManager : MonoBehaviour
             isBossWave = false;
             if (currentWave == waves.Count - 1)
             {
-                // Let the player finish any level-up choice triggered by the last kill.
+                // Wait for gameplay to resume before showing the victory report.
                 while (Time.timeScale == 0f)
                     yield return null;
                 PlayerHealth.Instance.CompleteVoyage();
-                Run = null;
                 yield break;
             }
             currentWave++;
@@ -216,9 +217,15 @@ public class WaveManager : MonoBehaviour
         text.gameObject.SetActive(false);
     }
 
+    public void FinishVoyage()
+    {
+        Run?.Gold.Close();
+        Run = null;
+    }
+
     public void ResetWaves()
     {
-        Run = null;
+        FinishVoyage();
         StopAllCoroutines();
         bossSpawned = false;
         isBossWave = false;

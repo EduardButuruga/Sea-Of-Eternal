@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 6/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează separarea aurului expediției în etapa 07. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia și soldul permanent Souls.
+**Progres: 7/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează recompensele Souls în etapa 08. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -26,7 +26,7 @@
 ## Faza 2 — Economia și portul
 
 - [x] **06. Souls.** Introdu soldul permanent pentru îmbunătățiri și deblocări în port.
-- [ ] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
+- [x] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
 - [ ] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
 - [ ] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
 - [ ] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.

@@ -103,6 +103,8 @@ public class PlayerHealth : MonoBehaviour
     {
         // Capture the final values before resetting waves or waiting for the wreck.
         VoyageEnded?.Invoke(this);
+        foreach (var coin in FindObjectsByType<Coin>())
+            Destroy(coin.gameObject);
         if (Time.timeScale > 0 && TryGetComponent(out ShipMotion motion))
             wreck = motion.SinkPlayer(rb.linearVelocity);
         ClearBarrels();
@@ -161,6 +163,7 @@ public class PlayerHealth : MonoBehaviour
 
         // Include the final drops before WaveManager clears the run.
         VoyageEnded?.Invoke(this);
+        WaveManager.Instance.FinishVoyage();
         victoryUI.SetActive(true);
     }
 

@@ -42,7 +42,7 @@ public class SaveLoadManager : MonoBehaviour
             launchSpeed = permanent.launchSpeed,
             returnSpeed = permanent.returnSpeed,
             maxDistance = permanent.maxDistance,
-            Coins = coinManager.coins,
+            Coins = coinManager.PortCoins,
             Souls = coinManager.Souls.Balance,
             artilleryUpgradesData = new ArtilleryUpgradesData
             {
@@ -122,7 +122,7 @@ public class SaveLoadManager : MonoBehaviour
             playerStats.launchSpeed = gameData.launchSpeed;
             playerStats.returnSpeed = gameData.returnSpeed;
             playerStats.maxDistance = gameData.maxDistance;
-            coinManager.coins = gameData.Coins;
+            coinManager.RestorePortCoins(gameData.Coins);
             coinManager.Souls.Restore(gameData.Souls);
 
             prices.artilleryUpgrades.damagePrice = gameData.artilleryUpgradesData.damagePrice;
