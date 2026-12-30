@@ -48,12 +48,19 @@ internal sealed class HarborDetails
     {
         // Keep the stairs and gangway still between the two independent buildings.
         var market = Slice(shore, "Fish market", new(0, 0, 1, .38f), 0);
-        Slice(shore, "Gangway", new(0, .38f, 1, .14f), 0);
+        var gangway = Slice(shore, "Gangway", new(0, .38f, 1, .14f), 0);
         var cottage = Slice(shore, "Lighthouse cottage", new(0, .52f, 1, .48f), 0);
         shore.enabled = false;
         CastShadow(cottage);
         CastShadow(market);
         Cloth(market, "Market awning", new(.29f, .16f, .44f, .059f), -.135f);
+        var props = new MaterialPropertyBlock();
+        foreach (var section in new[] { cottage, gangway, market })
+        {
+            section.GetPropertyBlock(props);
+            props.SetFloat("_Waterfront", 1);
+            section.SetPropertyBlock(props);
+        }
         Smoke(cottage, .49f, .90f);
     }
 

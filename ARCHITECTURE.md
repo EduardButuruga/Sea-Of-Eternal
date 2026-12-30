@@ -68,7 +68,9 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru mal și 64×64 pentru fiecare clădire de pe ponton. Păstrează libere locurile atelierelor blocate. HarborDetails atașează umbrele clădirilor, iar Harbor.shader le proiectează de la baza fiecărui sprite. Verifică umbrele, steagul și copertinele înainte și după deblocare.
 
-SeaAtmosphere transmite textura `Assets/Buildings/ShoreGarden.png` către TidalSand. Cele patru rânduri de câte patru celule de 128×128 conțin de jos în sus scoici, stânci cu vegetație și două rânduri de palmieri. Distribuția folosește masca țărmului și poziția pontonului pentru a lăsa loc valurilor și clădirilor de pe mal.
+SeaAtmosphere transmite textura `Assets/Buildings/ShoreGarden.png` și vântul către TidalSand și Harbor. Atlasul Point de 2048×1536 conține deasupra benzii inferioare de 384 px câte patru poziții pe trei rânduri, în ordine de la stânga jos. Fiecare poziție de 512×384 conține celule de 128×128 pentru stânci, vegetație și palmieri. Banda inferioară păstrează cele 12 desene ale malului de 144×288 și scoicile din dreapta. Masca țărmului și poziția pontonului lasă loc valurilor și clădirilor.
+
+`foliageFrame` din SeaNoise.cginc folosește timpul jocului, rafalele și faza locală pentru a selecta poziția frunzelor și a umbrelor. Verifică la briză că baza trunchiurilor și umbrele stâncilor rămân fixe, iar cele trei secțiuni ale malului se mișcă sincronizat.
 
 `HarborLighting` plasează farul și piața din `Assets/Buildings/Waterfront.png` pe plajă, cu pasarela peste marginea vestică a pontonului. Extinderea pe uscat păstrează conturul navigabil existent. La schimbarea imaginii verifică îmbinarea pasarelei și pozițiile luminilor de la far și piață.
 

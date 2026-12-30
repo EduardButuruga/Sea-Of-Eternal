@@ -88,6 +88,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
         if (mist) mist.SetVector("_Weather", current);
         if (water) water.SetVector("_Weather", current);
         if (sand) sand.SetVector("_Weather", current);
+        Shader.SetGlobalFloat("_BeachWind", current.y);
     }
 
     private void Update()
@@ -136,7 +137,8 @@ public sealed class SeaAtmosphere : MonoBehaviour
         if (!sandShader || !sandShader.isSupported) return;
         sand = new Material(sandShader);
         sand.SetVector("_Map", map);
-        sand.SetTexture("_Garden", shoreGarden);
+        Shader.SetGlobalTexture("_ShoreGarden", shoreGarden);
+        Shader.SetGlobalFloat("_GardenActive", shoreGarden ? 1f : 0f);
         sand.SetTexture("_Coast", coastMask);
         beaches = coast.GetComponentsInChildren<SpriteRenderer>();
         beachMaterials = new Material[beaches.Length];
@@ -165,6 +167,9 @@ public sealed class SeaAtmosphere : MonoBehaviour
     {
         Shader.SetGlobalVector(VoyageSky, Vector4.zero);
         Shader.SetGlobalTexture("_SeaCoastMask", null);
+        Shader.SetGlobalTexture("_ShoreGarden", null);
+        Shader.SetGlobalFloat("_GardenActive", 0);
+        Shader.SetGlobalFloat("_BeachWind", 0);
         current = conditions[0];
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;

@@ -9,6 +9,19 @@ float seaGust(float t)
     return .5 + .32*sin(t*1.14) + .18*sin(t*2.37+.8);
 }
 
+// Twelve pixel-art poses, ordered from left bend to right bend. Frame 5 is neutral.
+sampler2D _ShoreGarden;
+float _GardenActive;
+float _BeachWind;
+float foliageFrame(float phase)
+{
+    float t = _Time.y;
+    float gust = seaGust(t);
+    float sway = .68*sin(t*2.35+phase) + .32*sin(t*4.9+phase*1.6);
+    float bend = _BeachWind*(.17+.28*gust) + sway*(.28+.28*gust+.25*_BeachWind);
+    return clamp(floor(5.5+5.5*bend),0,11);
+}
+
 float seaHash(float2 p)
 {
     float3 q = frac(p.xyx * float3(.1031,.1030,.0973));

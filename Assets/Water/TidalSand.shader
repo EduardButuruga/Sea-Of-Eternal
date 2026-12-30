@@ -13,19 +13,26 @@ Shader "Sea/TidalSand"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Surf.cginc"
-            sampler2D _MainTex, _Garden;
+            sampler2D _MainTex;
             float4 _PierMap;
 
-            // Four rows of 128px tiles, from shells on the bottom to palms at the top.
-            float4 gardenTile(float2 cell, float row)
+            // Four poses across, three up, above a 384px strip for the village and shells.
+            float4 gardenTile(float2 cell, float row, bool beacon)
             {
                 float column = floor(4*seaHash(floor(cell)+row*7));
-                return tex2D(_Garden,(float2(column,row)+frac(cell))*.25);
+                float frame = foliageFrame(6.28*seaHash(floor(cell)+11));
+                float2 origin = float2(fmod(frame,4)*512,384+floor(frame/4)*384);
+                float2 tile = beacon ? float2(0,2) : float2(column,row-1);
+                float2 pixel = floor(frac(cell)*128)+.5;
+                return tex2D(_ShoreGarden,(origin+tile*128+pixel)/float2(2048,1536));
             }
 
             float3 decorate(float3 sand, float2 p, float shore)
             {
-                float4 shells = gardenTile(p*.25,0);
+                if (_GardenActive == 0) return sand;
+                float shell = floor(4*seaHash(floor(p*.25)));
+                float2 shellTile = float2(14+fmod(shell,2),floor(shell/2));
+                float4 shells = tex2D(_ShoreGarden,(shellTile+frac(p*.25))/float2(16,12));
                 sand = lerp(sand,shells.rgb,shells.a*smoothstep(.64,.79,shore));
 
                 // Anchor the grid just west of the gangway. Reserve the waterfront for the buildings.
@@ -38,11 +45,11 @@ Shader "Sea/TidalSand"
                 float2 center = p + (.5-frac(grid))*4;
                 float depth = tex2Dlod(_Coast,float4((center-_Map.xy)*_Map.zw,0,4)).r;
                 float row = depth > .91 ? 1 + floor(3*seaHash(id+23)) : 1;
-                float4 plants = gardenTile(grid,row);
                 // Keep a single leaning palm and a low rock garden beside the beacon.
-                if (_PierMap.z > 0 && id.x == -1 && id.y == 0)
-                    plants = tex2D(_Garden,(float2(0,3)+frac(grid))*.25);
-                float4 grass = gardenTile(float2(-grid.x,grid.y)+7,1);
+                bool beacon = _PierMap.z > 0 && id.x == -1 && id.y == 0;
+                float4 plants = gardenTile(grid,row,beacon);
+                // Offset instead of mirroring so all projected shadows fall to the right.
+                float4 grass = gardenTile(grid+7,1,false);
                 sand = lerp(sand,grass.rgb,grass.a*smoothstep(.78,.93,shore));
                 return lerp(sand,plants.rgb,plants.a*step(.74,depth)*smoothstep(.66,.79,shore));
             }

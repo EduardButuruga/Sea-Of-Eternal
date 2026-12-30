@@ -20,6 +20,7 @@ Shader "Sea/Harbor"
             float _Wind;
             float4 _Lamps[3];
             float _ShadowHeight;
+            float _Waterfront;
             struct Varyings
             {
                 float4 pos : SV_POSITION;
@@ -80,6 +81,13 @@ Shader "Sea/Harbor"
                     }
                 }
                 float4 s = tex2D(_MainTex,uv);
+                if (_Waterfront > 0 && _GardenActive > 0)
+                {
+                    // The three slices share full-image UVs and one pose across both seams.
+                    float2 pixel = floor(uv*float2(144,288))+.5;
+                    pixel.x += 144*foliageFrame(1.7);
+                    s = tex2D(_ShoreGarden,pixel/float2(2048,1536));
+                }
                 float3 amber = float3(1,.43,.105);
                 float flame = smoothstep(.68,.95,s.r)*smoothstep(.12,.48,s.r-s.b);
                 if (_Facade > .5)
