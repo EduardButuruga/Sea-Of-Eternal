@@ -40,8 +40,6 @@ Pe navele inamice, BossCannon cere de la CannonBlast poziția fiecărui proiecti
 
 În `Assets/Scripts/Weapons/Cannon`, Bullet solicită efectele de la CannonballEffects de pe Main Camera. RoundShot.shader desenează ghiuleaua, cercurile de spumă, stropii și așchiile. Ghiulelele folosesc o grilă de 16 × 16 pixeli în interiorul razei originale, cu un contur întunecat și o bandă luminoasă albastru deschis pentru jucător, aurie pentru lovituri critice sau roșie pentru inamici. Efectul pe bordaj folosește componenta BossCannon de pe rădăcina navei și conturul activ din EnemyColliderManager. Bullet și EnemyBullet emit la expirarea zborului aceleași cercuri, jeturi și picături pixel art, inclusiv după străpungerea unei ținte. O ghiulea oprită în bordaj nu mai declanșează un al doilea impact la expirare.
 
-Bullet și exploziile butoaielor apelează EnemyImpact înainte de aplicarea daunelor. Predator și WindCanvas albesc silueta timp de 85 ms. CannonballEffects emite stropi de sânge pentru creaturi și așchii pentru nave. Timp de 120 ms, componentele de urmărire deplasează inamicul în direcția impactului cu 0,32 unități sau 0,14 pentru șefi. O nouă lovitură înlocuiește impulsul rămas.
-
 La distrugerea unei nave inamice, Die apelează ShipMotion.Sink o singură dată. Shipwreck preia partea vizuală, materialul și grila, fără AI sau coliziuni. Recompensele rămân în logica de viață. Epava încetinește pornind de la viteza măsurată de WaterContact, iar WindCanvas maschează partea scufundată la nivelul valurilor. CannonballEffects menține fumul, lemnul și spuma după dispariția epavei. La final, Shipwreck eliberează grila și materialul.
 
 ## Muzica și sunetele mării
