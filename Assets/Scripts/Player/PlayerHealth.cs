@@ -15,6 +15,8 @@ public class PlayerHealth : MonoBehaviour
 
     public static PlayerHealth Instance { get; private set; }
     private bool isDead;
+    private Shipwreck wreck;
+    private PlayerCtrl controls;
     private bool isInvulnerable;
     public float invulnerabilityDuration = 0.10f; // Durata invulnerabilității în secunde
     public Rigidbody2D rb;
@@ -96,6 +98,8 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        if (Time.timeScale > 0 && TryGetComponent(out ShipMotion motion))
+            wreck = motion.SinkPlayer(rb.linearVelocity);
         ClearBarrels();
         Enemy[] enemies = FindObjectsByType<Enemy>();
         foreach (Enemy enemy in enemies)
@@ -106,8 +110,29 @@ public class PlayerHealth : MonoBehaviour
         rb.angularVelocity = 0f;
         transform.rotation = Quaternion.Euler(0, 0, 0);
         cannonController.OnDeath();
+        WaveManager.Instance.ResetWaves();
+        if (wreck)
+        {
+            controls = GetComponent<PlayerCtrl>();
+            controls.enabled = false;
+            rb.simulated = false;
+            foreach (var projectile in FindObjectsByType<EnemyBullet>())
+                Destroy(projectile.gameObject);
+            StartCoroutine(WaitForWreck());
+            return;
+        }
+        ShowRespawn();
+    }
+
+    private IEnumerator WaitForWreck()
+    {
+        while (wreck) yield return null;
+        ShowRespawn();
+    }
+
+    private void ShowRespawn()
+    {
         Time.timeScale = 0f;
-        WaveManager.Instance.ResetWaves();       
         // Afișează UI de respawn
         if (respawnUI != null)
         {
@@ -146,7 +171,14 @@ public class PlayerHealth : MonoBehaviour
 
     public void Respawn()
     {
-        if (!isDead) return;
+        if (!isDead || wreck) return;
+        if (controls)
+        {
+            controls.enabled = true;
+            rb.simulated = true;
+            GetComponent<ShipMotion>().RestorePlayer();
+            controls = null;
+        }
         RestoreInPort();
     }
 

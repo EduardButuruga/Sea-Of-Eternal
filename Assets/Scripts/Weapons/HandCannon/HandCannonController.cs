@@ -155,6 +155,8 @@ public class CannonController : MonoBehaviour
 
     public void ResetCannon()
     {
+        // Deactivation on death stops the cooldown coroutine before it can finish.
+        canFire = true;
         gameObject.SetActive(true);
         transform.position = new Vector3(-0.968f, -0.58f, 0f);
         canFire = true;

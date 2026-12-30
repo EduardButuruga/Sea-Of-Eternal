@@ -106,8 +106,8 @@ public class Cannon : MonoBehaviour
     {
         while (isFiring)
         {
-            if (!playerController.isInPort)
-            Fire();
+            if (playerController.isActiveAndEnabled && !playerController.isInPort)
+                Fire();
             yield return new WaitForSeconds(1f / playerStats.attackSpeed);
         }
     }

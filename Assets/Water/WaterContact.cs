@@ -107,7 +107,7 @@ public sealed class WaterContact : MonoBehaviour
         Vector2 position = transform.position;
         Velocity = (position-lastPosition)/Time.deltaTime;
         lastPosition = position;
-        if (!ship.enabled || !ship.sprite || (motion && motion.IsEnemy && !motion.Visible)) return;
+        if (!body.simulated || !ship.enabled || !ship.sprite || (motion && motion.IsEnemy && !motion.Visible)) return;
         if (ship.sprite != lastSprite)
         {
             lastSprite = ship.sprite;

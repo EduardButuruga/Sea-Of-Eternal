@@ -58,7 +58,9 @@ Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersio
 
 În timpul jocului, Escape deschide și închide `PauseMenu`. Din opțiuni, Escape revine la meniul din care ai intrat. Verifică dacă butonul Resume reia jocul și dacă Escape păstrează pauza în timpul alegerii unei cărți sau pe ecranul de moarte.
 
-Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
+La lovitura fatală, `PlayerHealth.Die` resetează valurile și oprește controlul, coliziunile și tragerea pe durata scufundării. `ShipMotion.SinkPlayer` păstrează nava originală ascunsă și trimite către `Shipwreck` o copie vizuală cu grilă și material proprii. Timpul se oprește și apare `RespawnUI` după dispariția epavei. Dacă jocul este deja în pauză sau copia nu poate fi creată, meniul apare imediat.
+
+Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă și reactivează nava originală în port. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
 
 Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
 

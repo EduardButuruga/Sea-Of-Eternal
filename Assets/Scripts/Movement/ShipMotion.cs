@@ -227,6 +227,37 @@ public sealed class ShipMotion : MonoBehaviour
         return mesh;
     }
 
+    public Shipwreck SinkPlayer(Vector2 velocity)
+    {
+        if (IsEnemy || !rig || !current || !rig.gameObject.activeSelf) return null;
+
+        // The player survives respawn. Give the wreck its own disposable mesh and material.
+        Transform copy = Instantiate(rig, rig.position, rig.rotation);
+        copy.localScale = rig.lossyScale;
+        var mesh = Instantiate(grid);
+        // Keep the live shader uniforms (sail geometry, tint and pressure) on the wreck.
+        var material = canvas;
+        canvas = new Material(sailShader);
+        ship.sharedMaterial = canvas;
+        SetView(current);
+        copy.GetComponent<MeshFilter>().sharedMesh = mesh;
+        var hull = copy.GetComponent<MeshRenderer>();
+        hull.sharedMaterial = material;
+        // Use the same sorting layer as the wreck's fire and spray.
+        hull.sortingLayerID = 0;
+        foreach (var gun in copy.GetComponentsInChildren<SpriteRenderer>())
+            gun.sortingLayerID = hull.sortingLayerID;
+        var wreck = copy.gameObject.AddComponent<Shipwreck>();
+        wreck.Begin(material, mesh, waterline, false, velocity);
+        rig.gameObject.SetActive(false);
+        return wreck;
+    }
+
+    public void RestorePlayer()
+    {
+        if (rig && !IsEnemy) rig.gameObject.SetActive(true);
+    }
+
     public bool Sink()
     {
         if (!IsEnemy || !rig || !current) return false;
