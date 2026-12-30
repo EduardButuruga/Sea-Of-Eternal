@@ -16,6 +16,8 @@ public sealed class SeaAtmosphere : MonoBehaviour
 
     private Camera view;
     private Material original, water, mist;
+    private readonly System.Random storm = new();
+    private float nextStrike, thunderTime;
 
     private void OnEnable()
     {
@@ -29,6 +31,23 @@ public sealed class SeaAtmosphere : MonoBehaviour
         }
         if (mistShader && mistShader.isSupported)
             mist = new Material(mistShader);
+        ScheduleStrike(Time.time + 4f + 7f * (float)storm.NextDouble());
+    }
+
+    private void ScheduleStrike(float time)
+    {
+        nextStrike = time;
+        thunderTime = time + .7f + .6f * (float)storm.NextDouble();
+        if (mist) mist.SetFloat("_StrikeTime", time);
+        if (water) water.SetFloat("_StrikeTime", time);
+    }
+
+    private void Update()
+    {
+        if (!mist || Time.timeScale == 0 || Time.time < thunderTime) return;
+
+        VoyageSounds.Current?.Thunder();
+        ScheduleStrike(nextStrike + 11f + 14f * (float)storm.NextDouble());
     }
 
     private void BakeCoast()

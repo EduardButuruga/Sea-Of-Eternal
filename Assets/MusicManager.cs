@@ -19,6 +19,7 @@ public class MusicManager : MonoBehaviour
     readonly Dictionary<string, AudioClip> rewardThemes = new();
     AudioClip sinking, pendingReward;
     AudioSource current, weather, wrecks;
+    AudioSource rain, wind;
     readonly List<AudioSource> musicSources = new();
     readonly List<float> startGains = new();
     bool inSpecialTheme;
@@ -30,7 +31,7 @@ public class MusicManager : MonoBehaviour
 
     void Start()
     {
-        ambience = new[] { Load("Surf"), Load("Wind"), Load("Rigging"), Load("Gulls") };
+        ambience = new[] { Load("Surf"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
         rewardThemes["Common"] = Load("LanternDrift");
         rewardThemes["Rare"] = Load("ReefRunner");
@@ -43,6 +44,8 @@ public class MusicManager : MonoBehaviour
         // The serialized source remains the volume control for both sides of a fade.
         audioSource.Stop();
         weather = NewSource(false);
+        rain = StormLoop("StormRain");
+        wind = StormLoop("StormWind");
         wrecks = NewSource(false);
         var settings = FindAnyObjectByType<AudioManager>(FindObjectsInactive.Include);
         gameObject.AddComponent<VoyageSounds>().Initialize(playerCtrl.transform, settings);
@@ -61,6 +64,16 @@ public class MusicManager : MonoBehaviour
         source.playOnAwake = false;
         source.loop = loop;
         if (loop) source.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+        return source;
+    }
+
+    AudioSource StormLoop(string name)
+    {
+        var source = NewSource(false);
+        source.loop = true;
+        source.clip = Load(name);
+        source.volume = 0;
+        source.Play();
         return source;
     }
 
@@ -157,6 +170,13 @@ public class MusicManager : MonoBehaviour
                 source.clip = null;
             }
         }
+
+        // Follow the effects slider while preserving the balance between layers.
+        float stormGain = Time.timeScale == 0 ? 0 : weather.volume;
+        if (waveManager.isBossWave || Time.time < duckUntil) stormGain *= .55f;
+        float step = weather.volume == 0 ? 1f : Time.unscaledDeltaTime * .8f;
+        rain.volume = Mathf.MoveTowards(rain.volume, stormGain * .46f, step);
+        wind.volume = Mathf.MoveTowards(wind.volume, stormGain * .25f, step);
 
         if (Time.timeScale == 0 || Time.time < nextSound || Time.time < duckUntil) return;
         int index;

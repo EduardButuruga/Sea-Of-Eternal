@@ -11,11 +11,11 @@ float seaHash(float2 p)
     return frac((q.x + q.y) * q.z);
 }
 
-// Offset each strike inside its own interval so flashes never cluster.
+// The camera schedules both materials and the delayed thunder together.
+float _StrikeTime;
 float seaLightning(float t)
 {
-    float cycle = floor(t/18);
-    float age = t - cycle*18 - 4 - 7*seaHash(float2(cycle,3.7));
+    float age = t - _StrikeTime;
     return smoothstep(0,.055,age)*(1-smoothstep(.055,.68,age));
 }
 

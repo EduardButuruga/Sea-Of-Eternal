@@ -33,6 +33,7 @@ public sealed class VoyageSounds : MonoBehaviour
     }
 
     Cue hull, splash, damage, coin, menu, purchase;
+    Cue thunder, thunderRoll;
     AudioSource cardSound;
     Transform listener;
 
@@ -45,6 +46,8 @@ public sealed class VoyageSounds : MonoBehaviour
         coin = new Cue(gameObject, settings, "Doubloon", .18f, .075f);
         menu = new Cue(gameObject, settings, "MenuClick", .22f, .04f);
         purchase = new Cue(gameObject, settings, "PortUpgrade", .26f, .08f);
+        thunder = new Cue(gameObject, settings, "Thunder", .38f, 0);
+        thunderRoll = new Cue(gameObject, settings, "ThunderRoll", .35f, 0);
         cardSound = gameObject.AddComponent<AudioSource>();
         cardSound.playOnAwake = false;
         if (settings) settings.sfxSources.Add(cardSound);
@@ -62,6 +65,11 @@ public sealed class VoyageSounds : MonoBehaviour
     public void CollectCoin() => coin.Play();
     public void MenuClick() => menu.Play();
     public void Purchase() => purchase.Play();
+    public void Thunder()
+    {
+        thunder.Play();
+        (thunder, thunderRoll) = (thunderRoll, thunder);
+    }
 
     public void SelectCard(Card card)
     {

@@ -76,7 +76,7 @@ Shader "Hidden/Sea/Mist"
                 if (flash > 0)
                 {
                     // Distant lightning lights one bank of clouds, leaving the ship readable.
-                    float source = seaHash(float2(floor(t/18),9.2))-.5;
+                    float source = seaHash(float2(_StrikeTime,9.2))-.5;
                     float2 delta = uv-float2(source,.56);
                     float glow = exp2(-4*dot(delta,delta));
                     cold += float3(.53,.71,1)*flash*(.055+glow*(.21+.34*density));
