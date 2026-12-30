@@ -65,6 +65,15 @@ Shader "Sea/RoundShot"
                     return half4(lerp(float3(.14,.41,.49),float3(.88,.99,1),n),
                         i.color.a*(ring*(.28+n*.7)+inner*.45));
                 }
+                if (_Kind > 9.5)
+                {
+                    float2 drift = p*3 + float2(-.23,.12)*_Time.y;
+                    float curl = seaNoise(drift + seaNoise(drift*1.8));
+                    float veil = seaNoise(p*8+curl*3-.31*_Time.y);
+                    float density = (1-smoothstep(.04,1,r+.68*(curl-.5)+.28*(veil-.5)));
+                    float3 dye = lerp(float3(.21,.006,.019),float3(.72,.035,.038),veil);
+                    return half4(dye,density*(.28+.72*curl)*i.color.a);
+                }
                 if (_Kind > 8.5)
                 {
                     float grain = seaNoise(p*10+_Time.y*.64);

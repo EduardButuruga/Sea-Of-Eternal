@@ -98,6 +98,7 @@ public class SharkBossHealth : MonoBehaviour, IFlatDamageTarget
 
         DropCoins();
 
+        if (TryGetComponent(out PredatorMotion predator)) predator.Sink();
         Destroy(gameObject);
     }
 

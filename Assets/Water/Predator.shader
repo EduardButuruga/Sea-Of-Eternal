@@ -14,7 +14,7 @@ Shader "Sea/Predator"
             #include "UnityCG.cginc"
             #include "SeaNoise.cginc"
             sampler2D _MainTex;
-            float4 _Region, _Stroke, _Tint, _Bite;
+            float4 _Region, _Stroke, _Tint, _Bite, _Death;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -41,6 +41,7 @@ Shader "Sea/Predator"
                 {
                     float d = reach*(j+.5)/6;
                     angle = (.76+.34*abs(_Bite.y))*d*sin(t-6.1*d)+.32*d*_Bite.z;
+                    angle *= 1-.92*_Death.y;
                     spine -= float2(cos(angle),sin(angle))*(reach/6);
                 }
                 float2 axis = lerp(float2(.55,.835),float2(.96,-.28),orca);
@@ -60,6 +61,10 @@ Shader "Sea/Predator"
                 p.y += .038*_Bite.z*(u-.5);
                 p.y = flip*(p.y+.009*sin(t*.47+u*3));
                 p.y += .043*_Bite.y*(.18+.82*u);
+                // Keep a rounded silhouette as the flank rolls through edge-on.
+                float bank = _Death.x*(.91+.09*u);
+                float width = length(float2(cos(bank),.52*sin(bank)));
+                p.y = p.y*width + .058*sin(bank)*sin(UNITY_PI*u);
                 o.depth = p.z;
                 o.local = v.texcoord;
                 o.uv = _Region.xy + v.texcoord*_Region.zw;
@@ -71,6 +76,11 @@ Shader "Sea/Predator"
             half4 frag(Varyings i) : SV_Target
             {
                 half4 c = tex2D(_MainTex,i.uv)*_Tint;
+                if (_Death.x > 1.36)
+                {
+                    float2 reverseUV = _Region.xy + float2(i.local.x,1-i.local.y)*_Region.zw;
+                    c = lerp(c,tex2D(_MainTex,reverseUV)*_Tint,smoothstep(1.36,1.79,_Death.x));
+                }
                 float edge = min(min(i.local.x,1-i.local.x),min(i.local.y,1-i.local.y));
                 c.a *= smoothstep(0,.013,edge);
                 clip(c.a-.012);
@@ -84,6 +94,8 @@ Shader "Sea/Predator"
                 c.rgb = lerp(c.rgb*1.08,c.rgb*float3(.27,.56,.67)+float3(.014,.059,.082),submerged);
                 c.rgb += float3(.15,.43,.57)*sheen*(.045+.15*submerged);
                 c.a *= (1-.48*submerged)*(1-.68*_Bite.w);
+                c.rgb *= lerp(1,float3(.48,.73,.81),_Death.z);
+                c.a *= 1-_Death.z;
                 return c;
             }
             ENDCG

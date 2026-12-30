@@ -8,10 +8,10 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[10];
+    private readonly Material[] materials = new Material[11];
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
-    private ParticleSystem driftwood, churn;
+    private ParticleSystem driftwood, churn, blood;
     private Unity.Mathematics.Random random;
 
     private void Awake()
@@ -28,6 +28,7 @@ public sealed class CannonballEffects : MonoBehaviour
         }
         materials[6].SetFloat("_Fire",1);
         materials[8].SetFloat("_Kind",-1);
+        blood = Emitter("Blood in Water",10,6,0,true);
         rings = Emitter("Impact Ripples",2,-1,0,true);
         froth = Emitter("Impact Foam",3,-1,0,false);
         drops = Emitter("Salt Spray",3,-1,13,false);
@@ -110,6 +111,17 @@ public sealed class CannonballEffects : MonoBehaviour
     {
         shot.sprite = sphere;
         shot.sharedMaterial = materials[8];
+    }
+
+    public void BloodCloud(Vector2 point, Vector2 direction, float scale, int count = 9)
+    {
+        for (int j=0; j<count; j++)
+        {
+            Vector2 flow = (Vector2)random.NextFloat2Direction();
+            flow.y *= .62f;
+            Emit(blood,point+flow*(.12f*scale),flow*(scale*.19f)+direction*.086f,
+                scale*random.NextFloat(1.24f,2.52f),random.NextFloat(3.1f,5.3f),.63f);
+        }
     }
 
     public void Splash(Vector2 p, Vector2 direction, float scale = 1)

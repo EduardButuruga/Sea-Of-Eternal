@@ -66,6 +66,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
         isDead = true;
         if (TryGetComponent(out SimpleEnemyChase chase)) chase.enabled = false;
         bool sinking = TryGetComponent(out ShipMotion ship) && ship.Sink();
+        if (!sinking && TryGetComponent(out PredatorMotion predator)) sinking = predator.Sink();
         if (!sinking) animator.SetTrigger("Die");
         if (playerXp != null)
         {

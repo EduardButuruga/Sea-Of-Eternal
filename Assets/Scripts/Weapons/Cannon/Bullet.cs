@@ -54,6 +54,9 @@ public class Bullet : MonoBehaviour
                 CannonballEffects.Current.HitHull(collision, transform.position, body.linearVelocity,
                     pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
 
+            if (collision.TryGetComponent(out PredatorMotion predator))
+                predator.RecordHit(collision.ClosestPoint(transform.position),body.linearVelocity);
+
             maxHealth enemyHealth = collision.GetComponent<maxHealth>();
             if (enemyHealth != null)
             {

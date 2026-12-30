@@ -170,6 +170,32 @@ public sealed class PredatorMotion : MonoBehaviour
         return mesh;
     }
 
+    private Vector2 impact, direction;
+    private int hitFrame = -1;
+
+    internal void RecordHit(Vector2 point, Vector2 velocity)
+    {
+        impact = point;
+        direction = velocity.normalized;
+        hitFrame = Time.frameCount;
+    }
+
+    internal bool Sink()
+    {
+        if (!body || !isActiveAndEnabled) return false;
+        Pose();
+        bool struck = hitFrame == Time.frameCount;
+        Vector2 hit = struck ? impact : (Vector2)transform.position;
+        Vector2 incoming = struck ? direction : -(Vector2)transform.right;
+        body.transform.SetParent(null,true);
+        body.gameObject.AddComponent<PredatorDeath>().Begin(settings,hit,incoming,species);
+        // Transfer the shared mesh reference to the detached renderer.
+        settings = null;
+        body = null;
+        enabled = false;
+        return true;
+    }
+
     private void OnDisable()
     {
         if (!body) return;
@@ -181,7 +207,12 @@ public sealed class PredatorMotion : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (settings == null || --users != 0) return;
+        if (settings != null) ReleaseVisual();
+    }
+
+    internal static void ReleaseVisual()
+    {
+        if (--users != 0) return;
         Destroy(grid);
         Destroy(skin);
         Destroy(foam);

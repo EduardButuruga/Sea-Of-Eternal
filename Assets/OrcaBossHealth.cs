@@ -98,6 +98,7 @@ public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
 
         DropCoins();
 
+        if (TryGetComponent(out PredatorMotion predator)) predator.Sink();
         Destroy(gameObject);
     }
 
