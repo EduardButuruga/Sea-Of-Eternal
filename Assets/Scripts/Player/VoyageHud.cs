@@ -361,6 +361,31 @@ public sealed partial class VoyageHud : MonoBehaviour
         outline.effectDistance = Vector2.one * (size >= 40 ? 2 : 1);
     }
 
+    private Text chestHint;
+
+    private void UpdateChestHint()
+    {
+        var chest = WaveManager.Instance?.WaterChest;
+        if (!chest || chest.Targeted || Time.timeScale <= 0)
+        {
+            if (chestHint) chestHint.transform.parent.gameObject.SetActive(false);
+            return;
+        }
+        var canvas = (RectTransform)player.levelText.canvas.rootCanvas.transform;
+        if (!chestHint)
+        {
+            var sign = WoodButton(canvas, "Floating chest", 0, 0, 288, 68);
+            chestHint = ShopLabel(sign.transform, "Harpoon hint", 0, 0, 248, 48, 30, Brass);
+        }
+        var root = (RectTransform)chestHint.transform.parent;
+        var point = Camera.main.WorldToViewportPoint(chest.transform.position);
+        root.gameObject.SetActive(point.x > 0 && point.x < 1 && point.y > 0 && point.y < 1);
+        root.anchoredPosition = new Vector2((point.x - .5f) * canvas.rect.width,
+            (point.y - .5f) * canvas.rect.height + 110);
+        bool near = Vector2.Distance(chest.transform.position, player.transform.position) <= player.playerStats.maxDistance;
+        chestHint.text = near ? $"{chest.Reward.Name}  /  Right click" : "Move closer";
+    }
+
     private void LateUpdate()
     {
         bool inPort = !player.playerStats.InVoyage;
@@ -378,6 +403,7 @@ public sealed partial class VoyageHud : MonoBehaviour
             soulBalance.text = $"Souls {shownSouls}";
         }
         UpdatePreparation();
+        UpdateChestHint();
         UpdateSupplyTimers(WaveManager.Instance?.Run?.Supplies);
         if (notice && notice.gameObject.activeSelf) UpdateNotice();
         if (level != player.currentLevel)

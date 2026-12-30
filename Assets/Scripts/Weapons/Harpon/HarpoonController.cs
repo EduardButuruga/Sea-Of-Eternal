@@ -11,8 +11,7 @@ public class HarpoonController : MonoBehaviour
     private bool isReturning = false;
     private Transform targetTreasure;
     private Vector3 launchDirection;
-    private Vector3 targetPosition;
-    private Vector3 initialPosition; // Declarația variabilei initialPosition
+    private FloatingChest cardTarget;
     private LineRenderer lineRenderer; // Referință la LineRenderer
     private DistanceJoint2D distanceJoint; // Referință la DistanceJoint2D
     public PlayerStats playerStats;
@@ -36,14 +35,26 @@ public class HarpoonController : MonoBehaviour
 
     void Update()
     {
-        if (WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (Time.timeScale <= 0 || WaveManager.Instance?.Preparation.Shopping == true) return;
         // Verifică dacă harponul este dezactivat înainte de a permite o nouă lansare
         if (Input.GetMouseButtonDown(1) && !isLaunched && !harpoon.activeSelf)
         {
-            LaunchHarpoon();
+            TryLaunchAt(Camera.main.ScreenToWorldPoint(Input.mousePosition));
         }
 
-        if (isLaunched)
+        if (isLaunched && cardTarget)
+        {
+            var destination = cardTarget.transform.position;
+            harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, destination,
+                playerStats.launchSpeed * Time.deltaTime);
+            UpdateLineRenderer();
+            if (Vector2.Distance(harpoon.transform.position, destination) <= detectionRadius)
+            {
+                cardTarget.Follow(harpoon.transform);
+                StartReturning();
+            }
+        }
+        else if (isLaunched)
         {
             harpoon.transform.position += launchDirection * playerStats.launchSpeed * Time.deltaTime;
 
@@ -87,6 +98,10 @@ public class HarpoonController : MonoBehaviour
                 harpoon.SetActive(false);
                 lineRenderer.enabled = false; // Dezactivează LineRenderer când harponul este inactiv
                 distanceJoint.enabled = false; // Dezactivează DistanceJoint2D când harponul este inactiv
+                if (cardTarget)
+                {
+                    if (!WaveManager.Instance.Retrieve(cardTarget)) CancelChest();
+                }
                 if (targetTreasure != null)
                 {
                     targetTreasure.GetComponent<TreasureController>().DetachFromHarpoon(); // Dezactivează urmărirea harponului
@@ -96,13 +111,34 @@ public class HarpoonController : MonoBehaviour
         }
     }
 
-    void LaunchHarpoon()
+    public void CancelChest()
     {
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mousePosition.z = 0; // Asigură-te că poziția mouse-ului este pe planul 2D
+        if (!cardTarget) return;
+        cardTarget.Follow(null);
+        cardTarget.Targeted = false;
+        cardTarget = null;
+        isLaunched = isReturning = false;
+        lineRenderer.enabled = false;
+        harpoon.SetActive(false);
+    }
 
-        launchDirection = (mousePosition - boat.position).normalized;
-        targetPosition = boat.position + launchDirection * playerStats.maxDistance;
+    private void OnDisable() => CancelChest();
+
+    public bool TryLaunchAt(Vector2 point)
+    {
+        if (!isActiveAndEnabled || Time.timeScale <= 0 || isLaunched || isReturning || harpoon.activeSelf)
+            return false;
+        var chest = WaveManager.Instance?.WaterChest;
+        if (chest && Vector2.Distance(point, chest.transform.position) <= 1.35f)
+        {
+            if (Vector2.Distance(boat.position, chest.transform.position) > playerStats.maxDistance) return false;
+            point = chest.transform.position;
+            if (point == (Vector2)boat.position) return false;
+            cardTarget = chest;
+            chest.Targeted = true;
+        }
+        launchDirection = (point - (Vector2)boat.position).normalized;
+        if (launchDirection == Vector3.zero) return false;
 
         harpoon.transform.position = boat.position; // Lansează harponul din poziția bărcii
 
@@ -115,12 +151,13 @@ public class HarpoonController : MonoBehaviour
         isReturning = false;
 
         // Activează DistanceJoint2D și LineRenderer
-        distanceJoint.enabled = true;
+        distanceJoint.enabled = !cardTarget;
         distanceJoint.connectedBody = boat.GetComponent<Rigidbody2D>();
 
         lineRenderer.enabled = true;
         lineRenderer.positionCount = 2; // Setează numărul de puncte la 2
         UpdateLineRenderer(); // Actualizează linia sforii imediat după lansare
+        return true;
     }
 
     void StartReturning()

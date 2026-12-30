@@ -10,6 +10,14 @@ public sealed class VoyageChest
     public CardRarity Minimum { get; }
     public int Icon { get; }
 
+    public static VoyageChest FloatingReward(int wave)
+    {
+        if (wave < 1 || wave > 30 || (wave - 1) % 3 != 0) return null;
+        if (wave < 10) return Wood;
+        if (wave < 19) return Iron;
+        return wave < 28 ? Gold : Legendary;
+    }
+
     private VoyageChest(string name, int price, CardRarity minimum, int icon)
     {
         Name = name;

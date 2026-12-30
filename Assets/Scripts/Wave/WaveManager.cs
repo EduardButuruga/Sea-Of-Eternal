@@ -70,6 +70,39 @@ public class WaveManager : MonoBehaviour
 
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
+    public FloatingChest WaterChest { get; private set; }
+
+    private void PrepareWaterChest()
+    {
+        if (WaterChest && WaterChest.Targeted) return;
+        ClearWaterChest();
+        var reward = VoyageChest.FloatingReward(currentWave + 1);
+        if (reward == null) return;
+        var stats = PlayerHealth.Instance.playerStats;
+        var weapons = stats.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks;
+        if (weapons.isHarpoonUnlocked && stats.TryGetComponent(out HarpoonController hook) && hook.isActiveAndEnabled)
+            WaterChest = FloatingChest.Spawn(reward, stats.transform, stats.maxDistance);
+    }
+
+    private void ClearWaterChest()
+    {
+        if (WaterChest)
+        {
+            if (WaterChest.Targeted && PlayerHealth.Instance)
+                PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelChest();
+            Destroy(WaterChest.gameObject);
+        }
+        WaterChest = null;
+    }
+
+    public bool Retrieve(FloatingChest chest)
+    {
+        if (!chest || chest != WaterChest || !chest.Hooked || Run == null) return false;
+        var selection = PlayerHealth.Instance.playerStats.GetComponent<PlayerXp>().rewardSelection;
+        if (!selection.TryShowChest(chest.Reward, fromWater: true)) return false;
+        ClearWaterChest();
+        return true;
+    }
 
     private void Update() => Run?.Supplies.Tick(Time.deltaTime);
 
@@ -111,6 +144,7 @@ public class WaveManager : MonoBehaviour
 
         while (currentWave < waves.Count)
         {
+            PrepareWaterChest();
             WaveConfig waveConfig = waves[currentWave];
             int killsAtStart = Run.Souls.Kills;
             var contract = Run.Market.Wave == currentWave + 1 ? Run.Market.Contract : null;
@@ -285,6 +319,7 @@ public class WaveManager : MonoBehaviour
 
     public void FinishVoyage()
     {
+        ClearWaterChest();
         Preparation.Reset();
         Run?.Supplies.EndWave();
         Run?.Souls.Finish(false);

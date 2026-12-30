@@ -26,6 +26,7 @@ public class RewardSelection : MonoBehaviour
     private float previousSpeed;
     private WaveManager.VoyageTotals voyage;
     private VoyageChest activeChest;
+    private bool salvaged;
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
@@ -54,14 +55,16 @@ public class RewardSelection : MonoBehaviour
 
     public void ShowRewardSelection() => TryShowOffer(null);
 
-    public bool TryShowChest(VoyageChest chest) => chest != null && TryShowOffer(chest);
+    public bool TryShowChest(VoyageChest chest, bool fromWater = false) =>
+        chest != null && TryShowOffer(chest, fromWater);
 
-    private bool TryShowOffer(VoyageChest chest)
+    private bool TryShowOffer(VoyageChest chest, bool fromWater = false)
     {
         if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return false;
         var choices = Draw(chest);
         if (choices.Count == 0) return false;
         activeChest = chest;
+        salvaged = fromWater;
         previousSpeed = Time.timeScale;
         voyage = WaveManager.Instance.Run;
         rewardPanel.SetActive(true);
@@ -83,7 +86,7 @@ public class RewardSelection : MonoBehaviour
         currentChosenCard = null;
         cardViews ??= new CardButtonBehavior[rewardButtons.Length];
 
-        screens.Offer(this, randomCards.Count, activeChest);
+        screens.Offer(this, randomCards.Count, activeChest, salvaged);
         screens.Highlight(names, -1);
         for (int i = 0; i < rewardButtons.Length; i++)
         {

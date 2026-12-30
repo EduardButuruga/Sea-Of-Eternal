@@ -30,6 +30,7 @@ public class Menu : MonoBehaviour
     void Update()
     {
         if (WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (PlayerHealth.Instance && PlayerHealth.Instance.playerXp.rewardSelection.rewardPanel.activeSelf) return;
         if (Input.GetKeyDown(KeyCode.Escape))
             TogglePause();
     }

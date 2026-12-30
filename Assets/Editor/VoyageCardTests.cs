@@ -101,6 +101,21 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void FloatingChestScheduleUsesAllTiersAndDoesNotExceedThirtyWaves()
+    {
+        var waves = Enumerable.Range(1, 30).Where(w => VoyageChest.FloatingReward(w) != null);
+        CollectionAssert.AreEqual(new[] { 1, 4, 7, 10, 13, 16, 19, 22, 25, 28 }, waves);
+        CollectionAssert.AreEqual(new[]
+        {
+            VoyageChest.Wood, VoyageChest.Wood, VoyageChest.Wood,
+            VoyageChest.Iron, VoyageChest.Iron, VoyageChest.Iron,
+            VoyageChest.Gold, VoyageChest.Gold, VoyageChest.Gold, VoyageChest.Legendary
+        }, waves.Select(VoyageChest.FloatingReward));
+        Assert.Null(VoyageChest.FloatingReward(0));
+        Assert.Null(VoyageChest.FloatingReward(31));
+    }
+
+    [Test]
     public void ChestPricesAndRarityFloorsIncreaseTogether()
     {
         var tiers = new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };

@@ -182,7 +182,7 @@ public sealed class VoyageScreens
         speed.text = stats.moveSpeed.ToString("0.##");
     }
 
-    public void Offer(RewardSelection rewards, int offered, VoyageChest chest)
+    public void Offer(RewardSelection rewards, int offered, VoyageChest chest, bool salvaged)
     {
         chestIcon.gameObject.SetActive(chest != null);
         chestValue.gameObject.SetActive(chest != null);
@@ -197,7 +197,7 @@ public sealed class VoyageScreens
             chestIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             heading.text = $"{chest.Name} Chest";
             offerDetails.text = $"Choose one   /   {chest.Minimum} or better";
-            chestValue.text = $"Shop price\n{chest.Price} Gold";
+            chestValue.text = salvaged ? "Salvaged\nFree" : $"Shop price\n{chest.Price} Gold";
         }
         else
         {

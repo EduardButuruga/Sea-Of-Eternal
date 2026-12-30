@@ -45,7 +45,7 @@ public class CannonController : MonoBehaviour
 
     void Update()
     {
-        if (WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (Time.timeScale <= 0 || WaveManager.Instance?.Preparation.Shopping == true) return;
         if (playerController.isInPort) return;
 
         // Obține poziția cursorului în lumea jocului
