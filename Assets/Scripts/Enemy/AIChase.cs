@@ -17,8 +17,11 @@ public class AIChase : MonoBehaviour
 
     private float lastDirectionChangeTime;
 
+    private ShipMotion ship;
+
     void Start()
     {
+        ship = GetComponent<ShipMotion>();
         player = GameObject.FindWithTag("Player");
         health = GetComponent<maxHealth>();
 
@@ -46,6 +49,12 @@ public class AIChase : MonoBehaviour
     {
         if (player == null)
         {
+            return;
+        }
+
+        if (ship && ship.recoil.Step(Time.deltaTime, out var offset))
+        {
+            transform.position += (Vector3)offset;
             return;
         }
 

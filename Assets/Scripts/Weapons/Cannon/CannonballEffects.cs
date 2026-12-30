@@ -8,10 +8,10 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[11];
+    private readonly Material[] materials = new Material[12];
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
-    private ParticleSystem driftwood, churn, blood;
+    private ParticleSystem driftwood, churn, blood, spray;
     private ParticleSystem playerSmoke, playerFlash, playerFragments;
     private Unity.Mathematics.Random random;
 
@@ -29,6 +29,7 @@ public sealed class CannonballEffects : MonoBehaviour
         }
         materials[6].SetFloat("_Fire",1);
         materials[8].SetFloat("_Kind",-1);
+        spray = Emitter("Blood Spray",11,19,12,false);
         blood = Emitter("Blood in Water",10,6,0,true);
         rings = Emitter("Impact Ripples",2,-1,0,true);
         froth = Emitter("Impact Foam",3,-1,0,false);
@@ -115,6 +116,16 @@ public sealed class CannonballEffects : MonoBehaviour
         shot.sharedMaterial = materials[8];
     }
 
+    internal void BloodSpray(Vector2 point, Vector2 direction)
+    {
+        for (int i = 0; i < 13; i++)
+        {
+            Vector2 velocity = (Vector2)random.NextFloat2Direction() * random.NextFloat(.8f, 3.6f)
+                             + Vector2.up * 1.65f + direction * 1.1f;
+            Emit(spray, point, velocity, random.NextFloat(.065f, .18f), random.NextFloat(.24f, .53f), 1);
+        }
+    }
+
     public void BloodCloud(Vector2 point, Vector2 direction, float scale, int count = 9)
     {
         for (int j=0; j<count; j++)
@@ -175,7 +186,7 @@ public sealed class CannonballEffects : MonoBehaviour
     {
         // Enemy detection circles extend beyond the artwork. Use the active hull if available.
         Vector2 hit = target.ClosestPoint(incoming);
-        if (target.TryGetComponent(out EnemyColliderManager hull))
+        if (target.GetComponentInParent<EnemyColliderManager>() is EnemyColliderManager hull)
         {
             foreach (var face in hull.directionalColliders)
             {

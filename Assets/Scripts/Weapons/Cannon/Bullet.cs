@@ -51,16 +51,9 @@ public class Bullet : MonoBehaviour
         {
             Debug.Log("Bullet hit enemy with damage: " + this.damage); // Debug message
 
-            if (collision.TryGetComponent<BossCannon>(out _))
-            {
-                VoyageSounds.Current?.HitHull(transform.position);
-                if (CannonballEffects.Current)
-                    CannonballEffects.Current.HitHull(collision, transform.position, body.linearVelocity,
-                        pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
-            }
-
-            if (collision.TryGetComponent(out PredatorMotion predator))
-                predator.RecordHit(collision.ClosestPoint(transform.position),body.linearVelocity);
+            if (damage > 0)
+                EnemyImpact.Apply(collision, collision, transform.position, body.linearVelocity,
+                    pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
 
             maxHealth enemyHealth = collision.GetComponent<maxHealth>();
             if (enemyHealth != null)

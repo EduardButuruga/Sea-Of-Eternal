@@ -76,7 +76,11 @@ public class ExplosiveBarrel : MonoBehaviour
         {
             var target = obj.GetComponentInParent<IFlatDamageTarget>();
             if (target != null && damaged.Add(target))
+            {
+                if (playerStats.BarrelDamage > 0 && target is Component enemy)
+                    EnemyImpact.Apply(enemy, obj, transform.position, enemy.transform.position - transform.position, true);
                 target.TakeFlatDamage(playerStats.BarrelDamage);
+            }
         }
 
         if (audioSource != null && shootSound != null)

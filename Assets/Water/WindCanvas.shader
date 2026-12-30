@@ -10,7 +10,7 @@ Shader "Sea/WindCanvas"
         #include "SeaNoise.cginc"
         sampler2D _MainTex;
         float4 _Size, _Tint, _LampsUV, _Sinking, _Region, _MainTex_TexelSize;
-        float _Mirror, _Fleet, _Livery;
+        float _Mirror, _Fleet, _Livery, _HitUntil;
 
         half4 shipColor(float2 uv)
         {
@@ -215,6 +215,7 @@ Shader "Sea/WindCanvas"
                     color.a *= smoothstep(-.37,.055,height);
                 }
                 clip(color.a-.01);
+                if (_Time.y < _HitUntil) color.rgb = 1;
                 return color;
             }
             ENDCG

@@ -14,6 +14,7 @@ Shader "Sea/Predator"
             #include "UnityCG.cginc"
             #include "SeaNoise.cginc"
             sampler2D _MainTex;
+            float _HitUntil;
             float4 _Region, _Stroke, _Tint, _Bite, _Death, _Jaw;
             struct Varyings
             {
@@ -86,6 +87,7 @@ Shader "Sea/Predator"
                 float edge = min(min(i.local.x,1-i.local.x),min(i.local.y,1-i.local.y));
                 c.a *= smoothstep(0,.013,edge);
                 clip(c.a-.012);
+                if (_Time.y < _HitUntil) return half4(1,1,1,c.a);
                 float t = _Time.y;
                 float2 p = i.world;
                 float swell = sin(.62*p.x+1.19*p.y-1.65*t+.54*sin(.83*p.x-.47*p.y+.46*t));

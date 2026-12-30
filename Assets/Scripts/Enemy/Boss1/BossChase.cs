@@ -11,8 +11,11 @@ public class BossChase : MonoBehaviour
     public EnemyColliderManager colliderManager; // Referință la DirectionalColliderManager
     public SpriteRenderer spriteRenderer; // Referință la SpriteRenderer
 
+    private ShipMotion ship;
+
     void Start()
     {
+        ship = GetComponent<ShipMotion>();
         player = GameObject.FindWithTag("Player");
 
         if (player == null)
@@ -35,6 +38,12 @@ public class BossChase : MonoBehaviour
     {
         if (player == null)
         {
+            return;
+        }
+
+        if (ship && ship.recoil.Step(Time.deltaTime, out var offset))
+        {
+            transform.position += (Vector3)offset;
             return;
         }
 

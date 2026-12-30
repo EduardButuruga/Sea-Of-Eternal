@@ -185,11 +185,18 @@ public sealed class PredatorMotion : MonoBehaviour
         return mesh;
     }
 
+    internal EnemyImpact recoil;
     private Vector2 impact, direction;
     private int hitFrame = -1;
 
     internal void RecordHit(Vector2 point, Vector2 velocity)
     {
+        recoil.Begin(velocity, boss);
+        if (body)
+        {
+            settings.SetFloat(EnemyImpact.HitUntil, Time.timeSinceLevelLoad + EnemyImpact.FlashDuration);
+            body.SetPropertyBlock(settings);
+        }
         impact = point;
         direction = velocity.normalized;
         hitFrame = Time.frameCount;

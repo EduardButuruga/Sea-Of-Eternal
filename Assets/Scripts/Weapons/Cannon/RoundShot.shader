@@ -84,6 +84,12 @@ Shader "Sea/RoundShot"
                         (n > .36 ? float3(.48,.86,.92) : float3(.16,.51,.63));
                     return half4(foam,i.color.a*band*(.32+.68*n));
                 }
+                if (_Kind > 10.5)
+                {
+                    float2 pixel = floor(p*3)+.5;
+                    clip(8-dot(pixel,pixel));
+                    return half4(pixel.y > .5 ? float3(1,.09,.04) : float3(.62,.012,.025), i.color.a);
+                }
                 if (_Kind > 9.5)
                 {
                     float2 drift = p*3 + float2(-.23,.12)*_Time.y;

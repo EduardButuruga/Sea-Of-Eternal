@@ -25,6 +25,14 @@ public sealed class ShipMotion : MonoBehaviour
     private MeshRenderer ship;
     private Mesh grid;
     private Material canvas;
+    internal EnemyImpact recoil;
+
+    internal void RecordHit(Vector2 velocity)
+    {
+        recoil.Begin(velocity, flagship);
+        if (canvas) canvas.SetFloat(EnemyImpact.HitUntil, Time.timeSinceLevelLoad + EnemyImpact.FlashDuration);
+    }
+
     private Sprite current;
     private float heave, roll, liftVelocity, rollVelocity, pressure, gustVelocity;
     private float biteRoll, biteLift;
