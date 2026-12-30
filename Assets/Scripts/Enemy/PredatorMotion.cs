@@ -52,8 +52,8 @@ public sealed class PredatorMotion : MonoBehaviour
         (Vector4 rect, float size) = species switch
         {
             Species.Shark => (new Vector4(0,34,112,44),1.25f),
-            Species.Piranha => (new Vector4(260,426,700,372),.54f),
-            _ => (new Vector4(2,799,1248,453),3.12f)
+            Species.Piranha => (new Vector4(0,14,64,36),.54f),
+            _ => (new Vector4(0,40,128,48),3.12f)
         };
         // Each renderer owns its atlas binding, even when both ranks swim together.
         settings.SetTexture("_MainTex",atlas);
