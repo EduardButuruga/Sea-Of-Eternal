@@ -90,7 +90,7 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.
 
-În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. VoyageHud și VoyagePanels folosesc rama cu nouă segmente din `Assets/UI/VoyageFrame.png` și cele șapte pictograme din `Assets/UI/VoyageIcons.png`. Câmpul `iconCell` selectează pictograma de la stânga la dreapta, începând cu zero pentru căpitan. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
+În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. Bara de viață, experiența și butoanele laterale folosesc pergamentul clasic și `Assets/UI/ClassicIcons.png`. Soldul și panourile de statistici și îmbunătățiri folosesc rama cu nouă segmente din `Assets/UI/VoyageFrame.png` și cele șapte pictograme din `Assets/UI/VoyageIcons.png`. Câmpul `iconCell` selectează pictograma de la stânga la dreapta, începând cu zero pentru căpitan. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
 
 În SampleScene, VoyagePanels de pe Canvas asociază fiecare magazin cu panoul său de statistici. Câmpul row indică poziția atributului în lista rows, începând de la zero. Dacă schimbi ordinea, verifică valorile din coloana Current, prețurile și soldul după cumpărare.
 
@@ -109,6 +109,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Verificarea cărților
 
+- `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților, iar pentru RespawnUI folosește rama VoyageFrame. Ambele ecrane folosesc pictograme din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
 - În pauza de la level up, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
 - Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 

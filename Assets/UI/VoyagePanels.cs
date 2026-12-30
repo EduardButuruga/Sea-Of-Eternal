@@ -33,7 +33,9 @@ public sealed class VoyagePanels : MonoBehaviour
         public Upgrade[] upgrades;
     }
 
-    [SerializeField] private Sprite frame;
+    [SerializeField] private Sprite frame, parchment;
+    [SerializeField] private Font classicFont;
+    [SerializeField] private Texture2D classicIcons;
     [SerializeField] private Font lettering;
     [SerializeField] private Texture2D icons;
     [SerializeField] private RectTransform purse;
@@ -62,11 +64,26 @@ public sealed class VoyagePanels : MonoBehaviour
         var key = panel.shortcut;
         float y = key.rectTransform.anchoredPosition.y;
         Place(key.rectTransform, 67, y, 100, 96, Vector2.up);
-        Frame(key, .35f);
-        bool weapon = panel.iconCell != 0;
-        Icon(key.transform, panel.iconCell, 0, weapon ? 0 : 11, weapon ? 72 : 54);
-        if (!weapon)
-            Print(key.GetComponentInChildren<Text>(true), "Stats", 0, -23, 84, 27, 24, Cream);
+        var weapon = key.sprite;
+        Frame(key, 1.15f);
+        key.sprite = parchment;
+        if (panel.iconCell == 0)
+        {
+            var captain = New<RawImage>(key.transform, "Captain");
+            captain.texture = classicIcons;
+            captain.uvRect = new Rect(0, 0, 1f / 3f, 1);
+            Place(captain.rectTransform, 0, 11, 63, 63);
+            var label = key.GetComponentInChildren<Text>(true);
+            Print(label, "Stats", 0, -23, 84, 27, 24, new Color32(50, 23, 16, 255));
+            label.font = classicFont;
+        }
+        else
+        {
+            var image = New<Image>(key.transform, "Weapon");
+            image.sprite = weapon;
+            image.preserveAspect = true;
+            Place(image.rectTransform, 0, 0, 82, 82);
+        }
 
         int height = 99 + panel.rows.Length * 34;
         float center = Mathf.Min(y, -175 - height * .5f);

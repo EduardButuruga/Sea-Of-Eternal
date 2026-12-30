@@ -12,6 +12,7 @@ public class RewardSelection : MonoBehaviour
     public GameObject rewardPanel;
     public Button[] rewardButtons;
     public Button confirmButton;
+    [SerializeField] private VoyageScreens screens;
     public Text[] rewardDescriptions;
     public Text[] names;
     public Text[] rarity;
@@ -31,6 +32,7 @@ public class RewardSelection : MonoBehaviour
         {
             playerStats = FindAnyObjectByType<PlayerStats>();
         }
+        screens.Build(this);
         rewardPanel.SetActive(false);
     }
 
@@ -45,12 +47,14 @@ public class RewardSelection : MonoBehaviour
         cardViews ??= new CardButtonBehavior[rewardButtons.Length];
         List<Card> randomCards = cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
 
+        screens.Offer(this, randomCards.Count);
+        screens.Highlight(names, -1);
         for (int i = 0; i < rewardButtons.Length; i++)
         {
             rewardButtons[i].gameObject.SetActive(i < randomCards.Count);
             if (i >= randomCards.Count) continue;
             rewardDescriptions[i].text = randomCards[i].description;
-            rewardButtons[i].image.sprite = randomCards[i].icon;
+            screens.ShowCard(i, randomCards[i], rarity[i]);
             if (!cardViews[i])
                 cardViews[i] = rewardButtons[i].gameObject.AddComponent<CardButtonBehavior>();
             cardViews[i].ShowOffer();
@@ -62,6 +66,7 @@ public class RewardSelection : MonoBehaviour
             rewardButtons[i].onClick.AddListener(() =>
             {
                 SelectReward(randomCards[index]);
+                screens.Highlight(names, index);
                 foreach (var view in cardViews)
                     if (view) view.SetSelection(view == cardViews[index]);
             });
@@ -74,6 +79,7 @@ public class RewardSelection : MonoBehaviour
             VoyageSounds.Current?.SelectCard(selectedCard);
         currentChosenCard = selectedCard;
         cardChosen = true;
+        confirmButton.interactable = true;
     }
 
     public void Confirm()

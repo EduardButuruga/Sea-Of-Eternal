@@ -19,16 +19,32 @@ internal static class VoyageTextures
 
     internal static Texture2D Liquid()
     {
-        var texture = Bake("Ruby current", 102, 10, (x, y) =>
+        var random = new System.Random(71);
+        var bubbles = new Vector3[22];
+        for (int i = 0; i < bubbles.Length; i++)
+            bubbles[i] = new Vector3((float)random.NextDouble() * 256, 8 + (float)random.NextDouble() * 42,
+                1.6f + (float)random.NextDouble() * 4.2f);
+
+        var texture = Bake("Ruby current", 256, 64, (x, y) =>
         {
-            // Tile the glints across the moving fill without stretching them at low health.
-            int glint = ((int)x + (int)y) % 34;
-            if (y < 1) return new Color32(109, 22, 53, 255);
-            if (y < 3) return new Color32(173, 31, 57, 255);
-            if (y > 9) return new Color32(255, 148, 88, 255);
-            if (y > 7 && glint < 8) return new Color32(255, 204, 129, 255);
-            if (y > 6 || glint < 3) return new Color32(251, 82, 61, 255);
-            return new Color32(225, 47, 60, 255);
+            x = Mathf.Floor(x / 4) * 4;
+            y = Mathf.Floor(y / 4) * 4;
+            float u = x / 256, v = y / 64;
+            float wave = Mathf.Sin(2 * Mathf.PI * (3 * u + .9f * v));
+            float swirl = Mathf.Sin(2 * Mathf.PI * (5 * u - 1.4f * v) + 1.7f);
+            Color c = Color.Lerp(new Color(.42f, .02f, .06f), new Color(.95f, .22f, .24f), Mathf.Pow(v, .75f));
+            c *= .93f + .08f * wave + .05f * swirl;
+            foreach (var b in bubbles)
+            {
+                float dx = Mathf.Abs(x - b.x);
+                float d = new Vector2(Mathf.Min(dx, 256 - dx) * 2.55f, y - b.y).magnitude;
+                float edge = Mathf.Clamp01(1 - Mathf.Abs(d - b.z) / .9f);
+                c = Color.Lerp(c, new Color(1, .72f, .66f), .45f * edge + .12f * Mathf.Clamp01(1 - d / b.z));
+            }
+            c = Color.Lerp(c, new Color(1, .78f, .74f), .38f * Mathf.InverseLerp(.8f, .97f, v));
+            c *= Mathf.Lerp(.72f, 1, v / .22f);
+            c.a = 1;
+            return c;
         });
         texture.wrapModeU = TextureWrapMode.Repeat;
         return texture;

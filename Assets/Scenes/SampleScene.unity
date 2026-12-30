@@ -3308,8 +3308,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   frame: {fileID: 21300000, guid: 83225bb7fa17482292c17ff67a80424a, type: 3}
-  lettering: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
-  icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
+  pixelFont: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
+  pixelIcons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
+  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
+  lettering: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  icons: {fileID: 2800000, guid: 81ad628384dd42d890341234fc41337d, type: 3}
   wave: {fileID: 434941354}
   coins: {fileID: 267643268}
   announcement: {fileID: 446346309}
@@ -34208,6 +34211,9 @@ MonoBehaviour:
   frame: {fileID: 21300000, guid: 83225bb7fa17482292c17ff67a80424a, type: 3}
   lettering: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
   icons: {fileID: 2800000, guid: 5792923984184d159709bcbee9d71fad, type: 3}
+  parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
+  classicFont: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+  classicIcons: {fileID: 2800000, guid: 81ad628384dd42d890341234fc41337d, type: 3}
   purse: {fileID: 1544941609}
   panels:
   - title: Hand Cannon
@@ -34552,7 +34558,17 @@ MonoBehaviour:
   - {fileID: 827686390}
   - {fileID: 753460017}
   - {fileID: 94882710}
-  confirmButton: {fileID: 0}
+  confirmButton: {fileID: 2065098824}
+  screens:
+    parchment: {fileID: 21300000, guid: 9841fce00681125429d4ad45a69e5c22, type: 3}
+    classicFont: {fileID: 12800000, guid: 3536a13aa6ab45278b09642e3df5f2cb, type: 3}
+    frame: {fileID: 21300000, guid: 83225bb7fa17482292c17ff67a80424a, type: 3}
+    font: {fileID: 12800000, guid: 4311b551070595b4c9941ad682f3c76a, type: 3}
+    art: {fileID: 2800000, guid: 3fd1ac1868444a739714f413b22e8d19, type: 3}
+    reroll: {fileID: 897239032}
+    deathPanel: {fileID: 1079987801}
+    respawn: {fileID: 1140250897}
+    tip: {fileID: 715837874}
   rewardDescriptions:
   - {fileID: 2032285522}
   - {fileID: 1709140663}
