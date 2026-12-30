@@ -5,7 +5,7 @@ public class PlayerXp : MonoBehaviour
 {
     public int currentXP = 0;
     public int currentLevel = 1;
-    public int xpToNextLevel = 100; // XP necesar pentru a trece la nivelul următor
+    public int xpToNextLevel = ExperienceCurve.FirstThreshold;
     public Slider xpSlider; // Referință către bara de XP
     public Text levelText; // Referință către textul pentru nivel
     public RewardSelection rewardSelection;
@@ -24,15 +24,16 @@ public class PlayerXp : MonoBehaviour
         {
             audioSource = GetComponent<AudioSource>();
         }
+        xpToNextLevel = ExperienceCurve.RequiredForNextLevel(currentLevel);
         UpdateXPUI();
     }
 
     public void AddXP(int xp)
     {
-        float xpp = xp * playerStats.xpMultiplier;
-        currentXP += (int)xpp;
+        int earned = ExperienceCurve.Reward(xp, playerStats.xpMultiplier);
+        currentXP += earned;
         if (WaveManager.Instance?.Run is { } run)
-            run.Experience += (int)xpp;
+            run.Experience += earned;
 
         if (currentXP >= xpToNextLevel)
         {
@@ -46,7 +47,7 @@ public class PlayerXp : MonoBehaviour
     {
         currentXP -= xpToNextLevel;
         currentLevel++;
-        xpToNextLevel = Mathf.RoundToInt(xpToNextLevel * 1.1f);
+        xpToNextLevel = ExperienceCurve.RequiredForNextLevel(currentLevel);
 
         levelText.text = "Level: " + currentLevel;
 
@@ -69,7 +70,7 @@ public class PlayerXp : MonoBehaviour
     {
         currentXP = 0;
         currentLevel = 1;
-        xpToNextLevel = 100; // Resetarea la valoarea inițială
+        xpToNextLevel = ExperienceCurve.FirstThreshold;
 
         UpdateXPUI();
 

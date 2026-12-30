@@ -17188,7 +17188,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentXP: 0
   currentLevel: 1
-  xpToNextLevel: 100
+  xpToNextLevel: 600
   xpSlider: {fileID: 1775672729}
   levelText: {fileID: 760987304}
   rewardSelection: {fileID: 1341762897}

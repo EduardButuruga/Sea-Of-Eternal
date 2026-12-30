@@ -110,6 +110,20 @@ Cărțile folosesc metodele `Increase…` pentru bonusuri de expediție. Pentru 
 
 La revenirea în port după victorie sau scufundare, `CopyStatsFromPermanent` elimină toate bonusurile și restaurează valorile de la plecare. PlayerHealth reface apoi viața. Contorul de reroll rămâne separat. [Testele Edit Mode](Assets/Editor/PlayerStatsTests.cs) verifică restaurarea, suprapunerea bonusurilor, limitele și daunele primite.
 
+## Experiența expediției
+
+[ExperienceCurve](Assets/Scripts/Player/ExperienceCurve.cs) calculează pragul următor cu formula `600 + 150 × n + 11 × n²`, unde `n` este nivelul curent minus 1. [PlayerXp](Assets/Scripts/Player/PlayerXp.cs) aplică multiplicatorul și elimină partea fracționară la fiecare recompensă. Raportul primește întreaga valoare astfel calculată. La trecerea de nivel se scade numai pragul atins. La revenirea în port se revine la nivelul 1 cu 0 din 600 XP.
+
+[Simularea Edit Mode](Assets/Editor/ExperienceCurveTests.cs) citește grupurile și boșii celor 30 de valuri din SampleScene. Presupune că toți inamicii configurați sunt eliminați, fără întăriri suplimentare. Cuferele nu dau XP. Multiplicatorul este constant în fiecare scenariu.
+
+| Multiplicator | XP total | Nivel după valurile 5, 10, 15, 20, 25 și 30 | XP rămas la final |
+| --- | ---: | --- | ---: |
+| 1,0 | 153.620 | 7, 12, 16, 21, 23, 29 | 3.890 |
+| 1,1 inițial | 168.866 | 8, 13, 16, 22, 24, 30 | 5.712 |
+| 1,6 | 245.792 | 9, 15, 19, 26, 28, 35 | 3.423 |
+
+Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot crește nivelul final. La schimbarea valurilor sau a recompenselor, verifică din nou ritmul înainte de actualizarea rezultatelor de referință. Simularea consumă toate pragurile acoperite de XP. În etapa 03, jocul păstrează selecția cărților și procesează un singur prag per recompensă. Etapa 04 va automatiza trecerile multiple.
+
 ## Verificarea unei expediții
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.
