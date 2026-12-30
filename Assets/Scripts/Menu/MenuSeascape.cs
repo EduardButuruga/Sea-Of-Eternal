@@ -19,8 +19,8 @@ public sealed class MenuSeascape : MonoBehaviour
         logo.preserveAspect = true;
         logo.raycastTarget = false;
         var rect = logo.rectTransform;
-        rect.anchorMin = new Vector2(0.19f, 0.59f);
-        rect.anchorMax = new Vector2(0.87f, 0.98f);
+        rect.anchorMin = new Vector2(0.25f, 0.60f);
+        rect.anchorMax = new Vector2(0.83f, 0.98f);
         rect.sizeDelta = Vector2.zero;
         rect.anchoredPosition = Vector2.zero;
 
