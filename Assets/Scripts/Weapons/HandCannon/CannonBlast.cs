@@ -1,0 +1,158 @@
+using UnityEngine;
+
+[RequireComponent(typeof(ShipMotion))]
+public sealed class CannonBlast : MonoBehaviour
+{
+    [SerializeField] private CannonController cannon;
+    [SerializeField] private Shader blastShader;
+    private ShipMotion motion;
+    private ParticleSystem smoke, fire;
+    private Material smokeMaterial, fireMaterial;
+    private Unity.Mathematics.Random random;
+    private bool pending;
+    private Vector2 aim;
+    private float elapsed = 1;
+
+    private void Awake()
+    {
+        motion = GetComponent<ShipMotion>();
+        if (!cannon || !blastShader || !blastShader.isSupported) return;
+        random = new Unity.Mathematics.Random(7481);
+        smokeMaterial = new Material(blastShader);
+        fireMaterial = new Material(blastShader);
+        fireMaterial.SetFloat("_Fire", 1);
+        smoke = MakeEmitter("Powder Smoke", smokeMaterial, false);
+        fire = MakeEmitter("Muzzle Flash", fireMaterial, true);
+    }
+
+    private ParticleSystem MakeEmitter(string label, Material material, bool fiery)
+    {
+        var item = new GameObject(label);
+        item.transform.SetParent(transform, false);
+        item.layer = gameObject.layer;
+        var system = item.AddComponent<ParticleSystem>();
+        system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = system.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 160;
+        var shape = system.shape;
+        shape.enabled = false;
+        var emission = system.emission;
+        emission.enabled = false;
+        var size = system.sizeOverLifetime;
+        size.enabled = true;
+        var curve = fiery
+            ? new AnimationCurve(new Keyframe(0,.64f), new Keyframe(.33f,1), new Keyframe(1,.08f))
+            : new AnimationCurve(new Keyframe(0,.14f), new Keyframe(.26f,.64f), new Keyframe(1,1.22f));
+        size.size = new ParticleSystem.MinMaxCurve(1,curve);
+        var fade = system.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white,0), new GradientColorKey(Color.white,1) },
+            new[] { new GradientAlphaKey(fiery ? 1 : .22f,0), new GradientAlphaKey(1,.13f),
+                    new GradientAlphaKey(.54f,.48f), new GradientAlphaKey(0,1) });
+        fade.color = gradient;
+        if (!fiery)
+        {
+            var drag = system.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.drag = 2.8f;
+            var wind = system.velocityOverLifetime;
+            wind.enabled = true;
+            wind.space = ParticleSystemSimulationSpace.World;
+            wind.x = .27f;
+            wind.y = .58f;
+            var spin = system.rotationOverLifetime;
+            spin.enabled = true;
+            spin.z = new ParticleSystem.MinMaxCurve(-.67f,.67f);
+        }
+        var renderer = item.GetComponent<ParticleSystemRenderer>();
+        var gun = cannon.GetComponent<SpriteRenderer>();
+        renderer.sortingLayerID = gun.sortingLayerID;
+        renderer.sortingOrder = gun.sortingOrder + (fiery ? 2 : 1);
+        renderer.sharedMaterial = material;
+        system.Play();
+        return system;
+    }
+
+    private void OnEnable()
+    {
+        if (cannon) cannon.Fired += QueueBlast;
+    }
+
+    private void OnDisable()
+    {
+        if (cannon) cannon.Fired -= QueueBlast;
+        pending = false;
+        elapsed = 1;
+    }
+
+    private void QueueBlast(Vector2 direction)
+    {
+        aim = direction;
+        pending = true;
+    }
+
+    private void LateUpdate()
+    {
+        // ShipMotion has already applied this frame's roll and reset the visual mount.
+        var gun = motion.MountedCannon;
+        if (!gun || !gun.enabled || !motion.isActiveAndEnabled || !fire)
+        {
+            pending = false;
+            return;
+        }
+        elapsed = pending ? 0 : elapsed + Time.deltaTime;
+        if (elapsed >= .42f) return;
+        Transform mount = gun.transform;
+        var shotRotation = Quaternion.Euler(0,0,Mathf.Atan2(aim.y,aim.x)*Mathf.Rad2Deg);
+        bool wasLeft = mount.right.x < 0;
+        mount.rotation = Quaternion.Slerp(shotRotation,mount.rotation,
+            Mathf.SmoothStep(0,1,(elapsed-.06f)/.12f));
+        if (wasLeft != (mount.right.x < 0)) gun.flipY = !gun.flipY;
+        if (pending)
+        {
+            pending = false;
+            Burst(mount.TransformPoint(new Vector3(gun.sprite.bounds.max.x,0,0)));
+        }
+        // Short impulse followed by a damped return. Keep the actual projectile origin fixed.
+        float travel = elapsed/.052f;
+        mount.position -= mount.right*(.145f*travel*Mathf.Exp(1-travel));
+    }
+
+    private void Burst(Vector2 muzzle)
+    {
+        Vector2 side = Vector2.Perpendicular(aim);
+        Emit(fire,muzzle,Vector2.zero,1.44f,.13f,.19f);
+        for (int i=0; i<10; i++)
+        {
+            float jet = random.NextFloat(.08f,.75f);
+            Emit(fire,muzzle+aim*jet*.34f,aim*(jet*6)+side*random.NextFloat(-.94f,.94f),
+                .62f-.34f*jet,random.NextFloat(.085f,.19f),.86f);
+        }
+        for (int i=0; i<16; i++)
+            Emit(fire,muzzle,aim*random.NextFloat(2,6)+side*random.NextFloat(-2,2),
+                random.NextFloat(.025f,.075f),random.NextFloat(.12f,.34f),1);
+        for (int i=0; i<15; i++)
+            Emit(smoke,muzzle+aim*random.NextFloat(.02f,.22f),
+                aim*random.NextFloat(.58f,3.8f)+side*random.NextFloat(-1.25f,1.25f),
+                random.NextFloat(.76f,1.45f),random.NextFloat(1.05f,2.1f),random.NextFloat(.32f,.62f));
+    }
+
+    private void Emit(ParticleSystem system, Vector2 position, Vector2 velocity, float size, float life, float alpha)
+    {
+        system.Emit(new ParticleSystem.EmitParams
+        {
+            position = position, velocity = velocity, startSize = size, startLifetime = life,
+            rotation = random.NextFloat(0,360), startColor = new Color(1,1,1,alpha)
+        },1);
+    }
+
+    private void OnDestroy()
+    {
+        if (fire) Destroy(fire.gameObject);
+        if (smoke) Destroy(smoke.gameObject);
+        Destroy(fireMaterial);
+        Destroy(smokeMaterial);
+    }
+}

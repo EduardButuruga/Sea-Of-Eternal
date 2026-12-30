@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class CannonController : MonoBehaviour
 {
+    public event System.Action<Vector2> Fired;
     private Camera mainCamera;
     private Transform cannonPoint;
     public Transform cannonTip; // Referință către punctul de referință din vârful tunului
@@ -97,6 +98,7 @@ public class CannonController : MonoBehaviour
         // Setează rotația ghiulelei în funcție de direcție
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         cannonball.transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
+        Fired?.Invoke(direction);
 
         // Adaugă o forță ghiulelei pentru a o lansa în direcția cursorului
         Rigidbody2D rb = cannonball.GetComponent<Rigidbody2D>();

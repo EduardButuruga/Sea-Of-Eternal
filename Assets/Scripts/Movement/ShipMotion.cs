@@ -9,6 +9,7 @@ public sealed class ShipMotion : MonoBehaviour
     [SerializeField] private SpriteRenderer cannon;
 
     private SpriteRenderer source, visualCannon;
+    public SpriteRenderer MountedCannon => visualCannon;
     private MeshRenderer ship;
     private Mesh grid;
     private Material canvas;
@@ -89,7 +90,8 @@ public sealed class ShipMotion : MonoBehaviour
         visualCannon.sprite = cannon.sprite;
         visualCannon.color = cannon.color;
         visualCannon.flipX = cannon.flipX;
-        visualCannon.flipY = cannon.flipY;
+        // Keep the wheels below the barrel on either broadside.
+        visualCannon.flipY = cannon.flipY ^ (cannon.transform.right.x < 0);
         visualCannon.transform.SetLocalPositionAndRotation(cannon.transform.localPosition, cannon.transform.localRotation);
         visualCannon.transform.localScale = cannon.transform.localScale;
     }

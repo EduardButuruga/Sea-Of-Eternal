@@ -14,6 +14,8 @@ Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite
 
 WaterContact de pe Player folosește contururile locale ale pontonului și navei pentru spumă și stropi. Păstrează faza valului principal din `Assets/Water/Swells.shader` sincronizată cu `ShipMotion.WavePhase`. La schimbarea sprite-urilor, verifică linia de plutire și numele direcțiilor.
 
+În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
