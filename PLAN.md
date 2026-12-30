@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 16/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează tipurile de cufere în etapa 17. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 17/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează calibrarea probabilităților și a influenței Luck în etapa 18. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -76,7 +76,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 ## Faza 4 — Cuferele și cărțile
 
 - [x] **16. Cărți de statistici.** Cele 76 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Cuferele vor deschide selecția în etapele 19–20.
-- [ ] **17. Tipuri de cufere.** Definește Wood, Iron, Gold și Legendary, cu prețuri și rarități minime distincte.
+- [x] **17. Tipuri de cufere.** [Catalogul](Assets/Scripts/Currency/VoyageChest.cs) stabilește prețurile provizorii în aur și pragul minim pentru fiecare carte, inclusiv după reroll. Wood costă 30 (Common), Iron 60 (Rare), Gold 100 (Epic) și Legendary 160 (Legendary).
 - [ ] **18. Recompense.** Calibrează probabilitățile și influența Luck. Verifică garanțiile inclusiv când lipsesc cărți eligibile.
 - [ ] **19. Cufere plutitoare.** Integrează apariția pe apă și recuperarea cu harponul, fără a bloca finalul valului.
 - [ ] **20. Deschiderea cuferelor.** Permite cumpărarea și deschiderea între valuri, cu animații, sunete și aplicarea unică a recompensei.

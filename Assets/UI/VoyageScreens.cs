@@ -23,7 +23,8 @@ public sealed class VoyageScreens
     private Text duration, wave, level, coins, souls, experience, cards, healthLost, maxHealth, armor, damage, luck, speed;
     private RawImage[] tokens;
     private Image[] rules;
-    private Text heading, count;
+    private Text heading, count, offerDetails, chestValue;
+    private RawImage chestIcon;
 
     public void Build(RewardSelection rewards)
     {
@@ -33,7 +34,11 @@ public sealed class VoyageScreens
         Place(banner, 0, 336, 790, 94);
         Frame(banner, .88f, parchment);
         heading = Label(banner.transform, "Card choice", 0, 13, 690, 50, 44, Ink);
-        Label(banner.transform, "Duration", 0, -23, 680, 32, 25, GreenInk).text = "Lasts until you return to port";
+        offerDetails = Label(banner.transform, "Duration", 0, -23, 680, 32, 25, GreenInk);
+        chestIcon = Add<RawImage>(banner.transform, "Chest");
+        Place(chestIcon, -295, 0, 100, 75);
+        chestIcon.texture = Resources.Load<Texture2D>("Merchant/Chests");
+        chestValue = Label(banner.transform, "Chest value", 283, 0, 150, 68, 29, RedInk);
         var buttons = rewards.rewardButtons;
         tokens = new RawImage[buttons.Length];
         rules = new Image[buttons.Length];
@@ -176,9 +181,22 @@ public sealed class VoyageScreens
         speed.text = stats.moveSpeed.ToString("0.##");
     }
 
-    public void Offer(RewardSelection rewards, int offered)
+    public void Offer(RewardSelection rewards, int offered, VoyageChest chest)
     {
-        heading.text = "Choose a voyage card";
+        chestIcon.gameObject.SetActive(chest != null);
+        chestValue.gameObject.SetActive(chest != null);
+        if (chest != null)
+        {
+            chestIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
+            heading.text = $"{chest.Name} Chest";
+            offerDetails.text = $"Choose one   /   {chest.Minimum} or better";
+            chestValue.text = $"Shop price\n{chest.Price} Gold";
+        }
+        else
+        {
+            heading.text = "Choose a voyage card";
+            offerDetails.text = "Lasts until you return to port";
+        }
         int left = rewards.playerStats.rerolls;
         count.text = $"Reroll ({left})";
         reroll.interactable = left > 0;

@@ -6,9 +6,11 @@ public class CardDatabase : ScriptableObject
 {
     public List<Card> allCards = new List<Card>();
 
-    public List<Card> GetRandomCards(int count, float luck, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
+    public List<Card> GetRandomCards(int count, float luck, WeaponUnlocks unlocks, checkboxCtrl toggles,
+        PlayerStats stats, CardRarity minimum = CardRarity.Common)
     {
-        var pool = allCards.FindAll(card => card != null && IsAvailable(card, unlocks, toggles, stats));
+        // Filter before splitting by weapon so every fallback respects the chest guarantee.
+        var pool = allCards.FindAll(card => card && card.rarity >= minimum && IsAvailable(card, unlocks, toggles, stats));
         var rewards = new List<Card>();
         int weaponCount = 0;
         foreach (var type in new[] { CardCategory.HandCannon, CardCategory.DoubleCannon, CardCategory.Barrel })
@@ -16,6 +18,7 @@ public class CardDatabase : ScriptableObject
         while (rewards.Count < count && pool.Count > 0)
         {
             CardRarity rarity = RollRarity(luck);
+            if (rarity < minimum) rarity = minimum;
             var candidates = pool;
             if (weaponCount > 1 && count >= 2 && rewards.Count < 2)
             {

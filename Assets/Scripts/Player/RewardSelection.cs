@@ -25,6 +25,7 @@ public class RewardSelection : MonoBehaviour
     private List<Card> offered;
     private float previousSpeed;
     private WaveManager.VoyageTotals voyage;
+    private VoyageChest activeChest;
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
@@ -51,11 +52,16 @@ public class RewardSelection : MonoBehaviour
         screens.ShowReport(player);
     }
 
-    public void ShowRewardSelection()
+    public void ShowRewardSelection() => TryShowOffer(null);
+
+    public bool TryShowChest(VoyageChest chest) => chest != null && TryShowOffer(chest);
+
+    private bool TryShowOffer(VoyageChest chest)
     {
-        if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return;
-        var choices = Draw();
-        if (choices.Count == 0) return;
+        if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return false;
+        var choices = Draw(chest);
+        if (choices.Count == 0) return false;
+        activeChest = chest;
         previousSpeed = Time.timeScale;
         voyage = WaveManager.Instance.Run;
         rewardPanel.SetActive(true);
@@ -63,10 +69,12 @@ public class RewardSelection : MonoBehaviour
         stateOfUI.SetLvlInterfaceTrue();
         Time.timeScale = 0f;
         ShowCards(choices);
+        return true;
     }
 
-    private List<Card> Draw() =>
-        cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
+    private List<Card> Draw(VoyageChest chest) =>
+        cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl,
+            playerStats, chest?.Minimum ?? CardRarity.Common);
 
     private void ShowCards(List<Card> randomCards)
     {
@@ -75,7 +83,7 @@ public class RewardSelection : MonoBehaviour
         currentChosenCard = null;
         cardViews ??= new CardButtonBehavior[rewardButtons.Length];
 
-        screens.Offer(this, randomCards.Count);
+        screens.Offer(this, randomCards.Count, activeChest);
         screens.Highlight(names, -1);
         for (int i = 0; i < rewardButtons.Length; i++)
         {
@@ -118,7 +126,7 @@ public class RewardSelection : MonoBehaviour
         var card = currentChosenCard;
         if (!CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats))
         {
-            var choices = Draw();
+            var choices = Draw(activeChest);
             if (choices.Count > 0) ShowCards(choices);
             else CloseSelection();
             return;
@@ -132,6 +140,7 @@ public class RewardSelection : MonoBehaviour
     private void CloseSelection()
     {
         offered = null;
+        activeChest = null;
         voyage = null;
         currentChosenCard = null;
         cardChosen = false;
@@ -144,7 +153,7 @@ public class RewardSelection : MonoBehaviour
     public void Reroll()
     {
         if (offered == null || voyage != WaveManager.Instance?.Run || playerStats.rerolls <= 0) return;
-        var choices = Draw();
+        var choices = Draw(activeChest);
         if (choices.Count == 0) return;
         playerStats.rerolls--;
         ShowCards(choices);

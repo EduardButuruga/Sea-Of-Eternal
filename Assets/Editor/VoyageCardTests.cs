@@ -101,6 +101,55 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void ChestPricesAndRarityFloorsIncreaseTogether()
+    {
+        var tiers = new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
+        CollectionAssert.AreEqual(new[] { 30, 60, 100, 160 }, tiers.Select(t => t.Price));
+        CollectionAssert.AreEqual(System.Enum.GetValues(typeof(CardRarity)), tiers.Select(t => t.Minimum));
+        Assert.AreEqual(4, tiers.Select(t => t.Icon).Distinct().Count());
+        Assert.NotNull(Resources.Load<Texture2D>("Merchant/Chests"));
+    }
+
+    [Test]
+    public void ChestGuaranteesApplyToEverySlotWithAnyLuckAndLoadout()
+    {
+        stats.BeginVoyage();
+        unlocks.isHandCannonUnlocked = unlocks.isDoubleCannonUnlocked = true;
+        foreach (var tier in new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary })
+        foreach (int luck in new[] { 0, 500, 1000 })
+        foreach (bool armed in new[] { true, false })
+        {
+            stats.luck = luck;
+            equipped.HandCannon.isOn = equipped.DoubleCannon.isOn = armed;
+            for (int i = 0; i < 50; i++)
+            {
+                var cards = catalog.GetRandomCards(3, luck, unlocks, equipped, stats, tier.Minimum);
+                Assert.AreEqual(3, cards.Select(c => c.cardName).Distinct().Count());
+                Assert.True(cards.All(c => c.rarity >= tier.Minimum), tier.Name);
+                Assert.True(cards.All(c => CardDatabase.IsAvailable(c, unlocks, equipped, stats)));
+                Assert.True(cards.Any(c => c.category == CardCategory.OverallStats));
+                Assert.AreEqual(armed, cards.Any(c => c.category != CardCategory.OverallStats));
+            }
+        }
+    }
+
+    [Test]
+    public void SparseChestsNeverSubstituteLowerCardsOrDuplicateNames()
+    {
+        stats.BeginVoyage();
+        var sparse = ScriptableObject.CreateInstance<CardDatabase>();
+        try
+        {
+            sparse.allCards.AddRange(catalog.allCards.Where(c => c.cardName == "Stone Skin"));
+            var cards = sparse.GetRandomCards(3, 0, unlocks, equipped, stats, VoyageChest.Legendary.Minimum);
+            Assert.AreEqual(CardRarity.Legendary, cards.Single().rarity);
+            sparse.allCards.RemoveAll(c => c.rarity >= CardRarity.Epic);
+            Assert.IsEmpty(sparse.GetRandomCards(3, 1000, unlocks, equipped, stats, VoyageChest.Gold.Minimum));
+        }
+        finally { Object.DestroyImmediate(sparse); }
+    }
+
+    [Test]
     public void CritLuckAndCooldownUseLiveLimits()
     {
         stats.BeginVoyage();
