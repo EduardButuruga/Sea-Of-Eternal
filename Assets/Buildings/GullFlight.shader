@@ -26,13 +26,15 @@ Shader "Sea/GullFlight"
                 float4 position : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 world : TEXCOORD1;
+                half opacity : COLOR;
             };
-            Flight vert(appdata_img v)
+            Flight vert(appdata_full v)
             {
                 Flight o;
                 o.position = UnityObjectToClipPos(v.vertex);
-                o.uv = v.texcoord;
+                o.uv = v.texcoord.xy;
                 o.world = mul(unity_ObjectToWorld,v.vertex).xy;
+                o.opacity = v.color.a;
                 return o;
             }
             half4 frag(Flight i) : SV_Target
@@ -41,6 +43,8 @@ Shader "Sea/GullFlight"
                 float2 p = (floor(i.world * 32) + .5) / 32;
                 float2 coast = (p - _SeaCoastMap.xy) * _SeaCoastMap.zw;
                 float water = 1 - smoothstep(.08,.55,tex2D(_SeaCoastMask,coast).r);
+                if (_Shadow > 1.5)
+                    return half4(.15,.06,.025,tex2D(_MainTex,i.uv).a*.66*i.opacity*(1-water));
                 float2 dock = (p - _PierMap.xy) * _PierMap.zw;
                 if (all(dock > 0) && all(dock < 1))
                     water *= 1 - tex2Dlod(_PierMask,float4(dock,0,0)).a;
