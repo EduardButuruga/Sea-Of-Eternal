@@ -30,7 +30,8 @@ public enum ShipStat
     MoveSpeed,
     LaunchSpeed,
     ReturnSpeed,
-    MaxDistance
+    MaxDistance,
+    DamageTaken
 }
 
 public sealed class StatBonus
@@ -53,6 +54,7 @@ public class PlayerStats : ShipStats
     public int rerolls = 2;
 
     private readonly List<StatBonus> bonuses = new();
+    public float DamageTakenMultiplier { get; private set; } = 1f;
     public bool InVoyage { get; private set; }
     public ShipStats PermanentValues => InVoyage ? permanentStats : this;
 
@@ -67,6 +69,7 @@ public class PlayerStats : ShipStats
     {
         if (!InVoyage) return;
         bonuses.Clear();
+        DamageTakenMultiplier = 1f;
         CopyFrom(permanentStats);
         InVoyage = false;
     }
@@ -96,6 +99,7 @@ public class PlayerStats : ShipStats
         // Replay in acquisition order because caps can discard part of a bonus.
         int health = currentHealth;
         int previousMax = maxHealth;
+        DamageTakenMultiplier = 1f;
         CopyFrom(permanentStats);
         foreach (var bonus in bonuses) Apply(bonus);
         currentHealth = health <= 0 ? 0 : Mathf.Clamp(health + (maxHealth - previousMax), 1, maxHealth);
@@ -106,6 +110,9 @@ public class PlayerStats : ShipStats
         float amount = bonus.Amount;
         switch (bonus.Stat)
         {
+            case ShipStat.DamageTaken:
+                DamageTakenMultiplier += amount;
+                break;
             case ShipStat.Luck:
                 luck += amount;
                 break;

@@ -168,11 +168,11 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 ## Pregătirea dintre valuri
 
-[WaveManager](Assets/Scripts/Wave/WaveManager.cs) păstrează anunțul de trei secunde la plecare. După eliminarea ultimului inamic din valurile 1–29 acordă recompensa și pornește [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs). Nava poate continua să se deplaseze și să colecteze monede. Numărul valului se schimbă la pornirea următorului val, după șase secunde de joc sau la apăsarea butonului „Start now”. După valul 30 urmează direct victoria.
+[WaveManager](Assets/Scripts/Wave/WaveManager.cs) păstrează anunțul de trei secunde la plecare. După eliminarea ultimului inamic din valurile 1–29 acordă recompensa și pornește [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs). Nava poate continua să se deplaseze și să colecteze monede. Sosirea durează două secunde din cele șase de pregătire. Expirarea timpului sau „Start now” pornește plecarea de două secunde. Numărul valului se schimbă abia după ieșirea navelor din cadru. După valul 30 urmează direct victoria.
 
 [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează recompensa primită pentru terminarea valului, timpul rămas și avertismentul pentru un boss. Pauza ascunde panoul și oprește numărătoarea. Cât timp magazinul este deschis, contorul rămâne fix și `TryStartNow()` refuză pornirea. Încheierea expediției resetează pregătirea.
 
-[Testele Edit Mode](Assets/Editor/WavePreparationTests.cs) verifică expirarea, reluarea după cumpărături și resetarea. În Play Mode verifică trecerea automată între valurile 3 și 4, pornirea imediată a valului 5 fără încă un anunț și victoria fără panou intermediar.
+[Testele Edit Mode](Assets/Editor/WavePreparationTests.cs) verifică expirarea, reluarea după cumpărături și resetarea. În Play Mode verifică trecerea automată între valurile 3 și 4, plecarea negustorului înainte de valul 5 fără încă un anunț și victoria fără panou intermediar.
 
 ### Pirate Merchant
 
@@ -180,7 +180,13 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [VoyageHud.Merchant](Assets/Scripts/Player/VoyageHud.Merchant.cs) deschide magazinul la click pe navă sau pe indicatorul „Shop”. Activează `Preparation.SetShopping(true)`, păstrează viteza simulării și oprește timpul. „Return to sea” sau Escape restabilește viteza și reia numărătoarea de unde a rămas. Verifică dacă o apăsare pe Escape închide doar magazinul, iar selectarea unei oferte nu trage cu tunul.
 
-Cele șase produse sunt exemple pentru previzualizare. Selecția schimbă pictograma, descrierea și prețul. Soldul provine din `Run.Gold.Balance`. În etapa 13, înlocuiește lista de exemple cu oferte generate o singură dată pe val, inclusiv la redeschiderea magazinului. Plățile apar în etapa 14.
+[VoyageMarket](Assets/Scripts/Currency/VoyageMarket.cs) aparține expediției și generează o singură ofertă pentru fiecare val. Cele trei poziții sunt dedicate navei, unei arme disponibile și unui obiect din oricare grup eligibil. Valul și Luck cresc șansa de a păstra obiectul mai scump dintre două extrageri. Confirmarea scade aurul din `Run.Gold` o singură dată pe poziție. Catalogul din [MerchantItem](Assets/Scripts/Currency/MerchantItem.cs) și [ITEME.txt](ITEME.txt) trebuie actualizat împreună.
+
+Procentele devin bonusuri fixe calculate la achiziție. Se păstrează până la întoarcerea în port și se pot reaplica în ordinea achiziției. Multiplicatorul global afectează ambele tunuri și butoaiele. Glass Ship înmulțește daunele provocate și daunele primite după armură cu șase. Verifică [testele magazinului](Assets/Editor/VoyageMarketTests.cs) după orice modificare.
+
+### Bounty Hunters
+
+[Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) sosește din stânga înaintea valurilor obișnuite. Un singur pergament gratuit poate înlocui grupurile de luptă. Comorile rămân intacte. În SampleScene, ordinea prefaburilor din `bountyEnemies` corespunde listei `BountyScroll.All`. Shark Hunter cere 400 de rechini pentru 25 Souls, Piranha Frenzy 180 de piranha pentru 12 Souls, iar Orca Hunt 90 de orci pentru 15 Souls. După fiecare grup de 40, se așteaptă cel mult 10 inamici rămași și încă o secundă înainte de grupul următor. Plata cere terminarea valului și numărul de eliminări confirmate. Valurile de boss folosesc configurația inițială.
 
 ## Verificarea unei expediții
 

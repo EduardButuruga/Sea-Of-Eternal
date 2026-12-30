@@ -4,6 +4,7 @@ public sealed class VoyageSouls
     private int kills, lastWave, lastBoss, lastContract;
     private bool closed;
 
+    public int Kills => kills;
     public int Earned { get; private set; }
 
     public VoyageSouls(SoulWallet wallet)

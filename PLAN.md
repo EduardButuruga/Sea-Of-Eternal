@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 12/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează generarea ofertelor în etapa 13. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 13/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează restul tranzacțiilor în etapa 14. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -45,7 +45,7 @@ La încărcarea unei salvări vechi, 10 monede devin 1 Soul, cu rotunjire în su
 | Victoria, înainte de afișarea raportului | 100 |
 | Contract îndeplinit într-un val obișnuit, după integrarea scrollurilor | 5–25 |
 
-La scufundare rămân toate recompensele deja acordate. Progresul către următoarele 50 de eliminări se resetează la plecare. În etapa 32, apelează `TryCompleteContract` la confirmarea obiectivului, cu numărul valului începând de la 1 și recompensa convenită. [Testele Edit Mode](Assets/Editor/VoyageSoulsTests.cs) verifică limitele și prevenirea plăților duplicate.
+La scufundare rămân toate recompensele deja acordate. Progresul către următoarele 50 de eliminări se resetează la plecare. La finalul valului obișnuit, `TryCompleteContract` plătește o singură dată după confirmarea obiectivului. [Testele Edit Mode](Assets/Editor/VoyageSoulsTests.cs) verifică limitele și prevenirea plăților duplicate.
 
 ### Prețurile din port
 
@@ -67,10 +67,10 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 3 — Magazinul dintre valuri
 
-- [x] **11. Pregătirea între valuri.** După valurile 1–29, următorul val pornește automat după șase secunde sau la apăsarea „Start now”. [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs) suspendă ambele opțiuni când comerciantul semnalează deschiderea magazinului.
-- [x] **12. Pirate Merchant.** Nava comercială apare în timpul pregătirii. Apasă pe navă sau pe „Shop” pentru a inspecta șase produse demonstrative. „Return to sea” sau Escape reia numărătoarea. [Interfața](Assets/Scripts/Player/VoyageHud.Merchant.cs) arată aurul expediției și prețurile fără să debiteze soldul.
-- [ ] **13. Oferte.** Generează șase produse aleatorii în funcție de val, Luck și compatibilitatea cu nava.
-- [ ] **14. Tranzacții.** Implementează cumpărarea, vânzarea, regenerarea ofertelor la cost progresiv și rezervarea produselor pentru valul următor.
+- [x] **11. Pregătirea între valuri.** După valurile 1–29, plecarea navelor începe la expirarea celor șase secunde sau la apăsarea „Start now”. Următorul val începe după cele două secunde de plecare. [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs) suspendă ambele opțiuni când comerciantul semnalează deschiderea magazinului.
+- [x] **12. Pirate Merchant.** Nava comercială apare în timpul pregătirii. Apasă pe navă sau pe „Shop” pentru a inspecta trei produse. „Return to sea” sau Escape reia numărătoarea. [Interfața](Assets/Scripts/Player/VoyageHud.Merchant.cs) arată aurul expediției și debitează prețul la confirmare.
+- [x] **13. Oferte.** Trei poziții în partea de jos, cu obiecte din [catalogul de 75](ITEME.txt). Selecția ține cont de val, Luck și armele deblocate. Ofertele și cumpărăturile se păstrează la redeschidere.
+- [ ] **14. Tranzacții.** Cumpărarea funcționează. Adaugă vânzarea, regenerarea ofertelor la cost progresiv și rezervarea produselor pentru valul următor.
 - [ ] **15. Reparații și consumabile.** Oferă reparații, regenerare, furie și scuturi cu durată limitată.
 
 ## Faza 4 — Cuferele și cărțile
@@ -100,8 +100,8 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 ## Faza 7 — Bounty Scrolls
 
 - [ ] **31. Valuri configurabile.** Aplică modificări de compoziție, număr și statistici unei copii în memorie a valului, păstrând configurația din scenă.
-- [ ] **32. Contracte.** Permite cumpărarea, păstrarea și activarea unui singur scroll pentru următorul val obișnuit. Protejează valurile de boss.
-- [ ] **33. Hoarde.** Introdu Shark Hunter cu 400 de rechini în grupuri succesive, Piranha Frenzy, Pirate Invasion și Endless Horde.
+- [ ] **32. Contracte.** Bounty Hunters oferă gratuit trei pergamente înaintea valurilor obișnuite. Se poate accepta unul singur. Extinde sistemul pentru pergamente păstrate în inventar. Protejează valurile de boss.
+- [ ] **33. Hoarde.** Shark Hunter, Piranha Frenzy și Orca Hunt funcționează în grupuri succesive. Adaugă Pirate Invasion și Endless Horde.
 - [ ] **34. Provocări speciale.** Adaugă Blood Moon, Undead Waters, Royal Armada și contracte blestemate gratuite cu risc ridicat.
 - [ ] **35. Recompense și performanță.** Verifică obiectivele, acordă premiul o singură dată și măsoară performanța cu obiecte reutilizate și limite de inamici simultani.
 

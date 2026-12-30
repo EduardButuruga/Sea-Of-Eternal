@@ -79,7 +79,7 @@ public class ExplosiveBarrel : MonoBehaviour
             {
                 if (playerStats.BarrelDamage > 0 && target is Component enemy)
                     EnemyImpact.Apply(enemy, obj, transform.position, enemy.transform.position - transform.position, true);
-                target.TakeFlatDamage(playerStats.BarrelDamage);
+                target.TakeFlatDamage(playerStats.BarrelDamage * playerStats.dmgMultiplier);
             }
         }
 

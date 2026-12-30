@@ -1,0 +1,114 @@
+SEA OF ETERNAL  |  Catalogul comerciantului
+75 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
+
+Fiecare vizită oferă trei obiecte diferite. Redeschiderea magazinului păstrează oferta.
+Poți cumpăra fiecare poziție o dată pe val. Glass Ship se poate cumpăra o singură dată pe expediție.
+Procentele se aplică valorii curente la cumpărare. Bonusurile fixe se adună.
+Șansa critică este exprimată în puncte procentuale (pp), cu maximum 100%.
+Multiplicatorul critic crește cu o valoare fixă. De exemplu, 2× devine 2,30× la +0,30×.
+HP maxim se rotunjește la întreg, iar viața curentă crește cu aceeași diferență.
+Timpul de reîncărcare al butoaielor nu scade sub 0,5 s prin aceste obiecte.
+Glass Ship înmulțește cu 6 daunele provocate și daunele primite după armură.
+Harponul recuperează comori și nu provoacă daune.
+
+Formatul fiecărei poziții
+ID   Nume în română / nume în joc   |   Preț   |   Efecte
+
+NAVĂ
+──────────────────────────────────────────────────────────────────────────────
+01   Inimă de oțel / Steel Heart   |   45 aur   |   +20% HP maxim
+02   Tunuri de argint / Silver Cannons   |   60 aur   |   +20% daune globale
+03   Glass Ship   |   155 aur   |   +500% daune globale, +500% daune primite
+04   Chilă de fier / Iron Keel   |   50 aur   |   +2 armură
+05   Prinzător de vânt / Windcatcher   |   35 aur   |   +15% viteză de deplasare
+06   Busolă norocoasă / Lucky Compass   |   40 aur   |   +5 noroc
+07   Plasă de recuperare / Salvage Net   |   30 aur   |   +25% rază de colectare
+08   Jurnalul căpitanului / Captain's Log   |   55 aur   |   +15% experiență
+09   Chirurgul navei / Ship's Surgeon   |   75 aur   |   +1 HP/s
+10   Bordaj de stejar / Oak Plating   |   52 aur   |   +10% HP maxim, +1 armură
+11   Alizee / Trade Winds   |   40 aur   |   +10% viteză de deplasare, +15% rază de colectare
+12   Steagul corsarului / Corsair Flag   |   65 aur   |   +12% daune globale, +10% viteză de deplasare
+13   Idol scufundat / Sunken Idol   |   60 aur   |   +3 noroc, +10% experiență
+14   Fortăreață plutitoare / Fortress Hull   |   98 aur   |   +30% HP maxim, +2 armură
+15   Figura de proră Phoenix / Phoenix Figurehead   |   120 aur   |   +1 HP/s, +15% HP maxim
+
+TUN MANUAL
+──────────────────────────────────────────────────────────────────────────────
+16   Ghiulea grea / Heavy Shot   |   35 aur   |   +20% daune
+17   Fitil rapid / Quick Fuse   |   40 aur   |   +15% cadență
+18   Țeavă lustruită / Polished Bore   |   25 aur   |   +25% viteză proiectil
+19   Ochi de vultur / Eagle Eye   |   38 aur   |   +6 pp șansă critică
+20   Ghiulea tăioasă / Razor Shot   |   40 aur   |   +0,30× multiplicator critic
+21   Cătare de alamă / Brass Sight   |   45 aur   |   +4 pp șansă critică, +15% viteză proiectil
+22   Cameră încinsă / Hot Chamber   |   55 aur   |   +10% cadență, +12% daune
+23   Mănușile tunarului / Gunner's Gloves   |   48 aur   |   +12% cadență, +15% viteză proiectil
+24   Pulbere neagră / Black Powder   |   60 aur   |   +25% daune, +10% viteză proiectil
+25   Miez de diamant / Diamond Core   |   65 aur   |   +15% daune, +0,35× multiplicator critic
+26   Țintaș de elită / Deadeye   |   80 aur   |   +9 pp șansă critică, +0,30× multiplicator critic
+27   Cremene dublă / Twin Flint   |   85 aur   |   +30% cadență
+28   Țeava furtunii / Storm Barrel   |   85 aur   |   +35% daune, +20% viteză proiectil
+29   Capsă regală / Royal Primer   |   99 aur   |   +20% cadență, +7 pp șansă critică
+30   Ochiul Krakenului / Kraken's Eye   |   130 aur   |   +40% daune, +10 pp șansă critică
+
+TUNURI LATERALE
+──────────────────────────────────────────────────────────────────────────────
+31   Salvă de fier / Iron Salvo   |   35 aur   |   +18% daune
+32   Instrucție pe punte / Deck Drill   |   35 aur   |   +15% cadență
+33   Săgeată marină / Sea Dart   |   24 aur   |   +25% viteză proiectil
+34   Telemetru / Rangefinder   |   40 aur   |   +6 pp șansă critică
+35   Ghiulea sfărâmătoare / Shattershot   |   40 aur   |   +0,30× multiplicator critic
+36   Afet ușor / Light Carriage   |   47 aur   |   +15% viteză proiectil, +10% cadență
+37   Foc încrucișat / Crossfire   |   60 aur   |   +15% daune, +10% cadență
+38   Cătări gemene / Twin Sights   |   54 aur   |   +20% viteză proiectil, +4 pp șansă critică
+39   Obuze cu schije / Splinter Shells   |   65 aur   |   +15% daune, +0,30× multiplicator critic
+40   Clopotul ochitorului / Marksman's Bell   |   70 aur   |   +7 pp șansă critică, +0,30× multiplicator critic
+41   Încărcător cu lanț / Chain Loader   |   75 aur   |   +25% cadență
+42   Tunurile flotei / Fleet Guns   |   85 aur   |   +30% daune, +15% viteză proiectil
+43   Baterie suplimentară / Portside Battery   |   125 aur   |   +1 proiectil pe fiecare parte
+44   Ordinul amiralului / Admiral's Order   |   105 aur   |   +20% cadență, +8 pp șansă critică
+45   Salva Leviatanului / Leviathan Salvo   |   165 aur   |   +1 proiectil pe fiecare parte, +15% daune
+
+BUTOAIE EXPLOZIVE
+──────────────────────────────────────────────────────────────────────────────
+46   Pulbere uscată / Dry Powder   |   32 aur   |   +20% daune
+47   Butoi lat / Wide Cask   |   35 aur   |   +15% rază de explozie
+48   Fitil scurt / Short Wick   |   38 aur   |   −10% timp de reîncărcare
+49   Sigiliu de smoală / Pitch Seal   |   44 aur   |   +15% daune, +8% rază de explozie
+50   Stelaj rapid / Quick Rack   |   48 aur   |   −8% timp de reîncărcare, +10% rază de explozie
+51   Roată cu scântei / Spark Wheel   |   52 aur   |   +12% daune, −10% timp de reîncărcare
+52   Ulei incendiar / Fire Oil   |   56 aur   |   +35% daune
+53   Cercuri de explozie / Blast Rings   |   62 aur   |   +25% rază de explozie
+54   Troliu de pulbere / Powder Hoist   |   65 aur   |   −18% timp de reîncărcare
+55   Încărcătură de adâncime / Deep Charge   |   75 aur   |   +30% daune, +12% rază de explozie
+56   Tambur de jar / Ember Drum   |   80 aur   |   +25% daune, −15% timp de reîncărcare
+57   Butoiul tunetului / Thunder Cask   |   88 aur   |   +20% rază de explozie, −12% timp de reîncărcare
+58   Rășină vulcanică / Volcanic Resin   |   95 aur   |   +55% daune
+59   Mareea roșie / Red Tide   |   115 aur   |   +40% daune, +20% rază de explozie
+60   Butoiul apocalipsei / Doomsday Keg   |   140 aur   |   +55% daune, −20% timp de reîncărcare
+
+HARPON
+──────────────────────────────────────────────────────────────────────────────
+61   Bolț cu arc / Spring Bolt   |   24 aur   |   +20% viteză lansare
+62   Unsoare pentru tambur / Reel Grease   |   25 aur   |   +20% viteză retragere
+63   Parâmă lungă / Long Line   |   25 aur   |   +20% distanță maximă
+64   Tijă din os de balenă / Whalebone Shaft   |   35 aur   |   +15% viteză lansare, +10% distanță maximă
+65   Scripete dublu / Twin Pulley   |   36 aur   |   +15% viteză retragere, +10% distanță maximă
+66   Cablu de oțel / Steel Cable   |   40 aur   |   +15% viteză lansare, +15% viteză retragere
+67   Cârlig zburător / Flying Hook   |   42 aur   |   +35% viteză lansare
+68   Arc de revenire / Return Spring   |   42 aur   |   +35% viteză retragere
+69   Frânghie de mătase / Silk Rope   |   45 aur   |   +35% distanță maximă
+70   Gheară de abordaj / Grappling Claw   |   52 aur   |   +25% viteză lansare, +15% distanță maximă
+71   Troliul scafandrului / Salvager's Winch   |   54 aur   |   +25% viteză retragere, +15% distanță maximă
+72   Mosor de cupru / Copper Spool   |   60 aur   |   +25% viteză lansare, +25% viteză retragere
+73   Parâmă abisală / Abyssal Line   |   69 aur   |   +40% distanță maximă, +20% viteză retragere
+74   Echipamentul balenierului / Whaler's Gear   |   72 aur   |   +35% viteză lansare, +25% viteză retragere
+75   Tridentul lui Poseidon / Poseidon's Fork   |   92 aur   |   +30% viteză lansare, +30% viteză retragere, +25% distanță maximă
+
+PERGAMENTE DE MISIUNE  |  Separat de cele 75 de obiecte
+──────────────────────────────────────────────────────────────────────────────
+Alegi gratuit un singur pergament pentru următorul val obișnuit. Valurile de boss nu se schimbă.
+Recompensa în Souls se adaugă la câștigurile normale după terminarea valului.
+
+Shark Hunter      |  400 de rechini      |  +25 Souls
+Piranha Frenzy    |  180 de piranha      |  +12 Souls
+Orca Hunt         |   90 de orci         |  +15 Souls

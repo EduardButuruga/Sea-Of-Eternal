@@ -1,0 +1,192 @@
+using UnityEngine;
+
+public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon }
+
+public sealed class MerchantItem
+{
+    public readonly GearGroup Group;
+    public readonly string Name;
+    public readonly int Price;
+    public readonly string Description;
+    public bool Unique => effects.Length > 1 && effects[1].stat == ShipStat.DamageTaken;
+    private readonly (ShipStat stat, int amount)[] effects;
+
+    public string Category => Group switch
+    {
+        GearGroup.HandCannon => "Hand cannon",
+        GearGroup.Broadside => "Side cannons",
+        _ => Group.ToString()
+    };
+
+    private MerchantItem(GearGroup group, string name, int price, ShipStat first, int a,
+        ShipStat second = default, int b = 0, ShipStat third = default, int c = 0)
+    {
+        Group = group;
+        Name = name;
+        Price = price;
+        effects = c != 0 ? new[] { (first,a), (second,b), (third,c) } :
+                  b != 0 ? new[] { (first,a), (second,b) } : new[] { (first,a) };
+        Description = string.Join("   /   ", System.Array.ConvertAll(effects, e => Describe(e.stat, e.amount)));
+    }
+
+    private static string Describe(ShipStat stat, int value)
+    {
+        string percent = (value > 0 ? "+" : "") + value + "% ";
+        return stat switch
+        {
+            ShipStat.MaxHealth => percent + "max HP",
+            ShipStat.DmgMultiplier => percent + "all damage",
+            ShipStat.DamageTaken => percent + "damage taken",
+            ShipStat.MoveSpeed => percent + "move speed",
+            ShipStat.XpMultiplier => percent + "XP",
+            ShipStat.PickupRadius => percent + "pickup radius",
+            ShipStat.LifeRegen => $"+{value} HP/s",
+            ShipStat.Luck => $"+{value} luck",
+            ShipStat.Armor => $"+{value} armor",
+            ShipStat.HandCannonAttackSpeed or ShipStat.DoubleCannonAttackSpeed => percent + "fire rate",
+            ShipStat.HandCannonCannonballSpeed or ShipStat.DoubleCannonCannonballSpeed => percent + "shot speed",
+            ShipStat.HandCannonCriticalStrikeChance or ShipStat.DoubleCannonCriticalStrikeChance => $"+{value}% crit chance",
+            ShipStat.HandCannonCriticalDamageMultiplier or ShipStat.DoubleCannonCriticalDamageMultiplier => $"+{value / 100f:0.##}x crit damage",
+            ShipStat.DoubleCannonBulletsPerSide => $"+{value} shot per side",
+            ShipStat.BarrelExplosionRadius => percent + "blast radius",
+            ShipStat.BarrelCooldown => percent + "cooldown",
+            ShipStat.LaunchSpeed => percent + "launch speed",
+            ShipStat.ReturnSpeed => percent + "return speed",
+            ShipStat.MaxDistance => percent + "reach",
+            _ => percent + "damage"
+        };
+    }
+
+    // Convert percentages to fixed deltas at purchase so replay uses the same amounts.
+    private static float Delta(PlayerStats p, ShipStat stat, int value)
+    {
+        float fraction = value / 100f;
+        return stat switch
+        {
+            ShipStat.MaxHealth => Mathf.RoundToInt(p.maxHealth * fraction),
+            ShipStat.DmgMultiplier => p.dmgMultiplier * fraction,
+            ShipStat.DamageTaken => p.DamageTakenMultiplier * fraction,
+            ShipStat.MoveSpeed => p.moveSpeed * fraction,
+            ShipStat.XpMultiplier => p.xpMultiplier * fraction,
+            ShipStat.PickupRadius => p.pickupRadius * fraction,
+            ShipStat.HandCannonDamage => p.HandCannonDamage * fraction,
+            ShipStat.HandCannonAttackSpeed => p.HandCannonAttackSpeed * fraction,
+            ShipStat.HandCannonCannonballSpeed => p.HandCannonCannonballSpeed * fraction,
+            ShipStat.DoubleCannonDamage => p.damage * fraction,
+            ShipStat.DoubleCannonAttackSpeed => p.attackSpeed * fraction,
+            ShipStat.DoubleCannonCannonballSpeed => p.cannonballSpeed * fraction,
+            ShipStat.BarrelDamage => p.BarrelDamage * fraction,
+            ShipStat.BarrelExplosionRadius => p.BarrelExplosionRadius * fraction,
+            ShipStat.BarrelCooldown => Mathf.Min(0, Mathf.Max(.5f - p.barrelCooldown, p.barrelCooldown * fraction)),
+            ShipStat.LaunchSpeed => p.launchSpeed * fraction,
+            ShipStat.ReturnSpeed => p.returnSpeed * fraction,
+            ShipStat.MaxDistance => p.maxDistance * fraction,
+            ShipStat.HandCannonCriticalStrikeChance => Mathf.Min(1 - p.HandCannonCriticalStrikeChance, fraction),
+            ShipStat.DoubleCannonCriticalStrikeChance => Mathf.Min(1 - p.criticalStrikeChance, fraction),
+            ShipStat.HandCannonCriticalDamageMultiplier or ShipStat.DoubleCannonCriticalDamageMultiplier => fraction,
+            _ => value
+        };
+    }
+
+    public bool CanApply(PlayerStats stats)
+    {
+        if (Unique && stats.DamageTakenMultiplier > 1) return false;
+        foreach (var e in effects)
+            if (Delta(stats, e.stat, e.amount) == 0) return false;
+        return true;
+    }
+
+    public void Apply(PlayerStats stats)
+    {
+        foreach (var e in effects)
+            stats.AddBonus(e.stat, Delta(stats, e.stat, e.amount));
+    }
+
+    public static readonly MerchantItem[] Catalog =
+    {
+        // Ship
+        new(GearGroup.Ship, "Steel Heart", 45, ShipStat.MaxHealth, 20),
+        new(GearGroup.Ship, "Silver Cannons", 60, ShipStat.DmgMultiplier, 20),
+        new(GearGroup.Ship, "Glass Ship", 155, ShipStat.DmgMultiplier, 500, ShipStat.DamageTaken, 500),
+        new(GearGroup.Ship, "Iron Keel", 50, ShipStat.Armor, 2),
+        new(GearGroup.Ship, "Windcatcher", 35, ShipStat.MoveSpeed, 15),
+        new(GearGroup.Ship, "Lucky Compass", 40, ShipStat.Luck, 5),
+        new(GearGroup.Ship, "Salvage Net", 30, ShipStat.PickupRadius, 25),
+        new(GearGroup.Ship, "Captain's Log", 55, ShipStat.XpMultiplier, 15),
+        new(GearGroup.Ship, "Ship's Surgeon", 75, ShipStat.LifeRegen, 1),
+        new(GearGroup.Ship, "Oak Plating", 52, ShipStat.MaxHealth, 10, ShipStat.Armor, 1),
+        new(GearGroup.Ship, "Trade Winds", 40, ShipStat.MoveSpeed, 10, ShipStat.PickupRadius, 15),
+        new(GearGroup.Ship, "Corsair Flag", 65, ShipStat.DmgMultiplier, 12, ShipStat.MoveSpeed, 10),
+        new(GearGroup.Ship, "Sunken Idol", 60, ShipStat.Luck, 3, ShipStat.XpMultiplier, 10),
+        new(GearGroup.Ship, "Fortress Hull", 98, ShipStat.MaxHealth, 30, ShipStat.Armor, 2),
+        new(GearGroup.Ship, "Phoenix Figurehead", 120, ShipStat.LifeRegen, 1, ShipStat.MaxHealth, 15),
+
+        // HandCannon
+        new(GearGroup.HandCannon, "Heavy Shot", 35, ShipStat.HandCannonDamage, 20),
+        new(GearGroup.HandCannon, "Quick Fuse", 40, ShipStat.HandCannonAttackSpeed, 15),
+        new(GearGroup.HandCannon, "Polished Bore", 25, ShipStat.HandCannonCannonballSpeed, 25),
+        new(GearGroup.HandCannon, "Eagle Eye", 38, ShipStat.HandCannonCriticalStrikeChance, 6),
+        new(GearGroup.HandCannon, "Razor Shot", 40, ShipStat.HandCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.HandCannon, "Brass Sight", 45, ShipStat.HandCannonCriticalStrikeChance, 4, ShipStat.HandCannonCannonballSpeed, 15),
+        new(GearGroup.HandCannon, "Hot Chamber", 55, ShipStat.HandCannonAttackSpeed, 10, ShipStat.HandCannonDamage, 12),
+        new(GearGroup.HandCannon, "Gunner's Gloves", 48, ShipStat.HandCannonAttackSpeed, 12, ShipStat.HandCannonCannonballSpeed, 15),
+        new(GearGroup.HandCannon, "Black Powder", 60, ShipStat.HandCannonDamage, 25, ShipStat.HandCannonCannonballSpeed, 10),
+        new(GearGroup.HandCannon, "Diamond Core", 65, ShipStat.HandCannonDamage, 15, ShipStat.HandCannonCriticalDamageMultiplier, 35),
+        new(GearGroup.HandCannon, "Deadeye", 80, ShipStat.HandCannonCriticalStrikeChance, 9, ShipStat.HandCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.HandCannon, "Twin Flint", 85, ShipStat.HandCannonAttackSpeed, 30),
+        new(GearGroup.HandCannon, "Storm Barrel", 85, ShipStat.HandCannonDamage, 35, ShipStat.HandCannonCannonballSpeed, 20),
+        new(GearGroup.HandCannon, "Royal Primer", 99, ShipStat.HandCannonAttackSpeed, 20, ShipStat.HandCannonCriticalStrikeChance, 7),
+        new(GearGroup.HandCannon, "Kraken's Eye", 130, ShipStat.HandCannonDamage, 40, ShipStat.HandCannonCriticalStrikeChance, 10),
+
+        // Broadside
+        new(GearGroup.Broadside, "Iron Salvo", 35, ShipStat.DoubleCannonDamage, 18),
+        new(GearGroup.Broadside, "Deck Drill", 35, ShipStat.DoubleCannonAttackSpeed, 15),
+        new(GearGroup.Broadside, "Sea Dart", 24, ShipStat.DoubleCannonCannonballSpeed, 25),
+        new(GearGroup.Broadside, "Rangefinder", 40, ShipStat.DoubleCannonCriticalStrikeChance, 6),
+        new(GearGroup.Broadside, "Shattershot", 40, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.Broadside, "Light Carriage", 47, ShipStat.DoubleCannonCannonballSpeed, 15, ShipStat.DoubleCannonAttackSpeed, 10),
+        new(GearGroup.Broadside, "Crossfire", 60, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonAttackSpeed, 10),
+        new(GearGroup.Broadside, "Twin Sights", 54, ShipStat.DoubleCannonCannonballSpeed, 20, ShipStat.DoubleCannonCriticalStrikeChance, 4),
+        new(GearGroup.Broadside, "Splinter Shells", 65, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.Broadside, "Marksman's Bell", 70, ShipStat.DoubleCannonCriticalStrikeChance, 7, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.Broadside, "Chain Loader", 75, ShipStat.DoubleCannonAttackSpeed, 25),
+        new(GearGroup.Broadside, "Fleet Guns", 85, ShipStat.DoubleCannonDamage, 30, ShipStat.DoubleCannonCannonballSpeed, 15),
+        new(GearGroup.Broadside, "Portside Battery", 125, ShipStat.DoubleCannonBulletsPerSide, 1),
+        new(GearGroup.Broadside, "Admiral's Order", 105, ShipStat.DoubleCannonAttackSpeed, 20, ShipStat.DoubleCannonCriticalStrikeChance, 8),
+        new(GearGroup.Broadside, "Leviathan Salvo", 165, ShipStat.DoubleCannonBulletsPerSide, 1, ShipStat.DoubleCannonDamage, 15),
+
+        // Barrel
+        new(GearGroup.Barrel, "Dry Powder", 32, ShipStat.BarrelDamage, 20),
+        new(GearGroup.Barrel, "Wide Cask", 35, ShipStat.BarrelExplosionRadius, 15),
+        new(GearGroup.Barrel, "Short Wick", 38, ShipStat.BarrelCooldown, -10),
+        new(GearGroup.Barrel, "Pitch Seal", 44, ShipStat.BarrelDamage, 15, ShipStat.BarrelExplosionRadius, 8),
+        new(GearGroup.Barrel, "Quick Rack", 48, ShipStat.BarrelCooldown, -8, ShipStat.BarrelExplosionRadius, 10),
+        new(GearGroup.Barrel, "Spark Wheel", 52, ShipStat.BarrelDamage, 12, ShipStat.BarrelCooldown, -10),
+        new(GearGroup.Barrel, "Fire Oil", 56, ShipStat.BarrelDamage, 35),
+        new(GearGroup.Barrel, "Blast Rings", 62, ShipStat.BarrelExplosionRadius, 25),
+        new(GearGroup.Barrel, "Powder Hoist", 65, ShipStat.BarrelCooldown, -18),
+        new(GearGroup.Barrel, "Deep Charge", 75, ShipStat.BarrelDamage, 30, ShipStat.BarrelExplosionRadius, 12),
+        new(GearGroup.Barrel, "Ember Drum", 80, ShipStat.BarrelDamage, 25, ShipStat.BarrelCooldown, -15),
+        new(GearGroup.Barrel, "Thunder Cask", 88, ShipStat.BarrelExplosionRadius, 20, ShipStat.BarrelCooldown, -12),
+        new(GearGroup.Barrel, "Volcanic Resin", 95, ShipStat.BarrelDamage, 55),
+        new(GearGroup.Barrel, "Red Tide", 115, ShipStat.BarrelDamage, 40, ShipStat.BarrelExplosionRadius, 20),
+        new(GearGroup.Barrel, "Doomsday Keg", 140, ShipStat.BarrelDamage, 55, ShipStat.BarrelCooldown, -20),
+
+        // Harpoon
+        new(GearGroup.Harpoon, "Spring Bolt", 24, ShipStat.LaunchSpeed, 20),
+        new(GearGroup.Harpoon, "Reel Grease", 25, ShipStat.ReturnSpeed, 20),
+        new(GearGroup.Harpoon, "Long Line", 25, ShipStat.MaxDistance, 20),
+        new(GearGroup.Harpoon, "Whalebone Shaft", 35, ShipStat.LaunchSpeed, 15, ShipStat.MaxDistance, 10),
+        new(GearGroup.Harpoon, "Twin Pulley", 36, ShipStat.ReturnSpeed, 15, ShipStat.MaxDistance, 10),
+        new(GearGroup.Harpoon, "Steel Cable", 40, ShipStat.LaunchSpeed, 15, ShipStat.ReturnSpeed, 15),
+        new(GearGroup.Harpoon, "Flying Hook", 42, ShipStat.LaunchSpeed, 35),
+        new(GearGroup.Harpoon, "Return Spring", 42, ShipStat.ReturnSpeed, 35),
+        new(GearGroup.Harpoon, "Silk Rope", 45, ShipStat.MaxDistance, 35),
+        new(GearGroup.Harpoon, "Grappling Claw", 52, ShipStat.LaunchSpeed, 25, ShipStat.MaxDistance, 15),
+        new(GearGroup.Harpoon, "Salvager's Winch", 54, ShipStat.ReturnSpeed, 25, ShipStat.MaxDistance, 15),
+        new(GearGroup.Harpoon, "Copper Spool", 60, ShipStat.LaunchSpeed, 25, ShipStat.ReturnSpeed, 25),
+        new(GearGroup.Harpoon, "Abyssal Line", 69, ShipStat.MaxDistance, 40, ShipStat.ReturnSpeed, 20),
+        new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25),
+        new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25),
+    };
+}

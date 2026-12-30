@@ -51587,6 +51587,10 @@ MonoBehaviour:
     bossPrefab: {fileID: 1992259185423486003, guid: abc1fc40a830f91419cce0a0cb3baeb8, type: 3}
     timeBetweenEnemies: 0.1
   waveText: {fileID: 434941354}
+  bountyEnemies:
+  - {fileID: 1195864594365841073, guid: 7d1dadab3dcf48a458589ed32f0a5c56, type: 3}
+  - {fileID: 1195864594365841073, guid: eee19a87a39cdb64ba50996c41e529ac, type: 3}
+  - {fileID: 1195864594365841073, guid: f41e153291a74f043bd436927421e0f9, type: 3}
   waveAnnouncementText: {fileID: 446346309}
   warningText: {fileID: 443883467}
   spawnDistance: 10

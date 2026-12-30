@@ -68,6 +68,7 @@ public class PlayerHealth : MonoBehaviour
         // Armor can absorb at most 90% of a hit. Individual attacks may pierce more.
         int damageFloor = Mathf.Max(Mathf.CeilToInt(damage * 0.1f), minimumDamage);
         int trueDamage = Mathf.Clamp(damage - (int)playerStats.armor, Mathf.Min(damageFloor, damage), damage);
+        trueDamage = Mathf.RoundToInt(trueDamage * playerStats.DamageTakenMultiplier);
         if (WaveManager.Instance?.Run is { } run)
             run.HealthLost += Mathf.Min(playerStats.currentHealth, trueDamage);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);

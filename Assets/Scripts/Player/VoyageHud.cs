@@ -262,8 +262,7 @@ public sealed partial class VoyageHud : MonoBehaviour
     private void OnDisable()
     {
         CloseShop();
-        if (merchantShip) merchantShip.gameObject.SetActive(false);
-        if (shopTarget) shopTarget.gameObject.SetActive(false);
+        HideVisitors();
         if (notice) notice.gameObject.SetActive(false);
         if (preparation) preparation.gameObject.SetActive(false);
     }
@@ -407,8 +406,8 @@ public sealed partial class VoyageHud : MonoBehaviour
         if (player) player.LevelGained -= ShowBonuses;
         if (notice) Destroy(notice.gameObject);
         if (preparation) Destroy(preparation.gameObject);
-        if (merchantShip) Destroy(merchantShip.gameObject);
-        if (shopTarget) Destroy(shopTarget.gameObject);
+        foreach (var ship in visitors) if (ship) Destroy(ship.gameObject);
+        foreach (var target in visitButtons) if (target) Destroy(target.gameObject);
         if (shop) Destroy(shop.gameObject);
         Destroy(glass);
     }

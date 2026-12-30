@@ -27,6 +27,7 @@ public class WaveManager : MonoBehaviour
     public Text waveText;
     public Text waveAnnouncementText;
     public Text warningText;
+    [SerializeField] private GameObject[] bountyEnemies;
     public float spawnDistance = 20f;
     public float fadeDuration = 1f;
 
@@ -60,6 +61,7 @@ public class WaveManager : MonoBehaviour
     {
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
+        public VoyageMarket Market { get; } = new();
         public VoyageGold Gold { get; } = new();
         public VoyageSouls Souls { get; } = new(CoinManager.instance.Souls);
         public int Experience, Cards, HealthLost;
@@ -89,6 +91,19 @@ public class WaveManager : MonoBehaviour
         while (currentWave < waves.Count)
         {
             WaveConfig waveConfig = waves[currentWave];
+            int killsAtStart = Run.Souls.Kills;
+            var contract = Run.Market.Wave == currentWave + 1 ? Run.Market.Contract : null;
+            if (contract != null)
+            {
+                // Replace combat groups only. Treasure spawns and the serialized wave stay intact.
+                var groups = waveConfig.enemyConfigs.FindAll(group => group.enemyPrefab.CompareTag("Treasure"));
+                groups.Add(new EnemyConfig
+                {
+                    enemyPrefab = bountyEnemies[Array.IndexOf(BountyScroll.All, contract)],
+                    count = contract.Count
+                });
+                waveConfig = new WaveConfig { enemyConfigs = groups, timeBetweenEnemies = .12f };
+            }
 
             totalEnemiesInWave = 0;
             foreach (var enemyConfig in waveConfig.enemyConfigs)
@@ -100,6 +115,11 @@ public class WaveManager : MonoBehaviour
             {
                 for (int i = 0; i < enemyConfig.count; i++)
                 {
+                    if (contract != null && i > 0 && i % 40 == 0)
+                    {
+                        while (CountActiveEnemies() > 10) yield return null;
+                        yield return new WaitForSeconds(1f);
+                    }
                     SpawnEnemy(enemyConfig.enemyPrefab);
                     yield return new WaitForSeconds(waveConfig.timeBetweenEnemies);
                 }
@@ -128,6 +148,8 @@ public class WaveManager : MonoBehaviour
 
             int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
+            if (contract != null && Run.Souls.Kills - killsAtStart >= contract.Count)
+                Run.Souls.TryCompleteContract(currentWave + 1, contract.Reward);
             bossSpawned = false;
             isBossWave = false;
             if (currentWave == waves.Count - 1)
@@ -139,8 +161,11 @@ public class WaveManager : MonoBehaviour
                 yield break;
             }
             // The preparation panel replaces the incoming announcement after wave one.
+            var stats = PlayerHealth.Instance.playerStats;
+            var weapons = stats.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks;
+            Run.Market.Prepare(currentWave + 2, waves[currentWave + 1].bossPrefab, stats, weapons);
             Preparation.Begin(Run.Souls.Earned - beforeReward);
-            while (Preparation.Active || Time.timeScale == 0f)
+            while (Preparation.Active || Preparation.Departing || Time.timeScale == 0f)
             {
                 yield return null;
                 if (Time.timeScale > 0f) Preparation.Tick(Time.deltaTime);
