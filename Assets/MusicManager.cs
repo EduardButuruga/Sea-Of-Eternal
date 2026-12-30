@@ -23,7 +23,6 @@ public class MusicManager : MonoBehaviour
     float weatherGain = 1f;
     readonly List<AudioSource> musicSources = new();
     readonly List<float> startGains = new();
-    bool inSpecialTheme;
     int lastSound = -1;
     float fade, nextSound, nextWreck, duckUntil;
 
@@ -103,18 +102,17 @@ public class MusicManager : MonoBehaviour
     void UpdateTrack(double now)
     {
         var clip = PortOrBossTheme();
-        if (clip)
+        if (!clip)
         {
-            inSpecialTheme = true;
-        }
-        else
-        {
-            if (!inSpecialTheme && current && now < nextCardAt) return;
-            inSpecialTheme = false;
-            clip = pendingReward ? pendingReward : seaMusic;
-            if (pendingReward || !current || current.clip != clip)
+            // Only a confirmed card starts the interval. Port and boss themes always win.
+            if (now < nextCardAt && current && rewardThemes.ContainsValue(current.clip)) return;
+            clip = seaMusic;
+            if (pendingReward && now >= nextCardAt)
+            {
+                clip = pendingReward;
+                pendingReward = null;
                 nextCardAt = now + CardIntervalSeconds;
-            pendingReward = null;
+            }
         }
         if (!current || current.clip != clip) Play(clip);
     }
