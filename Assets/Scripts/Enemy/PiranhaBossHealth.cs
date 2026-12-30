@@ -97,7 +97,8 @@ public class PiranhaBossHealth : MonoBehaviour, IFlatDamageTarget
             playerXp.AddXP(xpValue);
         }
 
-        DropCoins();
+        Coin.DropFromEnemy(coinPrefab, transform.position, dropRadius, minCoins, maxCoins,
+            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f);
 
         if (TryGetComponent(out PredatorMotion predator)) predator.Sink();
         Destroy(gameObject);
@@ -108,23 +109,6 @@ public class PiranhaBossHealth : MonoBehaviour, IFlatDamageTarget
         if (healthBarParent != null)
             SetChildrenActive(healthBarParent, false);
     }
-
-    void DropCoins()
-    {
-        int coinDropCount = Random.Range(minCoins, maxCoins + 1);
-        for (int i = 0; i < coinDropCount; i++)
-        {
-            Vector2 dropPosition = GetRandomDropPosition();
-            Instantiate(coinPrefab, dropPosition, Quaternion.identity);
-        }
-    }
-
-    Vector2 GetRandomDropPosition()
-    {
-        Vector2 randomOffset = Random.insideUnitCircle * dropRadius;
-        return (Vector2)transform.position + randomOffset;
-    }
-
     private void SetChildrenActive(GameObject parent, bool active)
     {
         foreach (Transform child in parent.transform)

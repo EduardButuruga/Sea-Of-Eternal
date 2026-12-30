@@ -74,24 +74,8 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
             playerXp.AddXP(xpValue);
         }
 
-        DropCoins();
+        Coin.DropFromEnemy(coinPrefab, transform.position, dropRadius, minCoins, maxCoins,
+            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f);
         Destroy(gameObject, sinking ? 0 : .5f);
-    }
-
-    void DropCoins()
-    {
-        int coinDropCount = Random.Range(minCoins, maxCoins + 1);
-        for (int i = 0; i < coinDropCount; i++)
-        {
-            Vector2 dropPosition = GetRandomDropPosition();
-            Instantiate(coinPrefab, dropPosition, Quaternion.identity);
-        }
-    }
-
-    Vector2 GetRandomDropPosition()
-    {
-        // Adaugă un offset random în jurul poziției inamicului
-        Vector2 randomOffset = Random.insideUnitCircle * dropRadius;
-        return (Vector2)transform.position + randomOffset;
     }
 }

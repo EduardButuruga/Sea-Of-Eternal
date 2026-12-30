@@ -2,6 +2,25 @@ using NUnit.Framework;
 
 public class VoyageGoldTests
 {
+    [TestCase(-500, .75f)]
+    [TestCase(-150, .75f)]
+    [TestCase(0, 1f)]
+    [TestCase(250, 1.3125f)]
+    [TestCase(1000, 1.5f)]
+    [TestCase(2000, 1.5f)]
+    public void EnemyGoldScalesWithoutRoundingBias(int luck, float multiplier)
+    {
+        Assert.AreEqual(multiplier, VoyageLuck.GoldMultiplier(luck), .00001f);
+        Assert.Zero(VoyageLuck.GoldDrop(0, luck, 0));
+        foreach (int amount in new[] { 1, 2, 3, 4, 8, 15, 50, 125, 150 })
+        {
+            int total = 0;
+            for (int i = 0; i < 1000; i++)
+                total += VoyageLuck.GoldDrop(amount, luck, (i + .5f) / 1000f);
+            Assert.AreEqual(System.Math.Max(1f, amount * multiplier), total / 1000f, .001f);
+        }
+    }
+
     [Test]
     public void SpendingDoesNotReduceReportedEarnings()
     {

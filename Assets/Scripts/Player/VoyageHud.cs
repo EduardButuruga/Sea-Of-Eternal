@@ -20,6 +20,8 @@ public sealed partial class VoyageHud : MonoBehaviour
     private Image soulFrame;
     private Text soulBalance;
     private Image coinFrame;
+    private Text lootRate;
+    private float shownLuck = float.NaN;
     private int shownSouls = -1;
     private int level = -1, recovery = int.MinValue, xp = -1, target = -1;
     private float health = -1, remaining, hold;
@@ -96,6 +98,8 @@ public sealed partial class VoyageHud : MonoBehaviour
         Label(coins, coinFrame.transform, 30, 0, 110, 52, 30);
         coins.font = pixelFont;
         coins.color = new Color32(255, 223, 145, 255);
+        var loot = WoodButton(coinFrame.transform, "Enemy gold", -54, -63, 308, 56);
+        lootRate = ShopLabel(loot.transform, "Luck bonus", 0, 0, 269, 38, 25, Brass);
         soulFrame = Paper(purse, -26, 0, 250, 74);
         soulFrame.name = "Port souls";
         soulFrame.sprite = frame;
@@ -361,6 +365,12 @@ public sealed partial class VoyageHud : MonoBehaviour
     {
         bool inPort = !player.playerStats.InVoyage;
         if (coinFrame.gameObject.activeSelf == inPort) coinFrame.gameObject.SetActive(!inPort);
+        if (!inPort && shownLuck != player.playerStats.luck)
+        {
+            shownLuck = player.playerStats.luck;
+            float bonus = (VoyageLuck.GoldMultiplier(shownLuck) - 1f) * 100f;
+            lootRate.text = $"Luck {shownLuck:0.#}   /   Gold {bonus:+0.#;-0.#;0}%";
+        }
         if (soulFrame.gameObject.activeSelf != inPort) soulFrame.gameObject.SetActive(inPort);
         if (inPort && CoinManager.instance && shownSouls != CoinManager.instance.Souls.Balance)
         {

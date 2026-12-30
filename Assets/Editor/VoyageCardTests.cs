@@ -134,6 +134,66 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void OddsScaleWithLuckAndRemainNormalized()
+    {
+        stats.BeginVoyage();
+        unlocks.isHandCannonUnlocked = true;
+        var saved = Random.state;
+        try
+        {
+            Random.InitState(1800);
+            foreach (var chest in new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary })
+            {
+                float previous = 0;
+                foreach (int luck in new[] { -150, 0, 100, 500, 1000 })
+                {
+                    stats.luck = luck;
+                    var odds = VoyageLuck.CardWeights(chest.Minimum, luck);
+                    Assert.AreEqual(100f, odds.x + odds.y + odds.z + odds.w, .001f);
+                    float rank = odds.y + 2 * odds.z + 3 * odds.w;
+                    Assert.GreaterOrEqual(rank, previous);
+                    previous = rank;
+                    const int samples = 3000;
+                    int[] counts = new int[4];
+                    for (int i = 0; i < samples; i++)
+                    {
+                        var card = catalog.GetRandomCards(1, luck, unlocks, equipped, stats, chest.Minimum).Single();
+                        counts[(int)card.rarity]++;
+                    }
+                    for (int i = 0; i < 4; i++)
+                        Assert.AreEqual(odds[i], 100f * counts[i] / samples, odds[i] == 0 ? 0f : 4f,
+                            $"{chest.Name} at {luck} Luck, rarity {(CardRarity)i}");
+                }
+            }
+        }
+        finally { Random.state = saved; }
+    }
+
+    [Test]
+    public void MissingRaritiesRedistributeWeightWithoutFavoringLargerPools()
+    {
+        stats.BeginVoyage();
+        var sparse = ScriptableObject.CreateInstance<CardDatabase>();
+        var saved = Random.state;
+        try
+        {
+            sparse.allCards.AddRange(catalog.allCards.Where(c => c.rarity == CardRarity.Legendary));
+            sparse.allCards.Add(catalog.allCards.First(c => c.rarity == CardRarity.Rare && c.category == CardCategory.OverallStats));
+            Random.InitState(1818);
+            int rare = 0;
+            for (int i = 0; i < 3000; i++)
+                if (sparse.GetRandomCards(1, 0, unlocks, equipped, stats, CardRarity.Rare).Single().rarity == CardRarity.Rare)
+                    rare++;
+            Assert.AreEqual(78f / (78 + 4), rare / 3000f, .02f);
+        }
+        finally
+        {
+            Random.state = saved;
+            Object.DestroyImmediate(sparse);
+        }
+    }
+
+    [Test]
     public void SparseChestsNeverSubstituteLowerCardsOrDuplicateNames()
     {
         stats.BeginVoyage();

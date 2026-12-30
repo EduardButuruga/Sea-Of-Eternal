@@ -23,7 +23,7 @@ public sealed class VoyageScreens
     private Text duration, wave, level, coins, souls, experience, cards, healthLost, maxHealth, armor, damage, luck, speed;
     private RawImage[] tokens;
     private Image[] rules;
-    private Text heading, count, offerDetails, chestValue;
+    private Text heading, count, offerDetails, chestValue, baseOdds;
     private RawImage chestIcon;
 
     public void Build(RewardSelection rewards)
@@ -39,6 +39,7 @@ public sealed class VoyageScreens
         Place(chestIcon, -295, 0, 100, 75);
         chestIcon.texture = Resources.Load<Texture2D>("Merchant/Chests");
         chestValue = Label(banner.transform, "Chest value", 283, 0, 150, 68, 29, RedInk);
+        baseOdds = Label(root, "Base odds", 0, 261, 1320, 46, 28, new Color32(255, 230, 169, 255));
         var buttons = rewards.rewardButtons;
         tokens = new RawImage[buttons.Length];
         rules = new Image[buttons.Length];
@@ -185,8 +186,14 @@ public sealed class VoyageScreens
     {
         chestIcon.gameObject.SetActive(chest != null);
         chestValue.gameObject.SetActive(chest != null);
+        baseOdds.gameObject.SetActive(chest != null);
         if (chest != null)
         {
+            float currentLuck = rewards.playerStats.luck;
+            var weights = VoyageLuck.CardWeights(chest.Minimum, currentLuck);
+            baseOdds.text = $"Luck {currentLuck:0.#}   /   Base odds";
+            for (int i = 0; i < 4; i++)
+                if (weights[i] > 0) baseOdds.text += $"     {(CardRarity)i} {weights[i]:0.#}%";
             chestIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             heading.text = $"{chest.Name} Chest";
             offerDetails.text = $"Choose one   /   {chest.Minimum} or better";

@@ -12,13 +12,12 @@ public class CardDatabase : ScriptableObject
         // Filter before splitting by weapon so every fallback respects the chest guarantee.
         var pool = allCards.FindAll(card => card && card.rarity >= minimum && IsAvailable(card, unlocks, toggles, stats));
         var rewards = new List<Card>();
+        var weights = VoyageLuck.CardWeights(minimum, luck);
         int weaponCount = 0;
         foreach (var type in new[] { CardCategory.HandCannon, CardCategory.DoubleCannon, CardCategory.Barrel })
             if (Equipped(type, unlocks, toggles)) weaponCount++;
         while (rewards.Count < count && pool.Count > 0)
         {
-            CardRarity rarity = RollRarity(luck);
-            if (rarity < minimum) rarity = minimum;
             var candidates = pool;
             if (weaponCount > 1 && count >= 2 && rewards.Count < 2)
             {
@@ -28,8 +27,8 @@ public class CardDatabase : ScriptableObject
                 if (subset.Count > 0) candidates = subset;
             }
 
+            var rarity = RollRarity(candidates, weights);
             var choices = candidates.FindAll(card => card.rarity == rarity);
-            if (choices.Count == 0) choices = candidates;
 
             var selected = choices[Random.Range(0, choices.Count)];
             rewards.Add(selected);
@@ -54,16 +53,20 @@ public class CardDatabase : ScriptableObject
         };
     }
 
-    private static CardRarity RollRarity(float luck)
+    private static CardRarity RollRarity(List<Card> candidates, Vector4 weights)
     {
-        luck = Mathf.Clamp(luck, 0f, 1000f);
-        float common = 0.70f - luck * 0.00069f;
-        float rare = 0.25f - luck * 0.00021f;
-        float epic = 0.04f + luck * 0.00021f;
-        float roll = Random.value;
-        if (roll < common) return CardRarity.Common;
-        if (roll < common + rare) return CardRarity.Rare;
-        if (roll < common + rare + epic) return CardRarity.Epic;
-        return CardRarity.Legendary;
+        // Each eligible rarity receives its weight once, regardless of how many cards it has.
+        Vector4 available = Vector4.zero;
+        foreach (var card in candidates) available[(int)card.rarity] = weights[(int)card.rarity];
+        float roll = Random.value * (available.x + available.y + available.z + available.w);
+        var last = candidates[0].rarity;
+        for (int i = 0; i < 4; i++)
+        {
+            if (available[i] <= 0) continue;
+            last = (CardRarity)i;
+            roll -= available[i];
+            if (roll < 0) return last;
+        }
+        return last; // Random.value can equal 1.
     }
 }
