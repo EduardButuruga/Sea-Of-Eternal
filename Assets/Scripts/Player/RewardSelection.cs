@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class RewardSelection : MonoBehaviour
 {
+    public static event Action<Card> CardConfirmed;
+
     public GameObject rewardPanel;
     public Button[] rewardButtons;
     public Button confirmButton;
@@ -70,6 +72,7 @@ public class RewardSelection : MonoBehaviour
         {
             cardChosen = false;
             currentChosenCard.ApplyEffect(playerStats);
+            CardConfirmed?.Invoke(currentChosenCard);
             stateOfUI.SetGameTrue();
             rewardPanel.SetActive(false);
             Time.timeScale = 1f;

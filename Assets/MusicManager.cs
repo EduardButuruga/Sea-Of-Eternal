@@ -14,7 +14,8 @@ public class MusicManager : MonoBehaviour
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
     AudioClip[] ambience;
-    AudioClip sinking;
+    AudioClip sinking, rewardMusic;
+    bool rewardPending;
     AudioSource current, previous, weather, wrecks;
     int lastSound = -1;
     float fade, nextSound, nextWreck, duckUntil;
@@ -26,6 +27,7 @@ public class MusicManager : MonoBehaviour
     {
         ambience = new[] { Load("Surf"), Load("Wind"), Load("Rigging"), Load("Gulls") };
         sinking = Load("Shipwreck");
+        rewardMusic = Load("BlackTide");
         foreach (var wave in waveManager.waves)
             if (wave.bossPrefab) themes[wave.bossPrefab] = BossTheme(wave.bossPrefab);
 
@@ -74,6 +76,9 @@ public class MusicManager : MonoBehaviour
             if (boss && themes.TryGetValue(boss, out var theme) && theme) return theme;
             return bossMusic;
         }
+        if (rewardMusic && (rewardPending ||
+            (current.clip == rewardMusic && current.time < rewardMusic.length - FadeSeconds)))
+            return rewardMusic;
         return seaMusic;
     }
 
@@ -91,6 +96,11 @@ public class MusicManager : MonoBehaviour
     {
         var clip = DesiredTrack();
         if (clip != current.clip) Play(clip);
+        if (rewardPending && clip == rewardMusic)
+        {
+            current.time = 0f;
+            rewardPending = false;
+        }
         fade = Mathf.MoveTowards(fade, 1, Time.unscaledDeltaTime / FadeSeconds);
         float volume = audioSource.volume * (Time.time < duckUntil ? .35f : 1f);
         current.volume = volume * fade;
@@ -107,8 +117,23 @@ public class MusicManager : MonoBehaviour
         nextSound = Time.time + random.Next(10, 21);
     }
 
-    void OnEnable() => Shipwreck.Started += PlayWreck;
-    void OnDisable() => Shipwreck.Started -= PlayWreck;
+    void OnEnable()
+    {
+        Shipwreck.Started += PlayWreck;
+        RewardSelection.CardConfirmed += OnCardConfirmed;
+    }
+
+    void OnDisable()
+    {
+        Shipwreck.Started -= PlayWreck;
+        RewardSelection.CardConfirmed -= OnCardConfirmed;
+    }
+
+    void OnCardConfirmed(Card card)
+    {
+        if (card.RarityLabel is "Epic" or "Legendary" or "Demonic")
+            rewardPending = true;
+    }
 
     void PlayWreck(Vector2 position, bool player, bool flagship)
     {
