@@ -82,6 +82,24 @@ public class WaveManager : MonoBehaviour
         StartCoroutine(SpawnWaves());
     }
 
+    public GameObject ResolveBountyEnemy(BountyScroll contract)
+    {
+        int slot = Array.IndexOf(BountyScroll.All, contract);
+        if (slot < 0) return null;
+        if (bountyEnemies != null && slot < bountyEnemies.Length && bountyEnemies[slot])
+            return bountyEnemies[slot];
+
+        // Scenes saved before bountyEnemies was added still contain the original wave prefabs.
+        foreach (var wave in waves)
+        {
+            if (wave?.enemyConfigs == null) continue;
+            foreach (var group in wave.enemyConfigs)
+                if (group?.enemyPrefab && group.enemyPrefab.name == contract.PrefabName)
+                    return group.enemyPrefab;
+        }
+        return null;
+    }
+
     private IEnumerator SpawnWaves()
     {
         ShowWaveAnnouncement();
@@ -93,13 +111,15 @@ public class WaveManager : MonoBehaviour
             WaveConfig waveConfig = waves[currentWave];
             int killsAtStart = Run.Souls.Kills;
             var contract = Run.Market.Wave == currentWave + 1 ? Run.Market.Contract : null;
+            var target = contract != null ? ResolveBountyEnemy(contract) : null;
+            if (!target) contract = null;
             if (contract != null)
             {
                 // Replace combat groups only. Treasure spawns and the serialized wave stay intact.
                 var groups = waveConfig.enemyConfigs.FindAll(group => group.enemyPrefab.CompareTag("Treasure"));
                 groups.Add(new EnemyConfig
                 {
-                    enemyPrefab = bountyEnemies[Array.IndexOf(BountyScroll.All, contract)],
+                    enemyPrefab = target,
                     count = contract.Count
                 });
                 waveConfig = new WaveConfig { enemyConfigs = groups, timeBetweenEnemies = .12f };
@@ -163,7 +183,8 @@ public class WaveManager : MonoBehaviour
             // The preparation panel replaces the incoming announcement after wave one.
             var stats = PlayerHealth.Instance.playerStats;
             var weapons = stats.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks;
-            Run.Market.Prepare(currentWave + 2, waves[currentWave + 1].bossPrefab, stats, weapons);
+            bool targetsAvailable = Array.TrueForAll(BountyScroll.All, scroll => ResolveBountyEnemy(scroll));
+            Run.Market.Prepare(currentWave + 2, waves[currentWave + 1].bossPrefab, stats, weapons, targetsAvailable);
             Preparation.Begin(Run.Souls.Earned - beforeReward);
             while (Preparation.Active || Preparation.Departing || Time.timeScale == 0f)
             {

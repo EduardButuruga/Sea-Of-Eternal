@@ -13,11 +13,11 @@ public sealed class VoyageMarket
     public MerchantItem Item(int slot) => stock[slot];
     public bool Sold(int slot) => sold[slot];
 
-    public void Prepare(int wave, bool boss, PlayerStats stats, WeaponUnlocks weapons)
+    public void Prepare(int wave, bool boss, PlayerStats stats, WeaponUnlocks weapons, bool targetsAvailable = true)
     {
         if (wave <= Wave) return;
         Wave = wave;
-        CanHunt = !boss && wave % 5 != 0;
+        CanHunt = targetsAvailable && !boss && wave % 5 != 0;
         Contract = null;
         var available = new List<MerchantItem>();
         foreach (var item in MerchantItem.Catalog)
@@ -72,20 +72,21 @@ public sealed class VoyageMarket
 
 public sealed class BountyScroll
 {
-    public readonly string Name, Enemy;
+    public readonly string Name, Enemy, PrefabName;
     public readonly int Count, Reward;
-    private BountyScroll(string name, string enemy, int count, int reward)
+    private BountyScroll(string name, string enemy, string prefabName, int count, int reward)
     {
         Name = name;
         Enemy = enemy;
+        PrefabName = prefabName;
         Count = count;
         Reward = reward;
     }
 
     public static readonly BountyScroll[] All =
     {
-        new("Shark Hunter", "sharks", 400, 25),
-        new("Piranha Frenzy", "piranhas", 180, 12),
-        new("Orca Hunt", "orcas", 90, 15)
+        new("Shark Hunter", "sharks", "Enemy 3", 400, 25),
+        new("Piranha Frenzy", "piranhas", "Enemy 2", 180, 12),
+        new("Orca Hunt", "orcas", "Enemy 1", 90, 15)
     };
 }

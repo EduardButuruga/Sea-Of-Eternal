@@ -188,7 +188,7 @@ Procentele devin bonusuri fixe calculate la achiziție. Se păstrează până la
 
 ### Bounty Hunters
 
-[Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) sosește din stânga înaintea valurilor obișnuite. Un singur pergament gratuit poate înlocui grupurile de luptă. Comorile rămân intacte. În SampleScene, ordinea prefaburilor din `bountyEnemies` corespunde listei `BountyScroll.All`. Shark Hunter cere 400 de rechini pentru 25 Souls, Piranha Frenzy 180 de piranha pentru 12 Souls, iar Orca Hunt 90 de orci pentru 15 Souls. După fiecare grup de 40, se așteaptă cel mult 10 inamici rămași și încă o secundă înainte de grupul următor. Plata cere terminarea valului și numărul de eliminări confirmate. Valurile de boss folosesc configurația inițială.
+[Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) sosește din stânga înaintea valurilor obișnuite. Un singur pergament gratuit poate înlocui grupurile de luptă. Comorile rămân intacte. În SampleScene, ordinea prefaburilor din `bountyEnemies` corespunde listei `BountyScroll.All`. Dacă lista lipsește sau are poziții goale, managerul caută țintele după numele prefaburilor din valurile existente. Dacă nu găsește toate cele trei ținte, magazinul rămâne disponibil fără nava vânătorilor. Dacă ținta dispare după acceptare, valul obișnuit continuă fără bonusul de contract. Shark Hunter cere 400 de rechini pentru 25 Souls, Piranha Frenzy 180 de piranha pentru 12 Souls, iar Orca Hunt 90 de orci pentru 15 Souls. După fiecare grup de 40, se așteaptă cel mult 10 inamici rămași și încă o secundă înainte de grupul următor. Plata cere terminarea valului și numărul de eliminări confirmate. Valurile de boss folosesc configurația inițială.
 
 ## Verificarea unei expediții
 

@@ -94,6 +94,39 @@ public class VoyageMarketTests
         Assert.False(market.TryAccept(0));
     }
 
+    [TestCase(0, "Rechin/Enemy 3")]
+    [TestCase(1, "Pirania/Enemy 2")]
+    [TestCase(2, "Orca/Enemy 1")]
+    public void MissingBountySlotsRecoverTheTargetFromLaterWaves(int slot, string path)
+    {
+        var target = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Enemies/{path}.prefab");
+        Assert.IsNotNull(target);
+        var manager = stats.gameObject.AddComponent<WaveManager>();
+        manager.waves = new()
+        {
+            new() { enemyConfigs = new() },
+            new() { enemyConfigs = new() { new() { enemyPrefab = target, count = 7 } } }
+        };
+        var serialized = new UnityEditor.SerializedObject(manager);
+        serialized.FindProperty("bountyEnemies").arraySize = slot;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        var market = new VoyageMarket();
+        market.Prepare(2, false, stats, unlocks);
+        Assert.True(market.TryAccept(slot));
+        Assert.AreSame(target, manager.ResolveBountyEnemy(market.Contract));
+        Assert.AreEqual(7, manager.waves[1].enemyConfigs[0].count);
+    }
+
+    [Test]
+    public void MissingTargetsKeepTheShopOpenWithoutContracts()
+    {
+        var market = new VoyageMarket();
+        market.Prepare(2, false, stats, unlocks, targetsAvailable: false);
+        Assert.False(market.CanHunt);
+        Assert.False(market.TryAccept(0));
+        Assert.NotNull(market.Item(0));
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public void WaveWaitsUntilShipsSailAway(bool skip)
