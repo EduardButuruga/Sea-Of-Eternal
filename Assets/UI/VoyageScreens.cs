@@ -4,8 +4,8 @@ using UnityEngine.UI;
 [System.Serializable]
 public sealed class VoyageScreens
 {
-    [SerializeField] private Sprite frame, parchment;
-    [SerializeField] private Font font, classicFont;
+    [SerializeField] private Sprite parchment;
+    [SerializeField] private Font classicFont;
     [SerializeField] private Texture2D art;
     [SerializeField] private Button reroll, respawn;
     [SerializeField] private Image deathPanel;
@@ -13,9 +13,8 @@ public sealed class VoyageScreens
 
     private static readonly Color32 Ink = new(49, 23, 16, 255);
     private static readonly Color32 RedInk = new(142, 35, 29, 255);
-    private static readonly Color32 Gold = new(255, 215, 132, 255);
-    private static readonly Color32 Cream = new(255, 243, 208, 255);
-    private static readonly Color32 Coral = new(255, 111, 91, 255);
+    private static readonly Color32 GreenInk = new(21, 76, 62, 255);
+    private Text duration, wave, level, coins, experience, cards, healthLost, maxHealth, armor, damage, luck, speed;
     private RawImage[] tokens;
     private Image[] rules;
     private Text heading, count;
@@ -28,7 +27,6 @@ public sealed class VoyageScreens
         Place(banner, 0, 336, 790, 94);
         Frame(banner, .88f, parchment);
         heading = Label(banner.transform, "Level", 0, 0, 690, 70, 49, Ink);
-        heading.font = classicFont;
         var buttons = rewards.rewardButtons;
         tokens = new RawImage[buttons.Length];
         rules = new Image[buttons.Length];
@@ -38,29 +36,109 @@ public sealed class VoyageScreens
             Place(button.image, 0, 0, 380, 442);
             Frame(button.image, .76f, parchment);
             tokens[i] = Token(button.transform, 0, 112, 144);
-            Style(rewards.rarity[i], 0, 16, 300, 36, 29, Ink, classicFont);
-            Style(rewards.names[i], 0, -30, 318, 52, 40, Ink, classicFont);
+            Style(rewards.rarity[i], 0, 16, 300, 36, 29, Ink);
+            Style(rewards.names[i], 0, -30, 318, 52, 40, Ink);
             rules[i] = Add<Image>(button.transform, "Rarity rule");
             Place(rules[i], 0, -66, 268, 4);
-            Style(rewards.rewardDescriptions[i], 0, -128, 298, 114, 28, Ink, classicFont);
+            Style(rewards.rewardDescriptions[i], 0, -128, 298, 114, 28, Ink);
         }
         Action(rewards.confirmButton, 166, -330, 300);
         Action(reroll, -166, -330, 300);
         Token(reroll.transform, -95, 0, 48).uvRect = Cell(9);
         count = Label(reroll.transform, "Rerolls", 24, 0, 186, 48, 31, Ink);
-        count.font = classicFont;
         reroll.onClick.AddListener(rewards.Reroll);
 
+        BuildReport();
+    }
+
+    private void BuildReport()
+    {
         Shade(deathPanel);
-        var plaque = Add<Image>(deathPanel.transform, "Shipwreck");
-        plaque.transform.SetAsFirstSibling();
-        Place(plaque, 0, 0, 870, 660);
-        Frame(plaque, .23f, frame);
-        Token(plaque.transform, 0, 178, 200).uvRect = Cell(10);
-        Label(plaque.transform, "Ship sunk", 0, 29, 780, 78, 64, Coral);
-        tip.text = "Spend your coins at the harbor.\nShip and weapon upgrades bought there are permanent.";
-        Style(tip, 0, -87, 732, 148, 29, Cream);
-        Action(respawn, 0, -223, 380);
+        var plaque = Add<Image>(deathPanel.transform, "Voyage report");
+        var sheet = plaque.transform;
+        sheet.SetAsFirstSibling();
+        Place(plaque, 0, 0, 1020, 760);
+        Frame(plaque, .47f, parchment);
+        Token(sheet, -177, 274, 128).uvRect = Cell(10);
+        Label(sheet, "Ship sunk", 67, 277, 440, 90, 72, RedInk);
+
+        Rule(sheet, 202);
+        duration = Metric(sheet, "Time at sea", -324);
+        wave = Metric(sheet, "Wave", -108);
+        level = Metric(sheet, "Level", 108);
+        coins = Metric(sheet, "Coins collected", 324);
+        Rule(sheet, 76);
+
+        experience = Row(sheet, "XP earned", -224, 29);
+        cards = Row(sheet, "Cards chosen", -224, -18);
+        healthLost = Row(sheet, "HP lost", -224, -65);
+        luck = Row(sheet, "Luck", -224, -112);
+        maxHealth = Row(sheet, "Max health", 224, 29);
+        armor = Row(sheet, "Armor", 224, -18);
+        damage = Row(sheet, "Damage multiplier", 224, -65);
+        speed = Row(sheet, "Move speed", 224, -112);
+        var divider = Add<Image>(sheet, "Divider");
+        divider.color = RedInk;
+        Place(divider, 0, -42, 2, 164);
+        Rule(sheet, -158);
+
+        tip.text = "Ship and weapon upgrades bought at the harbor are permanent.";
+        Style(tip, 0, -203, 860, 64, 27, Ink);
+        Action(respawn, 0, -291, 356);
+        var colors = respawn.colors;
+        colors.normalColor = new Color32(244, 211, 165, 255);
+        respawn.colors = colors;
+    }
+
+    private static void Rule(Transform sheet, float y)
+    {
+        var line = Add<Image>(sheet, "Rule");
+        line.color = RedInk;
+        Place(line, 0, y, 858, 2);
+        foreach (int side in new[] { -1, 1 })
+        {
+            var end = Add<Image>(sheet, "Diamond");
+            end.color = RedInk;
+            Place(end, side * 429, y, 9, 9);
+            end.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        }
+    }
+
+    private Text Metric(Transform sheet, string caption, float x)
+    {
+        Label(sheet, caption, x, 165, 208, 40, 29, Ink);
+        return Label(sheet, caption + " value", x, 115, 208, 58, 46, RedInk);
+    }
+
+    private Text Row(Transform sheet, string caption, float x, float y)
+    {
+        var key = Label(sheet, caption, x - 56, y, 266, 44, 30, Ink);
+        key.alignment = TextAnchor.MiddleLeft;
+        var value = Label(sheet, caption + " value", x + 135, y, 108, 44, 31, GreenInk);
+        value.alignment = TextAnchor.MiddleRight;
+        return value;
+    }
+
+    public void ShowReport(PlayerHealth player)
+    {
+        var waves = WaveManager.Instance;
+        var run = waves.Run;
+        var stats = player.playerStats;
+        int seconds = run?.Seconds ?? 0;
+        duration.text = seconds >= 3600
+            ? $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}"
+            : $"{seconds / 60:00}:{seconds % 60:00}";
+        wave.text = (run == null ? 0 : waves.currentWave + 1).ToString();
+        level.text = player.playerXp.currentLevel.ToString();
+        coins.text = (run?.Coins ?? 0).ToString();
+        experience.text = (run?.Experience ?? 0).ToString();
+        cards.text = (run?.Cards ?? 0).ToString();
+        healthLost.text = (run?.HealthLost ?? 0).ToString();
+        luck.text = stats.luck.ToString("0.##");
+        maxHealth.text = stats.maxHealth.ToString();
+        armor.text = stats.armor.ToString("0.##");
+        damage.text = stats.dmgMultiplier.ToString("0.##");
+        speed.text = stats.moveSpeed.ToString("0.##");
     }
 
     public void Offer(RewardSelection rewards, int offered)
@@ -125,11 +203,10 @@ public sealed class VoyageScreens
 
     private void Action(Button button, float x, float y, float width)
     {
-        bool classic = button != respawn;
-        Frame(button.image, classic ? .89f : .4f, classic ? parchment : frame);
+        Frame(button.image, .89f, parchment);
         Place(button.image, x, y, width, 86);
         var text = button.GetComponentInChildren<Text>(true);
-        if (text) Style(text, 0, 0, width - 58, 52, classic ? 37 : 33, classic ? Ink : Gold, classic ? classicFont : font);
+        if (text) Style(text, 0, 0, width - 58, 52, 37, Ink);
         var colors = button.colors;
         colors.normalColor = Color.white;
         colors.highlightedColor = new Color(1.3f, 1.25f, 1.1f);
@@ -156,10 +233,10 @@ public sealed class VoyageScreens
         return text;
     }
 
-    private void Style(Text text, float x, float y, float w, float h, int size, Color color, Font face = null)
+    private void Style(Text text, float x, float y, float w, float h, int size, Color color)
     {
         Place(text, x, y, w, h);
-        text.font = face ? face : font;
+        text.font = classicFont;
         text.fontStyle = FontStyle.Normal;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = color;

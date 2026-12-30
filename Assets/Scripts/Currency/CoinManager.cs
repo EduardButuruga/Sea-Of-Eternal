@@ -32,6 +32,8 @@ public class CoinManager : MonoBehaviour
     public void AddCoin(int amount)
     {
         coins += amount;
+        if (amount > 0 && WaveManager.Instance?.Run is { } run)
+            run.Coins += amount;
         if (amount < 0) VoyageSounds.Current?.Purchase();
         UpdateCoinText();
     }

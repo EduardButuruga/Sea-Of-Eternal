@@ -56,8 +56,18 @@ public class WaveManager : MonoBehaviour
         UpdateWaveText();
     }
 
+    public sealed class VoyageTotals
+    {
+        private readonly double departure = Time.timeAsDouble;
+        public int Seconds => (int)(Time.timeAsDouble - departure);
+        public int Coins, Experience, Cards, HealthLost;
+    }
+
+    public VoyageTotals Run { get; private set; }
+
     public void StartWaves()
     {
+        Run = new VoyageTotals();
         StartCoroutine(SpawnWaves());
     }
 
@@ -118,6 +128,7 @@ public class WaveManager : MonoBehaviour
                 while (Time.timeScale == 0f)
                     yield return null;
                 PlayerHealth.Instance.CompleteVoyage();
+                Run = null;
                 yield break;
             }
             currentWave++;
@@ -201,6 +212,7 @@ public class WaveManager : MonoBehaviour
 
     public void ResetWaves()
     {
+        Run = null;
         StopAllCoroutines();
         bossSpawned = false;
         isBossWave = false;

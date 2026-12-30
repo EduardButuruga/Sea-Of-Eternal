@@ -22,6 +22,7 @@ public class RewardSelection : MonoBehaviour
     public WeaponUnlocks weaponUnlocks;
     public checkboxCtrl checkboxCtrl;
     public StateOfUI stateOfUI;
+    private PlayerHealth health;
     private Card currentChosenCard;
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
@@ -33,7 +34,14 @@ public class RewardSelection : MonoBehaviour
             playerStats = FindAnyObjectByType<PlayerStats>();
         }
         screens.Build(this);
+        health = playerXP.GetComponent<PlayerHealth>();
+        health.Sunk += screens.ShowReport;
         rewardPanel.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (health) health.Sunk -= screens.ShowReport;
     }
 
     public void ShowRewardSelection()
@@ -88,6 +96,7 @@ public class RewardSelection : MonoBehaviour
         {
             cardChosen = false;
             currentChosenCard.ApplyEffect(playerStats);
+            if (WaveManager.Instance?.Run is { } run) run.Cards++;
             CardConfirmed?.Invoke(currentChosenCard);
             stateOfUI.SetGameTrue();
             rewardPanel.SetActive(false);

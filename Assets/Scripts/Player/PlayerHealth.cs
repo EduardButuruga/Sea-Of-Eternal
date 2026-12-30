@@ -14,6 +14,7 @@ public class PlayerHealth : MonoBehaviour
     public PlayerXp playerXp;
 
     public static PlayerHealth Instance { get; private set; }
+    public event System.Action<PlayerHealth> Sunk;
     private bool isDead;
     private Shipwreck wreck;
     private PlayerCtrl controls;
@@ -67,6 +68,8 @@ public class PlayerHealth : MonoBehaviour
         // Armor can absorb at most 90% of a hit. Individual attacks may pierce more.
         int damageFloor = Mathf.Max(Mathf.CeilToInt(damage * 0.1f), minimumDamage);
         int trueDamage = Mathf.Clamp(damage - (int)playerStats.armor, Mathf.Min(damageFloor, damage), damage);
+        if (WaveManager.Instance?.Run is { } run)
+            run.HealthLost += Mathf.Min(playerStats.currentHealth, trueDamage);
         playerStats.currentHealth = Mathf.Max(0, playerStats.currentHealth - trueDamage);
         healthBar.SetHealth(playerStats.currentHealth);
         VoyageSounds.Current?.TakeDamage();
@@ -99,6 +102,8 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        // Capture the final values before resetting waves or waiting for the wreck.
+        Sunk?.Invoke(this);
         if (Time.timeScale > 0 && TryGetComponent(out ShipMotion motion))
             wreck = motion.SinkPlayer(rb.linearVelocity);
         ClearBarrels();

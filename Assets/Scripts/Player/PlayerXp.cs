@@ -31,6 +31,8 @@ public class PlayerXp : MonoBehaviour
     {
         float xpp = xp * playerStats.xpMultiplier;
         currentXP += (int)xpp;
+        if (WaveManager.Instance?.Run is { } run)
+            run.Experience += (int)xpp;
 
         if (currentXP >= xpToNextLevel)
         {

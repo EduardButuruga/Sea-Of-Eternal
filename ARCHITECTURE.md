@@ -104,6 +104,8 @@ Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersio
 
 În timpul jocului, Escape deschide și închide `PauseMenu`. Din opțiuni, Escape revine la meniul din care ai intrat. Verifică dacă butonul Resume reia jocul și dacă Escape păstrează pauza în timpul alegerii unei cărți sau pe ecranul de moarte.
 
+La plecare, `WaveManager.StartWaves` inițializează `Run`. Timpul folosește ceasul jocului și exclude pauza și selecția de cărți. Se înregistrează doar monedele primite, XP-ul după aplicarea multiplicatorului, cărțile confirmate și viața efectiv pierdută după armură, fără dauna care depășește viața rămasă. `PlayerHealth.Sunk` transmite valorile către `VoyageScreens.ShowReport` înainte de resetarea valurilor. Verifică dacă timpul și câștigurile rămân fixe în timpul scufundării și dacă următoarea expediție începe cu contoarele la zero.
+
 La lovitura fatală, `PlayerHealth.Die` resetează valurile și oprește controlul, coliziunile și tragerea pe durata scufundării. `ShipMotion.SinkPlayer` păstrează nava originală ascunsă și trimite către `Shipwreck` o copie vizuală cu grilă și material proprii. Timpul se oprește și apare `RespawnUI` după dispariția epavei. Dacă jocul este deja în pauză sau copia nu poate fi creată, meniul apare imediat.
 
 Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă și reactivează nava originală în port. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
@@ -117,7 +119,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Verificarea cărților
 
-- `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților, iar pentru RespawnUI folosește rama VoyageFrame. Ambele ecrane folosesc pictograme din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
+- `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților și pentru rezumatul din RespawnUI. Ambele ecrane folosesc pictograme din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
 - În pauza de la level up, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
 - Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 
