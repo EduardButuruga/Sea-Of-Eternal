@@ -8,6 +8,8 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 SeaAtmosphere pornește pe senin și parcurge în ambele sensuri ciclul senin, briză, averse, furtună, ploaie și ceață. Alege sensul la revenirea pe senin. Schimbările încep la 12–18 secunde de joc și durează șase secunde. Vectorul `_Weather` transmite ploaia, vântul, amplitudinea valurilor și lumina solară către Mist, Swells și TidalSand. ShipMotion și WaterContact adaptează mișcarea vizuală și stropii fără să schimbe faza valului sau coliziunile. Fulgerele apar doar în furtună.
 
+Pe Main Camera, `SeaAtmosphere.dayLength` stabilește durata ciclului solar în secunde de joc. La valoarea implicită de 120, verifică răsăritul la pornire, amiaza la 30, apusul la 60 și miezul nopții la 90. Ciclul se oprește în pauză. Vectorul global `_VoyageSky` sincronizează culorile din Mist, reflexia lunii pe valurile din Swells și felinarele din WindCanvas. ShipMotion.SetView definește perechile de lumini în `_LampsUV`, cu originea în stânga sus a fiecărei vederi orientate spre dreapta.
+
 În `Assets/Water/SeaNoise.cginc`, funcția seaGust sincronizează intensitatea vignetării și a particulelor de vânt din Mist cu spuma de pe creste din Swells. Ceața se îndesește spre margini, iar sursele de lumină își păstrează culorile calde.
 
 Mist desenează ploaia în două straturi care se deplasează cu viteze diferite. Funcția seaLightning controlează simultan lumina fulgerelor în ceață și reflexiile de pe valuri. Efectele folosesc timpul jocului și se opresc la pauză.

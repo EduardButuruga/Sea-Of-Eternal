@@ -52,7 +52,23 @@ Shader "Sea/Swells"
                 foam = floor(saturate(foam*(.32+.94*ripple))*4+.5)/4;
                 sea += float3(.19,.42,.49)*glint;
                 sea += float3(.50,.72,.74)*foam*_Weather.z*_Weather.z;
-                sea += float3(.38,.28,.11)*glint*_Weather.w;
+                sea += float3(.38,.28,.11)*glint*_Weather.w*(1-_VoyageSky.x);
+                if (_VoyageSky.x > 0)
+                {
+                    // The moon follows the viewing angle. The broken highlights follow the waves.
+                    float2 d = (p-_WorldSpaceCameraPos.xy)/unity_OrthoParams.y;
+                    d.x -= _VoyageSky.w*unity_OrthoParams.x/unity_OrthoParams.y;
+                    d.y -= .27;
+                    float rough = .35+.65*_Weather.z;
+                    d.x += ((ripple-.5)*.045+(chop-.5)*.074)*rough;
+                    float disc = 1-smoothstep(.046,.065,length(d*float2(1,.88)));
+                    float halo = exp2(-65*dot(d,d));
+                    float width = .085+.13*saturate(-d.y)+.07*rough;
+                    float path = exp2(-d.x*d.x/(width*width)-abs(d.y)*3.2);
+                    float glitter = smoothstep(.44,.9,ripple*.72+chop*.24+slope*.28);
+                    float silver = disc*(.44+.72*ripple)+.24*halo+path*(.06+1.4*glitter);
+                    sea += float3(.62,.85,1)*silver*_VoyageSky.x*(.52+.48*_Weather.w);
+                }
                 sea += float3(.46,.69,1)*seaLightning(t)*(.08+.76*glint+.38*foam);
                 float shore = coastField(p);
                 sea += floor(saturate(shore*2)*6+.5)/6*float3(.016,.16,.12);

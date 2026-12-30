@@ -139,6 +139,16 @@ public sealed class ShipMotion : MonoBehaviour
             "DOWN_6" or "DOWN" => "Down", "DOWN_7" => "Down Left",
             _ => sprite.name
         };
+        // Lamp pairs are measured from the top left of each right-facing sprite.
+        Vector4 lamps = Facing switch
+        {
+            "UP" => new(.32f,.83f,.68f,.83f),
+            "Down" => new(.28f,.73f,.72f,.73f),
+            "Up Left" or "Up Right" => flagship ? new(.12f,.67f,.28f,.74f) : new(.08f,.8f,.26f,.82f),
+            "Down Left" or "Down Right" => flagship ? new(.09f,.48f,.19f,.6f) : new(.08f,.56f,.17f,.63f),
+            _ => flagship ? new(.09f,.68f,.68f,.77f) : new(.09f,.79f,.65f,.85f)
+        };
+        canvas.SetVector("_LampsUV", lamps);
         if (fleetSheet)
         {
             SetFleetView();

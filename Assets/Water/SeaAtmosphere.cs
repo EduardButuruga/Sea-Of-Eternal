@@ -9,6 +9,8 @@ public sealed class SeaAtmosphere : MonoBehaviour
     [SerializeField] private Transform coast;
     [SerializeField] private Shader maskShader;
     [SerializeField] private Shader sandShader;
+    [SerializeField, Min(30f)] private float dayLength = 120f;
+    private static readonly int VoyageSky = Shader.PropertyToID("_VoyageSky");
     private Material sand;
     private SpriteRenderer[] beaches;
     private Material[] beachMaterials;
@@ -74,6 +76,14 @@ public sealed class SeaAtmosphere : MonoBehaviour
 
     private void ApplyWeather()
     {
+        // A shared clock keeps ship lights, water and camera grading in phase.
+        float angle = Mathf.Repeat(Time.timeSinceLevelLoad / dayLength, 1f) * 2f * Mathf.PI;
+        float elevation = Mathf.Sin(angle);
+        float east = Mathf.Cos(angle);
+        float night = Mathf.SmoothStep(0, 1, (.13f - elevation) / .48f);
+        float twilight = Mathf.SmoothStep(1, 0, Mathf.Abs(elevation) / .54f);
+        Shader.SetGlobalVector(VoyageSky, new Vector4(night, twilight * Mathf.Max(0, east),
+            twilight * Mathf.Max(0, -east), .18f - .16f * east));
         if (mist) mist.SetVector("_Weather", current);
         if (water) water.SetVector("_Weather", current);
         if (sand) sand.SetVector("_Weather", current);
@@ -149,6 +159,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
 
     private void OnDisable()
     {
+        Shader.SetGlobalVector(VoyageSky, Vector4.zero);
         current = conditions[0];
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;

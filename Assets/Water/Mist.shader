@@ -70,12 +70,24 @@ Shader "Hidden/Sea/Mist"
                 float3 sunny = scene.rgb*float3(1.19,1.08,.84);
                 sunny += float3(.064,.042,.009)*saturate(.6+uv.y-.45*uv.x);
                 cold = lerp(cold,sunny,_Weather.w);
+                float night = _VoyageSky.x;
+                float dawn = _VoyageSky.y;
+                float dusk = _VoyageSky.z;
+                float3 twilight = dawn*float3(1,.52,.21) + dusk*float3(1,.21,.105);
+                float horizon = saturate(.5+uv.y+uv.x*(dusk-dawn));
+                cold *= lerp(1,float3(.96,.57,.67),dawn+dusk);
+                cold += twilight*(.025+.21*horizon*horizon)*(.52+.48*_Weather.w);
+                // Preserve luminous windows and silver highlights in the blue shadows.
+                float3 moonlit = scene.rgb*float3(.17,.28,.52)+float3(.003,.008,.024);
+                moonlit += mist*fog*.17;
+                moonlit = lerp(moonlit,scene.rgb,smoothstep(.47,.94,luma));
+                cold = lerp(cold,moonlit,night);
                 float spray = windSpray(p,t,5.4) + windSpray(p*1.55+17,t,6.1);
                 cold += float3(.46,.64,.72)*spray*(.13+.34*gust)*(.6+.4*edge)*_Weather.y;
                 float flash = seaLightning(t);
                 float rain = rainLayer(p,t,13) + .58*rainLayer(p*1.6+23,t,16);
                 cold += float3(.44,.62,.8)*rain*(.19+.23*gust+.32*flash)*_Weather.x;
-                cold *= 1-edge*lerp(.58+.16*gust*_Weather.y,.18,_Weather.w);
+                cold *= 1-edge*lerp(.58+.16*gust*_Weather.y,.18,_Weather.w*(1-night));
                 if (flash > 0)
                 {
                     // Distant lightning lights one bank of clouds, leaving the ship readable.

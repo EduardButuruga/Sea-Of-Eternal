@@ -17,6 +17,7 @@ Shader "Sea/WindCanvas"
             float _Pressure, _Mirror;
             float _Fleet, _Livery;
             float4 _Sinking;
+            float4 _VoyageSky, _LampsUV;
             float4 _Region, _MainTex_TexelSize;
 
             struct Varyings
@@ -26,6 +27,7 @@ Shader "Sea/WindCanvas"
                 float3 surface : TEXCOORD1;
                 float cloth : TEXCOORD2;
                 float2 world : TEXCOORD3;
+                float2 deck : TEXCOORD4;
             };
 
             Varyings vert(appdata_img v)
@@ -56,6 +58,7 @@ Shader "Sea/WindCanvas"
                 o.surface = p;
                 o.world = mul(unity_ObjectToWorld,float4(p,1)).xy;
                 o.cloth = cloth;
+                o.deck = float2(x,1-uv.y);
                 o.position = UnityObjectToClipPos(float4(p,1));
                 o.uv = _Fleet > .5 ? (_Region.xy+float2(x,uv.y)*_Region.zw)*_MainTex_TexelSize.xy : uv;
                 return o;
@@ -87,6 +90,18 @@ Shader "Sea/WindCanvas"
                 n *= sign(n.z);
                 float light = dot(n,float3(-.48,.61,.63))-.63;
                 color.rgb *= 1 + .52*i.cloth*light;
+                if (_VoyageSky.x > 0)
+                {
+                    float2 a = (i.deck-_LampsUV.xy)*_Size.xy;
+                    float2 b = (i.deck-_LampsUV.zw)*_Size.xy;
+                    float r2 = min(dot(a,a),dot(b,b));
+                    float flame = .94+.06*sin(_Time.y*6+i.world.x*3);
+                    float lamp = _VoyageSky.x*flame*(1-saturate(_Sinking.x*3));
+                    float glow = exp2(-25*r2);
+                    float core = exp2(-360*r2);
+                    color.rgb += float3(1,.45,.095)*lamp*(.65*glow+2.6*core);
+                    color.a = max(color.a, lamp*(.28*glow+.72*core));
+                }
                 if (_Sinking.x > 0)
                 {
                     float wave = .046*sin(5*i.world.x+3*_Time.y)+.023*sin(14*i.world.x-4*_Time.y);

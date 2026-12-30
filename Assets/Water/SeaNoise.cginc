@@ -1,5 +1,7 @@
 // Rain, wind, swell and sunlight from SeaAtmosphere.
 float4 _Weather;
+// Night, dawn, sunset and the horizontal position of the moon relative to the camera.
+float4 _VoyageSky;
 
 // Shared by whitecaps, wind streaks and the camera vignette.
 float seaGust(float t)
