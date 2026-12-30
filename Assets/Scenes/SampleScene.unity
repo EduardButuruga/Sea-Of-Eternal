@@ -8765,6 +8765,7 @@ GameObject:
   - component: {fileID: 271934194}
   - component: {fileID: 271934196}
   - component: {fileID: 271934197}
+  - component: {fileID: 271934198}
   m_Layer: 0
   m_Name: Port
   m_TagString: Untagged
@@ -8772,6 +8773,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &271934198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271934193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc2a3ed945d45619529e9ea84a8f4aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  flight: {fileID: 2800000, guid: f15175c6bbec456885559c91cbaff712, type: 3}
+  flightShader: {fileID: 4800000, guid: d33d144df9a94f81b0beba5c664db108, type: 3}
 --- !u!114 &271934197
 MonoBehaviour:
   m_ObjectHideFlags: 0

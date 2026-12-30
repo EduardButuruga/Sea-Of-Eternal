@@ -66,6 +66,8 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 ## Portul
 
+`HarborGulls` de pe Port animă cinci pescăruși pe trasee locale. Fiecare pasăre și umbra ei folosesc același cadru din `Assets/Buildings/Gulls.png` (12 cadre de 40×32, cu aripile întinse în primul cadru). `GullFlight.shader` folosește măștile țărmului și pontonului pentru a ondula umbra doar pe apă. Verifică planarea, trecerea de pe nisip pe apă și oprirea în pauză.
+
 Portul folosește o grilă pixel art de 480×270 pentru ponton, 144×288 pentru mal și 64×64 pentru fiecare clădire de pe ponton. Păstrează libere locurile atelierelor blocate. HarborDetails atașează umbrele clădirilor, iar Harbor.shader le proiectează de la baza fiecărui sprite. Verifică umbrele, steagul și copertinele înainte și după deblocare.
 
 SeaAtmosphere transmite textura `Assets/Buildings/ShoreGarden.png` și vântul către TidalSand și Harbor. Atlasul Point de 2048×1536 conține deasupra benzii inferioare de 384 px câte patru poziții pe trei rânduri, în ordine de la stânga jos. Fiecare poziție de 512×384 conține celule de 128×128 pentru stânci, vegetație și palmieri. Banda inferioară păstrează cele 12 desene ale malului de 144×288 și scoicile din dreapta. Masca țărmului și poziția pontonului lasă loc valurilor și clădirilor.
