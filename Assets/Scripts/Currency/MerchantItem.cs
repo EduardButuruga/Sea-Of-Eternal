@@ -96,10 +96,10 @@ public sealed class MerchantItem
         return true;
     }
 
-    public void Apply(PlayerStats stats)
+    public StatBonus[] Apply(PlayerStats stats)
     {
-        foreach (var e in effects)
-            stats.AddBonus(e.stat, Delta(stats, e.stat, e.amount));
+        return System.Array.ConvertAll(effects, e =>
+            stats.AddBonus(e.stat, Delta(stats, e.stat, e.amount), BonusSource.Equipment));
     }
 
     public static readonly MerchantItem[] Catalog =

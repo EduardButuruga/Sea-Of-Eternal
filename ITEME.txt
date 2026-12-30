@@ -2,7 +2,9 @@ SEA OF ETERNAL  |  Catalogul comerciantului
 75 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
 
 Fiecare vizită oferă trei obiecte diferite. Redeschiderea magazinului păstrează oferta.
-Poți cumpăra fiecare poziție o dată pe val. Glass Ship se poate cumpăra o singură dată pe expediție.
+Poți cumpăra fiecare ofertă o singură dată. Reroll generează oferte noi pentru toate pozițiile nerezervate.
+Primul reroll din fiecare val costă 10 aur, apoi prețul crește cu câte 5. Rezervarea unui singur obiect este gratuită și expiră la sosirea următoarei oferte dintre valuri.
+Vânzarea elimină bonusurile obiectului și restituie jumătate din preț, rotunjită în jos. Glass Ship se poate cumpăra o singură dată pe expediție.
 Procentele se aplică valorii curente la cumpărare. Bonusurile fixe se adună.
 Șansa critică este exprimată în puncte procentuale (pp), cu maximum 100%.
 Multiplicatorul critic crește cu o valoare fixă. De exemplu, 2× devine 2,30× la +0,30×.

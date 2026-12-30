@@ -6,6 +6,12 @@ public sealed class VoyageMarket
     public const int Slots = 3;
     private readonly MerchantItem[] stock = new MerchantItem[Slots];
     private readonly bool[] sold = new bool[Slots];
+    private readonly List<(MerchantItem item, StatBonus[] bonuses)> cargo = new();
+    private readonly HashSet<MerchantItem> purchasedUnique = new();
+    public int OwnedCount => cargo.Count;
+    public MerchantItem Owned(int index) => cargo[index].item;
+    public int Reserved { get; private set; } = -1;
+    public int RerollCost { get; private set; } = 10;
     private readonly System.Random random = new();
     public int Wave { get; private set; }
     public bool CanHunt { get; private set; }
@@ -19,6 +25,28 @@ public sealed class VoyageMarket
         Wave = wave;
         CanHunt = targetsAvailable && !boss && wave % 5 != 0;
         Contract = null;
+        RerollCost = 10;
+        Restock(stats, weapons);
+        Reserved = -1;
+    }
+
+    public bool TryReserve(int slot)
+    {
+        if (slot < 0 || slot >= Slots || stock[slot] == null || sold[slot]) return false;
+        Reserved = Reserved == slot ? -1 : slot;
+        return true;
+    }
+
+    public bool TryReroll(PlayerStats stats, WeaponUnlocks weapons, VoyageGold gold)
+    {
+        if (Wave == 0 || !stats.InVoyage || !gold.TrySpend(RerollCost)) return false;
+        RerollCost += 5;
+        Restock(stats, weapons);
+        return true;
+    }
+
+    private void Restock(PlayerStats stats, WeaponUnlocks weapons)
+    {
         var available = new List<MerchantItem>();
         foreach (var item in MerchantItem.Catalog)
         {
@@ -29,19 +57,22 @@ public sealed class VoyageMarket
                 GearGroup.Harpoon => weapons && weapons.isHarpoonUnlocked,
                 _ => true // Every ship starts with the hand cannon.
             };
-            if (unlocked && item.CanApply(stats)) available.Add(item);
+            if (unlocked && !purchasedUnique.Contains(item) && item.CanApply(stats) &&
+                (Reserved < 0 || item != stock[Reserved]))
+                available.Add(item);
         }
 
         // Guarantee a ship upgrade, a weapon upgrade and a flexible slot.
         var previous = (MerchantItem[])stock.Clone();
         for (int slot = 0; slot < Slots; slot++)
         {
+            if (slot == Reserved) continue;
             var pool = available.FindAll(item => slot == 2 || (slot == 0) == (item.Group == GearGroup.Ship));
             var fresh = pool.FindAll(item => System.Array.IndexOf(previous, item) < 0);
             if (fresh.Count > 0) pool = fresh;
             var pick = pool[random.Next(pool.Count)];
             // As the voyage progresses, luck favors the higher tier of two draws.
-            if (random.NextDouble() < Mathf.Clamp01((wave + stats.luck) / 60f))
+            if (random.NextDouble() < Mathf.Clamp01((Wave + stats.luck) / 60f))
             {
                 var other = pool[random.Next(pool.Count)];
                 if (other.Price > pick.Price) pick = other;
@@ -58,7 +89,19 @@ public sealed class VoyageMarket
         var item = stock[slot];
         if (!item.CanApply(stats) || !gold.TrySpend(item.Price)) return false;
         sold[slot] = true;
-        item.Apply(stats);
+        if (item.Unique) purchasedUnique.Add(item);
+        if (slot == Reserved) Reserved = -1;
+        cargo.Add((item, item.Apply(stats)));
+        return true;
+    }
+
+    public bool TrySell(int index, PlayerStats stats, VoyageGold gold)
+    {
+        if (!stats.InVoyage || index < 0 || index >= cargo.Count) return false;
+        var purchase = cargo[index];
+        if (!gold.TryRefund(purchase.item.Price / 2)) return false;
+        cargo.RemoveAt(index);
+        foreach (var bonus in purchase.bonuses) stats.RemoveBonus(bonus);
         return true;
     }
 

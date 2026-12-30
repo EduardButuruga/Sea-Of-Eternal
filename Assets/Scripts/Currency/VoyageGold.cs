@@ -20,6 +20,14 @@ public sealed class VoyageGold
         return true;
     }
 
+    // Reselling returns spent gold without inflating the voyage report.
+    internal bool TryRefund(int amount)
+    {
+        if (closed || amount <= 0 || amount > Earned - Balance) return false;
+        Balance += amount;
+        return true;
+    }
+
     public void Close()
     {
         closed = true;

@@ -82,6 +82,97 @@ public class VoyageMarketTests
     }
 
     [Test]
+    public void RerollsOnlyChargeOnSuccessAndKeepOneItemUntilNextWave()
+    {
+        var market = new VoyageMarket();
+        var gold = new VoyageGold();
+        gold.TryCredit(25);
+        market.Prepare(2, false, stats, unlocks);
+        Assert.True(market.TryAccept(1));
+        Assert.True(market.TryReserve(1));
+        Assert.True(market.TryReserve(2));
+        var held = market.Item(2);
+        var old = market.Item(1);
+        Assert.True(market.TryReroll(stats, unlocks, gold));
+        Assert.AreEqual(15, gold.Balance);
+        Assert.AreEqual(15, market.RerollCost);
+        Assert.AreNotSame(old, market.Item(1));
+        Assert.AreSame(held, market.Item(2));
+        market.Prepare(2, false, stats, unlocks);
+        Assert.True(market.TryReroll(stats, unlocks, gold));
+        Assert.AreEqual(0, gold.Balance);
+        var stock = Enumerable.Range(0, 3).Select(market.Item).ToArray();
+        Assert.AreEqual(3, stock.Distinct().Count());
+        Assert.False(market.TryReroll(stats, unlocks, gold));
+        CollectionAssert.AreEqual(stock, Enumerable.Range(0, 3).Select(market.Item));
+        Assert.AreEqual(20, market.RerollCost);
+        Assert.AreSame(BountyScroll.All[1], market.Contract);
+        market.Prepare(3, false, stats, unlocks);
+        Assert.AreEqual(10, market.RerollCost);
+        Assert.AreSame(held, market.Item(2));
+        Assert.AreEqual(-1, market.Reserved);
+        market.Prepare(4, false, stats, unlocks);
+        Assert.AreNotSame(held, market.Item(2));
+    }
+
+    [Test]
+    public void ResaleRemovesOnlyPurchasedEffectsAndNeverCountsAsLoot()
+    {
+        var market = new VoyageMarket();
+        var gold = new VoyageGold();
+        gold.TryCredit(500);
+        market.Prepare(2, false, stats, unlocks);
+        var item = market.Item(0);
+        Assert.True(market.TryReserve(0));
+        Assert.True(market.TryBuy(0, stats, gold));
+        Assert.AreEqual(-1, market.Reserved);
+        Assert.False(market.TryReserve(0));
+        stats.AddBonus(ShipStat.Armor, 4);
+        stats.currentHealth -= 9;
+        Assert.True(market.TryBuy(1, stats, gold));
+        var weapon = market.Item(1);
+        market.Prepare(3, false, stats, unlocks);
+        Assert.True(market.TrySell(0, stats, gold));
+        Assert.AreEqual(41, stats.currentHealth);
+        Assert.AreEqual(50, stats.maxHealth);
+        Assert.AreEqual(stats.permanentStats.armor + 4, stats.armor);
+        Assert.AreEqual(1, stats.DamageTakenMultiplier);
+        Assert.AreSame(weapon, market.Owned(0));
+        Assert.True(market.TrySell(0, stats, gold));
+        Assert.False(market.TrySell(0, stats, gold));
+        Assert.AreEqual(0, market.OwnedCount);
+        Assert.AreEqual(500 - item.Price - weapon.Price + item.Price / 2 + weapon.Price / 2, gold.Balance);
+        Assert.AreEqual(500, gold.Earned);
+    }
+
+    [Test]
+    public void RerollRestocksSoldSlotsAndSalesKeepCargoInPurchaseOrder()
+    {
+        var market = new VoyageMarket();
+        var gold = new VoyageGold();
+        gold.TryCredit(2000);
+        market.Prepare(29, false, stats, unlocks);
+        var purchases = new System.Collections.Generic.List<MerchantItem>();
+        for (int i = 0; i < 5; i++)
+        {
+            purchases.Add(market.Item(0));
+            Assert.True(market.TryBuy(0, stats, gold));
+            Assert.True(market.TryReroll(stats, unlocks, gold));
+            Assert.False(market.Sold(0));
+        }
+        Assert.True(market.TryReserve(1));
+        Assert.True(market.TryReserve(1));
+        Assert.AreEqual(-1, market.Reserved);
+        Assert.True(market.TrySell(3, stats, gold));
+        purchases.RemoveAt(3);
+        market.Prepare(30, true, stats, unlocks);
+        CollectionAssert.AreEqual(purchases, Enumerable.Range(0, market.OwnedCount).Select(market.Owned));
+        gold.Close();
+        Assert.False(market.TrySell(0, stats, gold));
+        Assert.AreEqual(4, market.OwnedCount);
+    }
+
+    [Test]
     public void OneBountyPerOrdinaryWave()
     {
         var market = new VoyageMarket();

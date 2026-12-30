@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 13/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează restul tranzacțiilor în etapa 14. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 14/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează reparațiile și consumabilele în etapa 15. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -70,7 +70,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 - [x] **11. Pregătirea între valuri.** După valurile 1–29, plecarea navelor începe la expirarea celor șase secunde sau la apăsarea „Start now”. Următorul val începe după cele două secunde de plecare. [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs) suspendă ambele opțiuni când comerciantul semnalează deschiderea magazinului.
 - [x] **12. Pirate Merchant.** Nava comercială apare în timpul pregătirii. Apasă pe navă sau pe „Shop” pentru a inspecta trei produse. „Return to sea” sau Escape reia numărătoarea. [Interfața](Assets/Scripts/Player/VoyageHud.Merchant.cs) arată aurul expediției și debitează prețul la confirmare.
 - [x] **13. Oferte.** Trei poziții în partea de jos, cu obiecte din [catalogul de 75](ITEME.txt). Selecția ține cont de val, Luck și armele deblocate. Ofertele și cumpărăturile se păstrează la redeschidere.
-- [ ] **14. Tranzacții.** Cumpărarea funcționează. Adaugă vânzarea, regenerarea ofertelor la cost progresiv și rezervarea produselor pentru valul următor.
+- [x] **14. Tranzacții.** Vânzarea restituie jumătate din preț, rotunjită în jos. Reroll costă 10 aur la prima folosire și crește cu 5 până la valul următor. Un obiect rezervat gratuit rezistă la reroll și rămâne în aceeași poziție la următoarea vizită dintre valuri.
 - [ ] **15. Reparații și consumabile.** Oferă reparații, regenerare, furie și scuturi cu durată limitată.
 
 ## Faza 4 — Cuferele și cărțile

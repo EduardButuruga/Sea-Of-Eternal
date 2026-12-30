@@ -15,6 +15,12 @@ public sealed partial class VoyageHud
     private Texture2D goods;
     private Text shopTitle, shopGold, shopWave, itemTitle, itemType, itemInfo, actionLabel, hint;
     private UnityEngine.UI.Button action;
+    private readonly UnityEngine.UI.Button[] tradeButtons = new UnityEngine.UI.Button[3];
+    private readonly Text[] tradeLabels = new Text[3];
+    private readonly UnityEngine.UI.Button[] cards = new UnityEngine.UI.Button[VoyageMarket.Slots];
+    private bool selling;
+    private int pageStart;
+    private float saleCooldown;
     private float seaSpeed;
     private int selectedItem;
     private bool hunting;
@@ -79,6 +85,8 @@ public sealed partial class VoyageHud
         if (!manager || !manager.Preparation.Active || manager.Preparation.Shopping || Time.timeScale <= 0) return;
         if (!shop) BuildShop();
         hunting = hunter;
+        selling = false;
+        pageStart = 0;
         portrait.texture = visitors[hunter ? 1 : 0].Art;
         shopTitle.text = hunter ? "Bounty Hunters" : "Pirate Merchant";
         shopWave.text = $"Wave {market.Wave}   •   Countdown paused";
@@ -140,6 +148,7 @@ public sealed partial class VoyageHud
             int index = j;
             var slot = WoodButton(root, "Offer " + (j + 1), (j - 1) * 403, -166, 375, 221);
             Bind(slot, () => { SelectItem(index); VoyageSounds.Current?.MenuClick(); });
+            cards[j] = slot.GetComponent<UnityEngine.UI.Button>();
             symbols[j] = SpriteIcon(slot.transform, goods, j, 0, 40, 96);
             names[j] = ShopLabel(slot.transform, "Offer", 0, -26, 330, 48, 37, Cream);
             prices[j] = ShopLabel(slot.transform, "Cost", 0, -69, 330, 42, 30, Brass);
@@ -153,18 +162,61 @@ public sealed partial class VoyageHud
             }
         }
         hint = ShopLabel(root, "Instructions", -180, -329, 805, 53, 30, Cream);
+        for (int i = 0; i < tradeButtons.Length; i++)
+        {
+            int index = i;
+            var button = WoodButton(root, new[] { "Inventory", "Refresh", "Reserve" }[i],
+                -457 + i * 288, -329, 278, 73);
+            Bind(button, () => Trade(index));
+            tradeButtons[i] = button.GetComponent<UnityEngine.UI.Button>();
+            tradeLabels[i] = ShopLabel(button.transform, "Trade", 0, 0, 230, 49, 32, Brass);
+        }
         var leave = WoodButton(root, "Leave shop", 431, -329, 309, 73);
         ShopLabel(leave.transform, "Return to sea", 0, 0, 249, 50, 34, Brass);
         Bind(leave, CloseShop);
+    }
+
+    private void Trade(int index)
+    {
+        var manager = WaveManager.Instance;
+        if (hunting || !manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
+        if (index == 0)
+        {
+            selling = !selling && market.OwnedCount > 0;
+            pageStart = 0;
+        }
+        else if (selling)
+        {
+            int next = pageStart + (index == 1 ? -1 : 1) * VoyageMarket.Slots;
+            if (next < 0 || next >= market.OwnedCount) return;
+            pageStart = next;
+        }
+        else if (index == 1)
+        {
+            if (!market.TryReroll(player.playerStats, player.rewardSelection.weaponUnlocks, manager.Run.Gold)) return;
+        }
+        else if (!market.TryReserve(selectedItem)) return;
+        VoyageSounds.Current?.MenuClick();
+        SelectItem(index == 2 && !selling ? selectedItem : 0);
     }
 
     private void Confirm()
     {
         var manager = WaveManager.Instance;
         if (!manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
+        // After a sale the same button can immediately target another upgrade.
+        if (!hunting && Time.unscaledTime < saleCooldown) return;
         bool success = hunting ? market.TryAccept(selectedItem)
+                               : selling ? market.TrySell(pageStart + selectedItem, player.playerStats, manager.Run.Gold)
                                : market.TryBuy(selectedItem, player.playerStats, manager.Run.Gold);
         if (success) VoyageSounds.Current?.Purchase();
+        if (selling && success)
+        {
+            saleCooldown = Time.unscaledTime + .35f;
+            selling = market.OwnedCount > 0;
+            if (pageStart >= market.OwnedCount) pageStart = Mathf.Max(0, pageStart - VoyageMarket.Slots);
+            selectedItem = 0;
+        }
         SelectItem(selectedItem);
     }
 
@@ -173,15 +225,37 @@ public sealed partial class VoyageHud
         selectedItem = index;
         var gold = WaveManager.Instance.Run.Gold;
         shopGold.text = (hunting ? CoinManager.instance.Souls.Balance : gold.Balance).ToString();
+        hint.gameObject.SetActive(hunting);
+        foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting);
+        if (!hunting)
+        {
+            shopTitle.text = selling ? "Sell cargo" : "Pirate Merchant";
+            shopWave.text = selling
+                ? $"Half price   •   Page {pageStart / VoyageMarket.Slots + 1} of {(market.OwnedCount - 1) / VoyageMarket.Slots + 1}"
+                : $"Wave {market.Wave}   •   Countdown paused";
+            tradeLabels[0].text = selling ? "Back to shop" : $"Sell ({market.OwnedCount})";
+            tradeLabels[1].text = selling ? "Previous" : $"Reroll   {market.RerollCost} Gold";
+            tradeLabels[2].text = selling ? "Next" : market.Reserved == index ? "Release" :
+                market.Wave == WaveManager.Instance.waves.Count ? "Hold" : $"Hold for wave {market.Wave + 1}";
+            tradeButtons[0].interactable = market.OwnedCount > 0;
+            tradeButtons[1].interactable = selling ? pageStart > 0 : gold.Balance >= market.RerollCost;
+            tradeButtons[2].interactable = selling ? pageStart + VoyageMarket.Slots < market.OwnedCount : !market.Sold(index);
+            for (int i = 0; i < tradeLabels.Length; i++)
+                tradeLabels[i].color = tradeButtons[i].interactable ? Brass : new Color32(178, 155, 133, 255);
+        }
         for (int i = 0; i < VoyageMarket.Slots; i++)
         {
+            bool visible = !selling || pageStart + i < market.OwnedCount;
+            cards[i].gameObject.SetActive(visible);
+            if (!visible) continue;
             highlights[i].gameObject.SetActive(i == index);
-            var item = market.Item(i);
+            var item = selling ? market.Owned(pageStart + i) : market.Item(i);
             var scroll = BountyScroll.All[i];
             names[i].text = hunting ? scroll.Name : item.Name;
             prices[i].text = hunting
                 ? (scroll == market.Contract ? "Accepted" : $"+{scroll.Reward} Souls")
-                : (market.Sold(i) ? "Sold" : $"{item.Price} Gold");
+                : selling ? $"+{item.Price / 2} Gold" : market.Sold(i) ? "Sold"
+                : market.Reserved == i ? $"Held   •   {item.Price} Gold" : $"{item.Price} Gold";
             var icon = symbols[i];
             if (hunting || item.Group == GearGroup.Ship)
             {
@@ -210,6 +284,14 @@ public sealed partial class VoyageHud
             hint.text = market.Contract == null ? "Choose one free contract for the next wave."
                                                  : $"{market.Contract.Name} accepted   •   Wave {market.Wave}";
         }
+        else if (selling)
+        {
+            var item = market.Owned(pageStart + index);
+            itemType.text = "REMOVE UPGRADE";
+            itemInfo.text = item.Description;
+            action.interactable = true;
+            actionLabel.text = $"Sell for {item.Price / 2}";
+        }
         else
         {
             var item = market.Item(index);
@@ -219,7 +301,6 @@ public sealed partial class VoyageHud
             action.interactable = available && gold.Balance >= item.Price;
             actionLabel.text = market.Sold(index) ? "Sold" : !available ? "Maxed" :
                 action.interactable ? $"Buy for {item.Price}" : "Not enough gold";
-            hint.text = "Upgrades last until the end of this voyage.";
         }
     }
 
