@@ -13,6 +13,7 @@ Shader "Sea/LanternLight"
             #include "UnityCG.cginc"
             #include "../Water/SeaNoise.cginc"
             float _Reflection;
+            float _Beacon;
             v2f_img vert(appdata_img v)
             {
                 v2f_img o;
@@ -26,6 +27,7 @@ Shader "Sea/LanternLight"
                 float t = _Time.y;
                 float phase = unity_ObjectToWorld._m03*7;
                 float intensity = .92+.11*sin(t*3.4+phase)+.055*sin(t*9-phase);
+                if (_Beacon > .5) intensity *= .52+1.6*pow(saturate(cos(t*1.6)),8);
                 if (_Reflection > .5)
                 {
                     float y = (floor((1-i.uv.y)*96)+.5)/96;

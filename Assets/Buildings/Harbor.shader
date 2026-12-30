@@ -15,6 +15,9 @@ Shader "Sea/Harbor"
             #include "../Water/SeaNoise.cginc"
             sampler2D _MainTex;
             float _Facade;
+            float _Smoke;
+            float4 _Panel;
+            float _Wind;
             float4 _Lamps[6];
             struct Varyings
             {
@@ -34,16 +37,46 @@ Shader "Sea/Harbor"
             }
             half4 frag(Varyings i) : SV_Target
             {
-                float4 s = tex2D(_MainTex,i.uv);
                 float t = _Time.y;
                 float2 p = (floor(i.world*32)+.5)/32;
+                if (_Smoke > .5)
+                {
+                    float2 uv = floor(i.uv*32)/32;
+                    float plume = 0;
+                    [unroll] for (int j=0; j<4; j++)
+                    {
+                        float h = frac(t*.39 + j*.25 + _Smoke);
+                        float drift = h*(.28+.11*sin(t*2+h*6+_Smoke));
+                        float2 d = uv - float2(.33+drift,h);
+                        float r = .065+.145*h;
+                        plume += (1-smoothstep(.55*r,r,length(d)))*(1-h)*smoothstep(0,.1,h);
+                    }
+                    return half4(.64,.59,.53,.42*saturate(plume));
+                }
+                float2 uv = i.uv;
+                if (_Panel.z > 0)
+                {
+                    float2 panel = (uv-_Panel.xy)/_Panel.zw;
+                    if (_Wind == 0)
+                    {
+                        if (all(panel >= 0) && all(panel < 1)) discard;
+                    }
+                    else
+                    {
+                        // Keep the mast or top rail fixed and ease into the static fabric at the edges.
+                        float edge = saturate(8*min(panel.x,1-panel.x))*saturate(6*min(panel.y,1-panel.y));
+                        float weight = _Wind > 0 ? panel.x : 1-panel.y;
+                        uv.y += _Panel.w*edge*weight*abs(_Wind)*sin(5*t-7*panel.x+panel.y);
+                    }
+                }
+                float4 s = tex2D(_MainTex,uv);
                 float3 amber = float3(1,.43,.105);
                 float flame = smoothstep(.68,.95,s.r)*smoothstep(.12,.48,s.r-s.b);
                 if (_Facade > .5)
                 {
                     float flicker = seaNoise(p*.9 + t*2);
                     s.rgb *= float3(.88,.92,1.04);
-                    s.rgb += amber*flame*(.78+.48*flicker);
+                    s.rgb += amber*flame*(.66+.48*flicker+.17*sin(t*3+p.x*2));
                 }
                 else
                 {

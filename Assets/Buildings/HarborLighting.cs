@@ -25,6 +25,7 @@ public sealed class HarborLighting : MonoBehaviour
     private Material[] originals;
     private Mesh workshopFrame, officeFrame;
     private GameObject[] frames;
+    private HarborDetails details;
 
     private void OnEnable()
     {
@@ -69,11 +70,17 @@ public sealed class HarborLighting : MonoBehaviour
             Vector2.one * .5f, white.width, 0, SpriteMeshType.FullRect);
         fixtures = new GameObject("Pier Lights");
         fixtures.transform.SetParent(transform, false);
+        details = new HarborDetails(quad, facade);
+        foreach (var building in buildings) details.Dress(building);
         if (waterfront)
         {
             // The gangway meets the middle of the pier, above the surf.
-            AddSprite("Waterfront", waterfront, facade, new(-8.1f, .55f), Vector2.one, 2);
-            AddSprite("Beacon", quad, glow, new(-9.24f, 4.24f), Vector2.one * 3, 3);
+            var shore = AddSprite("Waterfront", waterfront, facade, new(-8.1f, .55f), Vector2.one, 2);
+            details.DressWaterfront(shore);
+            var beacon = AddSprite("Beacon", quad, glow, new(-9.29f, 4.24f), Vector2.one * 3, 4);
+            var pulse = new MaterialPropertyBlock();
+            pulse.SetFloat("_Beacon", 1);
+            beacon.SetPropertyBlock(pulse);
             AddSprite("Market lamp", quad, glow, new(-7.02f, -2.64f), Vector2.one, 3);
         }
 
@@ -92,7 +99,7 @@ public sealed class HarborLighting : MonoBehaviour
         pier.sharedMaterial = deck;
     }
 
-    private void AddSprite(string label, Sprite sprite, Material material,
+    private SpriteRenderer AddSprite(string label, Sprite sprite, Material material,
         Vector2 position, Vector2 scale, int order)
     {
         var item = new GameObject(label);
@@ -104,6 +111,7 @@ public sealed class HarborLighting : MonoBehaviour
         renderer.sharedMaterial = material;
         renderer.sortingLayerID = pier.sortingLayerID;
         renderer.sortingOrder = order;
+        return renderer;
     }
 
     private void OnDisable()
@@ -115,6 +123,7 @@ public sealed class HarborLighting : MonoBehaviour
         for (int i = 0; i < buildings.Length; i++)
             if (buildings[i] && buildings[i].sharedMaterial == facade)
                 buildings[i].sharedMaterial = originals[i];
+        details.Clear();
         Destroy(fixtures);
         foreach (var frame in frames) Destroy(frame);
         Destroy(workshopFrame);

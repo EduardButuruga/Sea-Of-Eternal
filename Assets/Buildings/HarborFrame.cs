@@ -25,7 +25,7 @@ internal static class HarborFrame
         float floor = office ? -1.05f : -.86f;
         Vector3 left = new(-width, floor, 0);
         Vector3 right = new(width, floor, 0);
-        Vector3 back = new(.31f, .22f, .7f);
+        Vector3 back = new(.19f, .14f, .7f);
         Vector3 shadow = new(.47f, -.16f, .01f);
         Face(left, right + back, right + back + shadow, left + shadow, new(19, 13, 30, 134));
 
@@ -39,14 +39,14 @@ internal static class HarborFrame
             Face(a, a + back, b + back, b, new(103, 61, 43, 255));
         }
 
-        Vector3 ridge = new(width - .18f, office ? .58f : .51f, 0);
+        Vector3 ridge = new(width - .22f, office ? .58f : .46f, 0);
         eave.x += .09f;
-        Face(eave, eave + back, ridge + back, ridge, new(26, 29, 47, 255));
+        Face(eave, eave + back, ridge + back, ridge, beam);
         for (int i = 0; i < 6; i++)
         {
             Vector3 a = Vector3.Lerp(eave, ridge, i / 6f);
             Vector3 b = Vector3.Lerp(eave, ridge, (i + .8f) / 6f);
-            Face(a, a + back, b + back, b, new(56, 68, 87, 255));
+            Face(a, a + back, b + back, b, new(91, 52, 38, 255));
         }
         Vector3 cap = Vector3.up * .05f;
         Face(eave, eave + back, eave + back + cap, eave + cap, new(177, 105, 50, 255));

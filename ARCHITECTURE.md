@@ -64,6 +64,8 @@ La schimbarea selecției, RewardSelection folosește Card.RarityLabel atât pent
 
 `Assets/Buildings/HarborFrame.cs` generează două modele 3D pentru pereți laterali, acoperișuri și trepte. Căpitănia folosește sprite-ul Stats, iar cele patru ateliere împart același model. Fiecare model este copilul clădirii sale și se activează odată cu aceasta.
 
+`Assets/Buildings/HarborDetails.cs` separă la activare piața, pasarela și casa farului. Decupează steagul, copertinele și draperiile în sprite-uri copil și maschează zonele corespunzătoare din fațadă. Coșurile au emisii de fum independente. `Harbor.shader` animă materialele textile și fumul, iar `LanternLight.shader` controlează pulsația farului. Coordonatele decupajelor și coșurilor sunt relative la textura originală, cu originea jos în stânga. Păstrează aceste texturi în afara atlaselor și verifică pozițiile la schimbarea desenelor.
+
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.
 
 Port.png are 480 × 270 pixeli la 32 de pixeli pe unitate. La modificarea siluetei actualizează împreună EdgeCollider2D de pe Port, conturul dock din WaterContact și pozițiile felinarelor. Clădirile și obiectele animate folosesc filtrare Point și păstrează pivoturile și scările originale.
