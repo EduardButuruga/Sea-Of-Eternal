@@ -32,6 +32,7 @@ public class SaveLoadUI : MonoBehaviour
     }
     public void LoadGame()
     {
+        if (playerStats.InVoyage) return;
         saveLoadManager.LoadGame(playerStats, unlockManager, prices, coinManager);
         confirmText.text = "Game Loaded!";
         StopAllCoroutines();

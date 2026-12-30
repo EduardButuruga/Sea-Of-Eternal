@@ -32,68 +32,19 @@ public class StartWaves : MonoBehaviour
     }
     private void OnMouseDown()
     {
-        SaveStatsToPort();
-        Debug.Log("Stats Saved");
-        Debug.Log("Clopot");
-        if (Activ == true)
-        {
-            if (waveManager != null)
-            {
-                waveManager.StartWaves();
-            }
+        if (!Activ || playerStats.InVoyage) return;
+        if (!playerStats.permanentStats) playerStats.permanentStats = playerStatsPort;
+        playerStats.BeginVoyage();
+        Activ = false;
 
-            if (waveTimer != null)
-            {
-                waveTimer.StartTimer();
-            }
-
-            if (playerController != null)
-            {
-                playerController.isInPort = false;
-            }
-
-            if (audioSource != null && shootSound != null)
-            {
-                audioSource.PlayOneShot(shootSound);
-            }
-            Activ = false;
-        }
+        if (waveManager != null) waveManager.StartWaves();
+        if (waveTimer != null) waveTimer.StartTimer();
+        if (playerController != null) playerController.isInPort = false;
+        if (audioSource != null && shootSound != null) audioSource.PlayOneShot(shootSound);
     }
+
     public void ResetActiv()
     {
         Activ = true;
-    }
-    void SaveStatsToPort()
-    {
-        playerStatsPort.luck = playerStats.luck;
-        playerStatsPort.armor = playerStats.armor;
-        playerStatsPort.lifeRegen = playerStats.lifeRegen;
-        playerStatsPort.xpMultiplier = playerStats.xpMultiplier;
-        playerStatsPort.dmgMultiplier = playerStats.dmgMultiplier;
-        playerStatsPort.pickupRadius = playerStats.pickupRadius;
-        playerStatsPort.maxHealth = playerStats.maxHealth;
-        playerStatsPort.currentHealth = playerStats.currentHealth;
-        playerStatsPort.moveSpeed = playerStats.moveSpeed;
-
-        playerStatsPort.damage = playerStats.damage;
-        playerStatsPort.attackSpeed = playerStats.attackSpeed;
-        playerStatsPort.criticalStrikeChance = playerStats.criticalStrikeChance;
-        playerStatsPort.criticalDamageMultiplier = playerStats.criticalDamageMultiplier;
-        playerStatsPort.bulletsPerSide = playerStats.bulletsPerSide;
-        playerStatsPort.cannonballSpeed = playerStats.cannonballSpeed;
-
-        playerStatsPort.HandCannonDamage = playerStats.HandCannonDamage;
-        playerStatsPort.HandCannonAttackSpeed = playerStats.HandCannonAttackSpeed;
-        playerStatsPort.HandCannonCannonballSpeed = playerStats.HandCannonCannonballSpeed;
-        playerStatsPort.HandCannonCriticalStrikeChance = playerStats.HandCannonCriticalStrikeChance;
-        playerStatsPort.HandCannonCriticalDamageMultiplier = playerStats.HandCannonCriticalDamageMultiplier;
-
-        playerStatsPort.BarrelDamage = playerStats.BarrelDamage;
-        playerStatsPort.BarrelExplosionRadius = playerStats.BarrelExplosionRadius;
-        playerStatsPort.barrelCooldown = playerStats.barrelCooldown;
-
-        playerStatsPort.launchSpeed = playerStats.launchSpeed;
-        playerStatsPort.returnSpeed = playerStats.returnSpeed;
-        playerStatsPort.maxDistance = playerStats.maxDistance;
     }
 }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
@@ -280,7 +280,7 @@ public class UpgradeManager : MonoBehaviour
 
     private bool CanAfford(int price)
     {
-        return CoinManager.instance.GetCoins() >= price;
+        return !playerStats.InVoyage && CoinManager.instance.GetCoins() >= price;
     }
 
     private void IncreasePrice(ref int price, float increase, bool isPercentage)

@@ -13,34 +13,35 @@ public class SaveLoadManager : MonoBehaviour
 
     public void SaveGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
     {
+        ShipStats permanent = playerStats.PermanentValues;
         GameData gameData = new GameData
         {
-            luck = playerStats.luck,
-            armor = playerStats.armor,
-            lifeRegen = playerStats.lifeRegen,
-            xpMultiplier = playerStats.xpMultiplier,
-            dmgMultiplier = playerStats.dmgMultiplier,
-            pickupRadius = playerStats.pickupRadius,
-            maxHealth = playerStats.maxHealth,
-            currentHealth = playerStats.currentHealth,
-            moveSpeed = playerStats.moveSpeed,
-            damage = playerStats.damage,
-            attackSpeed = playerStats.attackSpeed,
-            criticalStrikeChance = playerStats.criticalStrikeChance,
-            criticalDamageMultiplier = playerStats.criticalDamageMultiplier,
-            bulletsPerSide = playerStats.bulletsPerSide,
-            cannonballSpeed = playerStats.cannonballSpeed,
-            HandCannonDamage = playerStats.HandCannonDamage,
-            HandCannonAttackSpeed = playerStats.HandCannonAttackSpeed,
-            HandCannonCannonballSpeed = playerStats.HandCannonCannonballSpeed,
-            HandCannonCriticalStrikeChance = playerStats.HandCannonCriticalStrikeChance,
-            HandCannonCriticalDamageMultiplier = playerStats.HandCannonCriticalDamageMultiplier,
-            BarrelDamage = playerStats.BarrelDamage,
-            BarrelExplosionRadius = playerStats.BarrelExplosionRadius,
-            barrelCooldown = playerStats.barrelCooldown,
-            launchSpeed = playerStats.launchSpeed,
-            returnSpeed = playerStats.returnSpeed,
-            maxDistance = playerStats.maxDistance,
+            luck = permanent.luck,
+            armor = permanent.armor,
+            lifeRegen = permanent.lifeRegen,
+            xpMultiplier = permanent.xpMultiplier,
+            dmgMultiplier = permanent.dmgMultiplier,
+            pickupRadius = permanent.pickupRadius,
+            maxHealth = permanent.maxHealth,
+            currentHealth = permanent.currentHealth,
+            moveSpeed = permanent.moveSpeed,
+            damage = permanent.damage,
+            attackSpeed = permanent.attackSpeed,
+            criticalStrikeChance = permanent.criticalStrikeChance,
+            criticalDamageMultiplier = permanent.criticalDamageMultiplier,
+            bulletsPerSide = permanent.bulletsPerSide,
+            cannonballSpeed = permanent.cannonballSpeed,
+            HandCannonDamage = permanent.HandCannonDamage,
+            HandCannonAttackSpeed = permanent.HandCannonAttackSpeed,
+            HandCannonCannonballSpeed = permanent.HandCannonCannonballSpeed,
+            HandCannonCriticalStrikeChance = permanent.HandCannonCriticalStrikeChance,
+            HandCannonCriticalDamageMultiplier = permanent.HandCannonCriticalDamageMultiplier,
+            BarrelDamage = permanent.BarrelDamage,
+            BarrelExplosionRadius = permanent.BarrelExplosionRadius,
+            barrelCooldown = permanent.barrelCooldown,
+            launchSpeed = permanent.launchSpeed,
+            returnSpeed = permanent.returnSpeed,
+            maxDistance = permanent.maxDistance,
             Coins = coinManager.coins,
             artilleryUpgradesData = new ArtilleryUpgradesData
             {
@@ -88,6 +89,7 @@ public class SaveLoadManager : MonoBehaviour
 
     public void LoadGame(PlayerStats playerStats, UnlockManager unlockManager, Prices prices, CoinManager coinManager)
     {
+        if (playerStats.InVoyage) return;
         if (File.Exists(filePath))
         {
             string json = File.ReadAllText(filePath);

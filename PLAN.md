@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 1/40.** [Auditul etapei 01](AUDIT.md) documentează jocul actual. Urmează separarea statisticilor în etapa 02. [Ghidul de arhitectură](ARCHITECTURE.md) descrie regulile proiectului și verificările unei expediții.
+**Progres: 2/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează calibrarea curbei de experiență în etapa 03. [Ghidul de arhitectură](ARCHITECTURE.md) descrie separarea statisticilor și verificările unei expediții.
 
 ## Experiența urmărită
 
@@ -18,7 +18,7 @@
 ## Faza 1 — Progresia
 
 - [x] **01. Auditul sistemelor existente.** Inventariază armele, cărțile, statisticile, economia, salvările și dependențele dintre sisteme.
-- [ ] **02. Separarea statisticilor.** Delimitează baza permanentă, bonusurile expediției, echipamentele și efectele temporare. Păstrează valorile actuale în această etapă.
+- [x] **02. Separarea statisticilor.** Delimitează baza permanentă, bonusurile expediției, echipamentele și efectele temporare. Păstrează valorile actuale în această etapă.
 - [ ] **03. Curba de experiență.** Simulează câștigurile din 30 de valuri, inclusiv XP în exces, și calibrează progresia pentru aproximativ 25–35 de niveluri.
 - [ ] **04. Niveluri automate.** Aplică bonusurile fără pauză sau selecție de cărți. Procesează toate pragurile depășite la o singură recompensă.
 - [ ] **05. Feedback la nivel nou.** Afișează discret bonusurile lângă navă și sincronizează sunetul, efectele și bara XP.

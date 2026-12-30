@@ -102,6 +102,14 @@ Proiectul folosește Animator și clipuri de animație pentru sprite-uri. Pachet
 - Păstrează configurațiile cărților din `Assets/Cards/` și referințele serializate ale valurilor. La redenumirea câmpurilor folosește `FormerlySerializedAs` când este compatibil. Mută resursele împreună cu fișierele `.meta` și păstrează GUID-urile.
 - Generează buildurile de test în afara resurselor Unity. Păstrează intacte arhivele istorice și directorul `GameJam Build/`.
 
+## Statistici permanente și bonusuri
+
+[ShipStats](Assets/Scripts/Player/ShipStats.cs) definește cele 26 de câmpuri serializate comune. În port, [PlayerStats](Assets/Scripts/Player/PlayerStats.cs) conține valorile cumpărate. La prima apăsare a clopotului, `BeginVoyage` copiază aceste valori în `PlayerStatsPort`. Pe durata expediției, `PermanentValues` citește această copie pentru salvare. Încărcarea și cumpărarea îmbunătățirilor permanente sunt disponibile în port.
+
+Cărțile folosesc metodele `Increase…` pentru bonusuri de expediție. Pentru echipamente și efecte temporare, apelează `AddBonus` cu sursa `Equipment` sau `Temporary`. Păstrează obiectul returnat pentru `RemoveBonus` sau elimină o categorie cu `RemoveBonuses`. La retragere, bonusurile rămase se reaplică în ordinea obținerii pentru a respecta limitele. Viața curentă se ajustează doar cu diferența de viață maximă, fără a reînvia nava.
+
+La revenirea în port după victorie sau scufundare, `CopyStatsFromPermanent` elimină toate bonusurile și restaurează valorile de la plecare. PlayerHealth reface apoi viața. Contorul de reroll rămâne separat. [Testele Edit Mode](Assets/Editor/PlayerStatsTests.cs) verifică restaurarea, suprapunerea bonusurilor, limitele și daunele primite.
+
 ## Verificarea unei expediții
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.

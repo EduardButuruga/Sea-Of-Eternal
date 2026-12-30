@@ -1,210 +1,221 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerStats : MonoBehaviour
+public enum BonusSource { Voyage, Equipment, Temporary }
+
+public enum ShipStat
 {
-    [Header("Permanent Stats Reference")]
+    Luck,
+    Armor,
+    LifeRegen,
+    XpMultiplier,
+    DmgMultiplier,
+    PickupRadius,
+    MaxHealth,
+    BarrelCooldownReduction,
+    DoubleCannonDamage,
+    DoubleCannonAttackSpeed,
+    DoubleCannonCriticalStrikeChance,
+    DoubleCannonCriticalDamageMultiplier,
+    DoubleCannonBulletsPerSide,
+    DoubleCannonCannonballSpeed,
+    HandCannonDamage,
+    HandCannonAttackSpeed,
+    HandCannonCannonballSpeed,
+    HandCannonCriticalStrikeChance,
+    HandCannonCriticalDamageMultiplier,
+    BarrelDamage,
+    BarrelExplosionRadius,
+    BarrelCooldown,
+    MoveSpeed,
+    LaunchSpeed,
+    ReturnSpeed,
+    MaxDistance
+}
+
+public sealed class StatBonus
+{
+    public ShipStat Stat { get; }
+    public float Amount { get; }
+    public BonusSource Source { get; }
+
+    internal StatBonus(ShipStat stat, float amount, BonusSource source)
+    {
+        Stat = stat;
+        Amount = amount;
+        Source = source;
+    }
+}
+
+public class PlayerStats : ShipStats
+{
     public PlayerStatsPort permanentStats;
-
-
-    [Header("Player Stats")]
-    public float luck = 0f;
-    public float armor = 0f;
-    public float lifeRegen = 0f;
-    public float xpMultiplier = 1.0f;
-    public float dmgMultiplier = 1.0f;
-    public float pickupRadius = 5.0f;
-    public int maxHealth = 10;
-    public int currentHealth;
-    public float moveSpeed = 2f;
     public int rerolls = 2;
 
-    [Header("Double Cannon Stats")]
-    public float damage = 10f; 
-    public float attackSpeed = 1f; 
-    public float criticalStrikeChance = 0.1f; 
-    public float criticalDamageMultiplier = 2f; 
-    public int bulletsPerSide = 1; 
-    public float cannonballSpeed = 10f;
+    private readonly List<StatBonus> bonuses = new();
+    public bool InVoyage { get; private set; }
+    public ShipStats PermanentValues => InVoyage ? permanentStats : this;
 
-    [Header("Cannon Stats")]
-    public float HandCannonDamage = 10f;
-    public float HandCannonAttackSpeed = 1f;
-    public float HandCannonCannonballSpeed = 10f;
-    public float HandCannonCriticalStrikeChance = 0.1f;
-    public float HandCannonCriticalDamageMultiplier = 2f;
-
-    [Header("Barrel Stats")]
-    public float BarrelDamage = 50f;
-    public float BarrelExplosionRadius = 2f;
-    public float barrelCooldown = 10f;
-
-
-    [Header("Harpon Stats")]
-    public float launchSpeed = 10f;
-    public float returnSpeed = 5f;
-    public float maxDistance = 10f;  
-    public void IncreaseLuck(float amount)
+    public void BeginVoyage()
     {
-        luck += amount;
+        if (InVoyage) return;
+        permanentStats.CopyFrom(this);
+        InVoyage = true;
     }
-
-    public void IncreaseArmor(float amount)
-    {
-        armor += amount;
-    }
-
-    public void IncreaseLifeRegen(float amount)
-    {
-        lifeRegen += amount;
-    }
-
-    public void IncreaseXpMultiplier(float amount)
-    {
-        xpMultiplier += amount;
-    }
-
-    public void IncreaseDmgMultiplier(float amount)
-    {
-        dmgMultiplier += amount;
-    }
-
-    public void IncreasePickupRadius(float amount)
-    {
-        pickupRadius += amount;
-    }
-
-    public void IncreaseMaxHealth(int amount)
-    {
-        maxHealth = Mathf.Max(1, maxHealth + amount);
-        currentHealth = Mathf.Clamp(currentHealth + amount, 1, maxHealth);
-    }
-
-    public void DecreaseBarrelCooldown(float amount)
-    {
-        barrelCooldown -= amount;
-        if (barrelCooldown < 0) barrelCooldown = 0; // Asigurați-vă că cooldown-ul nu devine negativ
-    }
-
-    // Double Cannon Stats
-    public void IncreaseDoubleCannonDamage(float amount)
-    {
-        damage += amount;
-    }
-
-    public void IncreaseDoubleCannonAttackSpeed(float amount)
-    {
-        attackSpeed += amount;
-    }
-
-    public void IncreaseDoubleCannonCriticalStrikeChance(float amount)
-    {
-        criticalStrikeChance += amount;
-        if (criticalStrikeChance > 1f) criticalStrikeChance = 1f; // Asigurați-vă că șansa de critical nu depășește 100%
-    }
-
-    public void IncreaseDoubleCannonCriticalDamageMultiplier(float amount)
-    {
-        criticalDamageMultiplier += amount;
-    }
-
-    public void IncreaseDoubleCannonBulletsPerSide(int amount)
-    {
-        bulletsPerSide += amount;
-    }
-
-    public void IncreaseDoubleCannonCannonballSpeed(float amount)
-    {
-        cannonballSpeed += amount;
-    }
-
-    // Hand Cannon Stats
-    public void IncreaseHandCannonDamage(float amount)
-    {
-        HandCannonDamage += amount;
-    }
-
-    public void IncreaseHandCannonAttackSpeed(float amount)
-    {
-        HandCannonAttackSpeed += amount;
-    }
-
-    public void IncreaseHandCannonCannonballSpeed(float amount)
-    {
-        HandCannonCannonballSpeed += amount;
-    }
-
-    public void IncreaseHandCannonCriticalStrikeChance(float amount)
-    {
-        HandCannonCriticalStrikeChance += amount;
-        if (HandCannonCriticalStrikeChance > 1f) HandCannonCriticalStrikeChance = 1f; // Asigurați-vă că șansa de critical nu depășește 100%
-    }
-
-    public void IncreaseHandCannonCriticalDamageMultiplier(float amount)
-    {
-        HandCannonCriticalDamageMultiplier += amount;
-    }
-
-    public void IncreaseBarrelDamage(float amount)
-    {
-        BarrelDamage += amount;
-    }
-
-    public void IncreaseBarrelExplosionRadius(float amount)
-    {
-        BarrelExplosionRadius += amount;
-    }
-
-    public void IncreaseBarrelCooldown(float amount)
-    {
-        barrelCooldown = Mathf.Max(0.5f, barrelCooldown + amount);
-    }
-
-    public void IncreaseMoveSpeed(float amount)
-    {
-        moveSpeed = Mathf.Max(3f, moveSpeed + amount);
-    }
-
-    public void IncreaseRerolls(int amount)
-    {
-        rerolls += amount;
-        if (rerolls < 0)
-            rerolls = 0;
-    }
-
-
 
     public void CopyStatsFromPermanent()
     {
-        luck = permanentStats.luck;
-        armor = permanentStats.armor;
-        lifeRegen = permanentStats.lifeRegen;
-        xpMultiplier = permanentStats.xpMultiplier;
-        dmgMultiplier = permanentStats.dmgMultiplier;
-        pickupRadius = permanentStats.pickupRadius;
-        maxHealth = permanentStats.maxHealth;
-        currentHealth = permanentStats.currentHealth;
-        moveSpeed = permanentStats.moveSpeed;
-
-        damage = permanentStats.damage;
-        attackSpeed = permanentStats.attackSpeed;
-        criticalStrikeChance = permanentStats.criticalStrikeChance;
-        criticalDamageMultiplier = permanentStats.criticalDamageMultiplier;
-        bulletsPerSide = permanentStats.bulletsPerSide;
-        cannonballSpeed = permanentStats.cannonballSpeed;
-
-        HandCannonDamage = permanentStats.HandCannonDamage;
-        HandCannonAttackSpeed = permanentStats.HandCannonAttackSpeed;
-        HandCannonCannonballSpeed = permanentStats.HandCannonCannonballSpeed;
-        HandCannonCriticalStrikeChance = permanentStats.HandCannonCriticalStrikeChance;
-        HandCannonCriticalDamageMultiplier = permanentStats.HandCannonCriticalDamageMultiplier;
-
-        BarrelDamage = permanentStats.BarrelDamage;
-        BarrelExplosionRadius = permanentStats.BarrelExplosionRadius;
-        barrelCooldown = permanentStats.barrelCooldown;
-
-        launchSpeed = permanentStats.launchSpeed;
-        returnSpeed = permanentStats.returnSpeed;
-        maxDistance = permanentStats.maxDistance;
+        if (!InVoyage) return;
+        bonuses.Clear();
+        CopyFrom(permanentStats);
+        InVoyage = false;
     }
-   
+
+    public StatBonus AddBonus(ShipStat stat, float amount, BonusSource source = BonusSource.Voyage)
+    {
+        if (!InVoyage) throw new System.InvalidOperationException("Bonuses require an active voyage.");
+        var bonus = new StatBonus(stat, amount, source);
+        Apply(bonus);
+        bonuses.Add(bonus);
+        return bonus;
+    }
+
+    public void RemoveBonus(StatBonus bonus)
+    {
+        if (!bonuses.Remove(bonus)) return;
+        Rebuild();
+    }
+
+    public void RemoveBonuses(BonusSource source)
+    {
+        if (bonuses.RemoveAll(bonus => bonus.Source == source) > 0) Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        // Replay in acquisition order because caps can discard part of a bonus.
+        int health = currentHealth;
+        int previousMax = maxHealth;
+        CopyFrom(permanentStats);
+        foreach (var bonus in bonuses) Apply(bonus);
+        currentHealth = health <= 0 ? 0 : Mathf.Clamp(health + (maxHealth - previousMax), 1, maxHealth);
+    }
+
+    private void Apply(StatBonus bonus)
+    {
+        float amount = bonus.Amount;
+        switch (bonus.Stat)
+        {
+            case ShipStat.Luck:
+                luck += amount;
+                break;
+            case ShipStat.Armor:
+                armor += amount;
+                break;
+            case ShipStat.LifeRegen:
+                lifeRegen += amount;
+                break;
+            case ShipStat.XpMultiplier:
+                xpMultiplier += amount;
+                break;
+            case ShipStat.DmgMultiplier:
+                dmgMultiplier += amount;
+                break;
+            case ShipStat.PickupRadius:
+                pickupRadius += amount;
+                break;
+            case ShipStat.MaxHealth:
+                maxHealth = Mathf.Max(1, maxHealth + (int)amount);
+                currentHealth = Mathf.Clamp(currentHealth + (int)amount, 1, maxHealth);
+                break;
+            case ShipStat.BarrelCooldownReduction:
+                barrelCooldown = Mathf.Max(0f, barrelCooldown - amount);
+                break;
+            case ShipStat.DoubleCannonDamage:
+                damage += amount;
+                break;
+            case ShipStat.DoubleCannonAttackSpeed:
+                attackSpeed += amount;
+                break;
+            case ShipStat.DoubleCannonCriticalStrikeChance:
+                criticalStrikeChance = Mathf.Min(1f, criticalStrikeChance + amount);
+                break;
+            case ShipStat.DoubleCannonCriticalDamageMultiplier:
+                criticalDamageMultiplier += amount;
+                break;
+            case ShipStat.DoubleCannonBulletsPerSide:
+                bulletsPerSide += (int)amount;
+                break;
+            case ShipStat.DoubleCannonCannonballSpeed:
+                cannonballSpeed += amount;
+                break;
+            case ShipStat.HandCannonDamage:
+                HandCannonDamage += amount;
+                break;
+            case ShipStat.HandCannonAttackSpeed:
+                HandCannonAttackSpeed += amount;
+                break;
+            case ShipStat.HandCannonCannonballSpeed:
+                HandCannonCannonballSpeed += amount;
+                break;
+            case ShipStat.HandCannonCriticalStrikeChance:
+                HandCannonCriticalStrikeChance = Mathf.Min(1f, HandCannonCriticalStrikeChance + amount);
+                break;
+            case ShipStat.HandCannonCriticalDamageMultiplier:
+                HandCannonCriticalDamageMultiplier += amount;
+                break;
+            case ShipStat.BarrelDamage:
+                BarrelDamage += amount;
+                break;
+            case ShipStat.BarrelExplosionRadius:
+                BarrelExplosionRadius += amount;
+                break;
+            case ShipStat.BarrelCooldown:
+                barrelCooldown = Mathf.Max(0.5f, barrelCooldown + amount);
+                break;
+            case ShipStat.MoveSpeed:
+                moveSpeed = Mathf.Max(3f, moveSpeed + amount);
+                break;
+            case ShipStat.LaunchSpeed:
+                launchSpeed += amount;
+                break;
+            case ShipStat.ReturnSpeed:
+                returnSpeed += amount;
+                break;
+            case ShipStat.MaxDistance:
+                maxDistance += amount;
+                break;
+            default:
+                throw new System.ArgumentOutOfRangeException(nameof(bonus));
+        }
+    }
+
+    public void IncreaseLuck(float amount) => AddBonus(ShipStat.Luck, amount);
+    public void IncreaseArmor(float amount) => AddBonus(ShipStat.Armor, amount);
+    public void IncreaseLifeRegen(float amount) => AddBonus(ShipStat.LifeRegen, amount);
+    public void IncreaseXpMultiplier(float amount) => AddBonus(ShipStat.XpMultiplier, amount);
+    public void IncreaseDmgMultiplier(float amount) => AddBonus(ShipStat.DmgMultiplier, amount);
+    public void IncreasePickupRadius(float amount) => AddBonus(ShipStat.PickupRadius, amount);
+    public void IncreaseMaxHealth(int amount) => AddBonus(ShipStat.MaxHealth, amount);
+    public void DecreaseBarrelCooldown(float amount) => AddBonus(ShipStat.BarrelCooldownReduction, amount);
+    public void IncreaseDoubleCannonDamage(float amount) => AddBonus(ShipStat.DoubleCannonDamage, amount);
+    public void IncreaseDoubleCannonAttackSpeed(float amount) => AddBonus(ShipStat.DoubleCannonAttackSpeed, amount);
+    public void IncreaseDoubleCannonCriticalStrikeChance(float amount) => AddBonus(ShipStat.DoubleCannonCriticalStrikeChance, amount);
+    public void IncreaseDoubleCannonCriticalDamageMultiplier(float amount) => AddBonus(ShipStat.DoubleCannonCriticalDamageMultiplier, amount);
+    public void IncreaseDoubleCannonBulletsPerSide(int amount) => AddBonus(ShipStat.DoubleCannonBulletsPerSide, amount);
+    public void IncreaseDoubleCannonCannonballSpeed(float amount) => AddBonus(ShipStat.DoubleCannonCannonballSpeed, amount);
+    public void IncreaseHandCannonDamage(float amount) => AddBonus(ShipStat.HandCannonDamage, amount);
+    public void IncreaseHandCannonAttackSpeed(float amount) => AddBonus(ShipStat.HandCannonAttackSpeed, amount);
+    public void IncreaseHandCannonCannonballSpeed(float amount) => AddBonus(ShipStat.HandCannonCannonballSpeed, amount);
+    public void IncreaseHandCannonCriticalStrikeChance(float amount) => AddBonus(ShipStat.HandCannonCriticalStrikeChance, amount);
+    public void IncreaseHandCannonCriticalDamageMultiplier(float amount) => AddBonus(ShipStat.HandCannonCriticalDamageMultiplier, amount);
+    public void IncreaseBarrelDamage(float amount) => AddBonus(ShipStat.BarrelDamage, amount);
+    public void IncreaseBarrelExplosionRadius(float amount) => AddBonus(ShipStat.BarrelExplosionRadius, amount);
+    public void IncreaseBarrelCooldown(float amount) => AddBonus(ShipStat.BarrelCooldown, amount);
+    public void IncreaseMoveSpeed(float amount) => AddBonus(ShipStat.MoveSpeed, amount);
+
+    public void IncreaseRerolls(int amount)
+    {
+        rerolls = Mathf.Max(0, rerolls + amount);
+    }
 }
