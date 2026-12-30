@@ -1,0 +1,86 @@
+# Sea of Eternal — plan de implementare
+
+**Progres: 1/40.** [Auditul etapei 01](AUDIT.md) documentează jocul actual. Urmează separarea statisticilor în etapa 02. [Ghidul de arhitectură](ARCHITECTURE.md) descrie regulile proiectului și verificările unei expediții.
+
+## Experiența urmărită
+
+În cele 30 de valuri, nivelurile cresc automat, iar magazinul și cuferele se deschid la alegerea jucătorului. Singurele opriri obligatorii pentru progresie sunt cele cinci evoluții de după boșii intermediari. După valul 30 se afișează victoria.
+
+| Valuri | Obiectiv |
+| --- | --- |
+| 1–5 | Înveți armele de bază și faci primele cumpărături. |
+| 6–10 | Specializezi arma principală. |
+| 11–15 | Schimbi comportamentul armei și combini primele echipamente. |
+| 16–20 | Dezvolți arma secundară. |
+| 21–25 | Combini arme, relicve și efecte elementare. |
+| 26–30 | Folosești evoluția legendară împotriva ultimului boss. |
+
+## Faza 1 — Progresia
+
+- [x] **01. Auditul sistemelor existente.** Inventariază armele, cărțile, statisticile, economia, salvările și dependențele dintre sisteme.
+- [ ] **02. Separarea statisticilor.** Delimitează baza permanentă, bonusurile expediției, echipamentele și efectele temporare. Păstrează valorile actuale în această etapă.
+- [ ] **03. Curba de experiență.** Simulează câștigurile din 30 de valuri, inclusiv XP în exces, și calibrează progresia pentru aproximativ 25–35 de niveluri.
+- [ ] **04. Niveluri automate.** Aplică bonusurile fără pauză sau selecție de cărți. Procesează toate pragurile depășite la o singură recompensă.
+- [ ] **05. Feedback la nivel nou.** Afișează discret bonusurile lângă navă și sincronizează sunetul, efectele și bara XP.
+
+## Faza 2 — Economia și portul
+
+- [ ] **06. Souls.** Introdu soldul permanent pentru îmbunătățiri și deblocări în port.
+- [ ] **07. Gold.** Separă aurul expediției de soldul permanent. Resetează aurul după înregistrarea rezultatului.
+- [ ] **08. Recompense Souls.** Acordă recompense pentru eliminări, valuri, boși, contracte și victorie. Păstrează câștigurile și la scufundare.
+- [ ] **09. Prețurile portului.** Redu costurile și calibrează creșterea lor astfel încât primele cinci valuri să finanțeze aproximativ 2–3 îmbunătățiri de bază.
+- [ ] **10. Migrarea salvărilor.** Convertește soldul vechi o singură dată, păstrează achizițiile și verifică încărcarea repetată. Testează și un profil nou.
+
+În etapele 06–09 păstrează citirea datelor vechi. Verifică migrarea pe copii înainte ca noua economie să poată suprascrie o salvare existentă.
+
+## Faza 3 — Magazinul dintre valuri
+
+- [ ] **11. Pregătirea între valuri.** Permite continuarea automată sau imediată. Suspendă trecerea la valul următor cât timp jucătorul cumpără.
+- [ ] **12. Pirate Merchant.** Adaugă nava comercială și interfața cu lemn, pergament și pictograme pixel art.
+- [ ] **13. Oferte.** Generează șase produse aleatorii în funcție de val, Luck și compatibilitatea cu nava.
+- [ ] **14. Tranzacții.** Implementează cumpărarea, vânzarea, regenerarea ofertelor la cost progresiv și rezervarea produselor pentru valul următor.
+- [ ] **15. Reparații și consumabile.** Oferă reparații, regenerare, furie și scuturi cu durată limitată.
+
+## Faza 4 — Cuferele și cărțile
+
+- [ ] **16. Cărți de statistici.** Adaptează efectele actuale pentru expediție și păstrează filtrele de compatibilitate.
+- [ ] **17. Tipuri de cufere.** Definește Wood, Iron, Gold și Legendary, cu prețuri și rarități minime distincte.
+- [ ] **18. Recompense.** Calibrează probabilitățile și influența Luck. Verifică garanțiile inclusiv când lipsesc cărți eligibile.
+- [ ] **19. Cufere plutitoare.** Integrează apariția pe apă și recuperarea cu harponul, fără a bloca finalul valului.
+- [ ] **20. Deschiderea cuferelor.** Permite cumpărarea și deschiderea între valuri, cu animații, sunete și aplicarea unică a recompensei.
+
+## Faza 5 — Armele existente
+
+- [ ] **21. Structura comună a armelor.** Separă nivelurile, proprietățile, proiectilele și evoluțiile. Păstrează comenzile existente.
+- [ ] **22. Tunul manual.** Dezvoltă ramuri pentru precizie și încărcare, rafale și proiectile explozive.
+- [ ] **23. Tunurile laterale.** Introdu salve sincronizate, unghiuri de tragere variabile și muniție specializată.
+- [ ] **24. Butoaiele.** Adaugă mine de proximitate, explozii în lanț și zone incendiare.
+- [ ] **25. Harponul.** Păstrează recuperarea comorilor și adaugă atragerea inamicilor și electrocutarea.
+
+## Faza 6 — Evoluții și combinații
+
+- [ ] **26. Arme suplimentare.** Introdu mortierul și arbaleta în ofertele negustorului.
+- [ ] **27. Evoluții după boss.** Oferă o alegere din trei după valurile 5, 10, 15, 20 și 25, înainte de magazin.
+- [ ] **28. Echipamente.** Adaugă sloturi pentru bordaj, pânze, ancore și muniție specială.
+- [ ] **29. Relicve.** Permite echiparea a maximum trei relicve cu efecte pasive distincte.
+- [ ] **30. Sinergii și evoluții legendare.** Combină arme, relicve și efecte elementare. Limitează reacțiile în lanț pentru a evita declanșările infinite.
+
+## Faza 7 — Bounty Scrolls
+
+- [ ] **31. Valuri configurabile.** Aplică modificări de compoziție, număr și statistici unei copii în memorie a valului, păstrând configurația din scenă.
+- [ ] **32. Contracte.** Permite cumpărarea, păstrarea și activarea unui singur scroll pentru următorul val obișnuit. Protejează valurile de boss.
+- [ ] **33. Hoarde.** Introdu Shark Hunter cu 400 de rechini în grupuri succesive, Piranha Frenzy, Pirate Invasion și Endless Horde.
+- [ ] **34. Provocări speciale.** Adaugă Blood Moon, Undead Waters, Royal Armada și contracte blestemate gratuite cu risc ridicat.
+- [ ] **35. Recompense și performanță.** Verifică obiectivele, acordă premiul o singură dată și măsoară performanța cu obiecte reutilizate și limite de inamici simultani.
+
+## Faza 8 — Integrare și echilibrare
+
+- [ ] **36. HUD.** Afișează soldurile relevante, armele, relicvele, efectele și obiectivul contractului activ.
+- [ ] **37. Inventarul expediției.** Prezintă echipamentele, statisticile efective, cărțile, scrollurile și evoluțiile.
+- [ ] **38. Echilibrarea celor 30 de valuri.** Compară expediții cu și fără magazin sau contracte. Ajustează inamicii, boșii, veniturile și puterea navei.
+- [ ] **39. Raportul final.** Prezintă Souls, aurul câștigat, contractele, armele, relicvele și statisticile la victorie și la scufundare.
+- [ ] **40. Validarea completă.** Verifică expediții consecutive, salvări vechi și noi, performanța hoardelor, consola și regresiile.
+
+## Criterii de lucru
+
+Bifează fiecare etapă după verificarea rezultatului. Pentru cod, verifică compilarea și consola, logica în Edit Mode și integrarea în Play Mode, după caz. Pentru documentație verifică legăturile și căile. Valorile de echilibrare sunt ținte de testare și se ajustează după măsurători.
