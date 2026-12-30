@@ -52,6 +52,8 @@ MusicManager redă continuu StormRain.wav și StormWind.wav din `Assets/Music/Re
 
 `Assets/VoyageSounds.cs` păstrează sursele audio pe obiectul MusicManager și le conectează la glisorul de efecte. Bullet și EnemyBullet semnalează lovirea bordajului și expirarea zborului separat. Verifică dacă o ghiulea oprită în bordaj se aude fără plescăit, iar una care străpunge nava și își continuă zborul se aude și la căderea în apă. PlayerHealth semnalează dauna după verificarea invulnerabilității. Coin.Collect declanșează clinchetul doar la colectare. PlayerXp.LevelUp redă prin VoyageSounds pulsul grav din `Assets/Music/Resources/Voyage/LevelUp.wav` la deschiderea selecției de recompense. Fără VoyageSounds se folosește clipul atribuit în Inspector.
 
+În același director, CardButtonBehavior folosește prin VoyageSounds clicul CardHover.wav la intrarea cursorului și foșnetul CardLift.wav la începutul animației de selecție. Reapăsarea aceleiași cărți nu repetă foșnetul. Efectul de raritate se păstrează. Cele trei efecte LevelUp, CardHover și CardLift provin din ElevenLabs.
+
 La 10–20 de secunde se aude un val, vântul, scârțâitul greementului sau pescăruși. Shipwreck.Begin anunță scufundarea. Verifică dacă scufundarea jucătorului reduce muzica timp de patru secunde și dacă glisorul de efecte controlează atât ambianța, cât și epavele.
 
 MenuTheme aplică în SampleScene rama VoyageFrame, fontul pixel art și pictogramele din MenuSymbols pe controalele existente. Procentele de volum urmăresc pozițiile normalizate ale glisoarelor. MenuSeascape afișează sigla și animă fundalul folosind timpul real, inclusiv în pauză. Verifică lizibilitatea în 16:9 și 21:9, revenirea din opțiuni și confirmările după salvare și încărcare.

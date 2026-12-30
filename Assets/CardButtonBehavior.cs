@@ -49,13 +49,23 @@ public class CardButtonBehavior : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     public void SetSelection(bool chosen)
     {
-        if (chosen && !selected) selectedAt = Time.unscaledTime;
+        if (chosen && !selected)
+        {
+            selectedAt = Time.unscaledTime;
+            VoyageSounds.Current?.CardLift();
+        }
         selected = chosen;
         hasSelection = true;
         glow.enabled = chosen;
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => hovering = true;
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (hovering) return;
+        hovering = true;
+        VoyageSounds.Current?.CardHover();
+    }
+
     public void OnPointerExit(PointerEventData eventData) => hovering = false;
     private void OnDisable() => hovering = false;
 
