@@ -8,7 +8,7 @@ Proiectul Unity începe în rădăcina depozitului. Scena inclusă în build est
 
 La activare, SeaAtmosphere folosește CoastMask pentru a proiecta sprite-urile statice din Bounds într-o textură. Swells și TidalSand folosesc aceeași funcție din `Assets/Water/Surf.cginc` pentru crestele care se sparg pe nisip și apa care se retrage. TidalSand estompează marginea nisipului și calculează umezeala după poziția anterioară a valului. AuxiliarObjects emite spumă din sistemul de particule al navei în funcție de distanța parcursă, în coordonate globale.
 
-Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Păstrează dimensiunile, pivotul și referințele celor opt direcții la actualizarea graficii.
+Sprite-urile navei din `Assets/Player/Player Boat/Player Boat New` sunt referite de clipurile din `Assets/Player/Player Boat/Animations`. Cele opt vederi folosesc pixel art cu blocuri de 2 × 2 pixeli, filtrare Point și compresia dezactivată. Păstrează dimensiunile fiecărui PNG, pivotul, referințele și poziția vergii la actualizarea graficii.
 
 `Assets/Scripts/Movement/ShipMotion.cs` păstrează Animator și coliziunile pe Player. Un obiect vizual separat se leagănă în jurul liniei de plutire și urmărește tunul. `Assets/Water/WindCanvas.shader` curbează suprafața pânzei pe o grilă, folosind coordonatele vergii și marginii inferioare definite în SetView pentru fiecare orientare. Sprite-urile folosesc textura întreagă, fără atlas.
 
