@@ -1,85 +1,68 @@
 using UnityEngine;
 
-// A salvo may contain more rounds than visible barrels. Each barrel kicks only once.
+// Port centers in the original pixel grids, measured from the top left.
 internal sealed class EnemyBattery
 {
+    private static readonly Vector2[] RaiderSide = { new(40,84), new(51,84), new(63,84), new(75,84), new(87,81) };
+    private static readonly Vector2[] RaiderUp = { new(34,78), new(45,74), new(55,68), new(65,60) };
+    private static readonly Vector2[] RaiderDown = { new(24,68), new(34,73), new(45,77), new(57,79) };
+    private static readonly Vector2[] FlagSide = { new(36,99), new(48,100), new(60,101), new(72,101),
+        new(84,101), new(96,100), new(108,99), new(120,98) };
+    private static readonly Vector2[] FlagUp = { new(48,97), new(59,92), new(70,86), new(81,79), new(91,70) };
+    private static readonly Vector2[] FlagDown = { new(35,85), new(45,90), new(56,94), new(67,98), new(79,100), new(90,102) };
+
     private readonly ShipMotion motion;
-    private readonly BossCannon guns;
-    private readonly SpriteRenderer hull;
-    private readonly SpriteRenderer[] barrels;
-    private readonly int count;
-    private readonly float scale;
-    private Vector2 port = Vector2.left;
-    private float firedAt = float.NegativeInfinity;
 
-    internal EnemyBattery(ShipMotion motion, BossCannon guns, Sprite sprite)
-    {
-        this.motion = motion;
-        this.guns = guns;
-        hull = motion.GetComponent<SpriteRenderer>();
-        bool large = motion.HullScale > 2;
-        count = large ? Mathf.Clamp(Mathf.Min(guns.leftCannon.numberOfBullets, guns.rightCannon.numberOfBullets),1,3) : 1;
-        scale = large ? 1.55f : 1.08f;
-        barrels = new SpriteRenderer[2 * count];
-        for (int i = 0; i < barrels.Length; i++)
-        {
-            var gun = new GameObject(i < count ? "Port Cannon" : "Starboard Cannon").AddComponent<SpriteRenderer>();
-            gun.transform.SetParent(motion.transform, false);
-            gun.gameObject.layer = motion.gameObject.layer;
-            gun.transform.localScale = Vector3.one * (scale / Mathf.Abs(motion.transform.lossyScale.x));
-            gun.sprite = sprite;
-            gun.sortingLayerID = hull.sortingLayerID;
-            gun.sortingOrder = hull.sortingOrder + 1;
-            barrels[i] = gun;
-        }
-    }
+    internal EnemyBattery(ShipMotion motion) => this.motion = motion;
 
-    private Vector2 Seat(int index, Vector2 aim)
-    {
-        // The hull is foreshortened across the deck when seen from the side.
-        float line = motion.Waterline > 0 ? motion.Waterline : .65f;
-        bool stern = motion.Facing == "UP";
-        Vector2 center = Vector2.down * (stern && count > 1 ? .57f : line - .29f);
-        float spacing = (index % count - (count - 1) * .5f) * .42f;
-        Vector2 offset = aim * (count > 1 ? .43f : .34f) + Vector2.Perpendicular(aim) * spacing;
-        offset.y *= stern ? .45f : .6f;
-        return motion.ContactPoint(center + offset);
-    }
+    // Spread fewer rounds across the row. Extra rounds share a flash at the same port.
+    private static int Port(int shot, int rounds, int count) =>
+        rounds == 1 ? count / 2 : Mathf.RoundToInt((float)shot * (count - 1) / (rounds - 1));
 
     internal Vector3 Fire(CannonSettings side, int shot, Vector2 aim, out bool first)
     {
-        bool left = side == guns.leftCannon;
-        port = left ? aim : -aim;
-        firedAt = Time.time;
-        int index = shot * count / side.numberOfBullets;
-        first = shot == 0 || (shot - 1) * count / side.numberOfBullets != index;
-        return Seat(index, aim) + aim * (barrels[index].sprite.bounds.max.x * scale);
+        first = true;
+        string view = motion.Facing;
+        if (view == null || !motion.isActiveAndEnabled) return side.bulletSpawnPoint.position;
+
+        bool large = motion.IsFlagship;
+        int rounds = side.numberOfBullets;
+        if (view == "UP" || view == "Down")
+        {
+            // From astern the ports are occluded by the transom.
+            bool bow = view == "Down";
+            int count = large ? (bow ? 2 : 3) : (bow ? 1 : 2);
+            int slot = Port(shot, rounds, count);
+            first = shot == 0 || slot != Port(shot - 1, rounds, count);
+            float sign = Mathf.Sign(aim.x);
+            if (sign > 0) slot = count - 1 - slot;
+            if (!bow)
+                return motion.ContactPoint(new Vector2(sign * (large ? .47f : .39f), -.36f - .14f * slot));
+            return large
+                ? Pixel(36 + sign * (19 - 6 * slot), 108 + 7 * slot, 72, 140)
+                : Pixel(26 + sign * 10, 96, 53, 119);
+        }
+
+        bool mirror = view.EndsWith("Left", System.StringComparison.Ordinal);
+        (Vector2[] row, int width, int height, Vector2 farOffset) = view switch
+        {
+            "Up Left" or "Up Right" => large ? (FlagUp,120,135,new Vector2(-23,-14)) : (RaiderUp,90,102,new Vector2(-19,-11)),
+            "Down Left" or "Down Right" => large ? (FlagDown,120,126,new Vector2(22,-15)) : (RaiderDown,90,93,new Vector2(17,-12)),
+            _ => large ? (FlagSide,164,126,new Vector2(0,-14)) : (RaiderSide,122,99,new Vector2(0,-10))
+        };
+        int index = Port(shot, rounds, row.Length);
+        first = shot == 0 || index != Port(shot - 1, rounds, row.Length);
+        // Keep the fan in angular order on mirrored and opposite broadsides.
+        bool far = aim.y > 0;
+        if (mirror != far) index = row.Length - 1 - index;
+        Vector2 p = row[index];
+        if (far) p += farOffset;
+        return Pixel(mirror ? width - 1 - p.x : p.x, p.y, width, height);
     }
 
-    internal void MoveTo(Transform wreck)
+    private Vector2 Pixel(float x, float y, int width, int height)
     {
-        foreach (var barrel in barrels) barrel.transform.SetParent(wreck, true);
-    }
-
-    internal void UpdateMounts()
-    {
-        float elapsed = Time.time - firedAt;
-        if (elapsed > .12f)
-        {
-            var animator = guns.boatAnimator;
-            Vector2 heading = new Vector2(animator.GetFloat("Horizontal"), animator.GetFloat("Vertical"));
-            if (heading.sqrMagnitude > .00001f) port = Vector2.Perpendicular(heading.normalized);
-        }
-        float kick = elapsed < .42f ? CannonBlast.Recoil(elapsed) * scale : 0;
-        for (int i = 0; i < barrels.Length; i++)
-        {
-            var barrel = barrels[i];
-            barrel.enabled = hull.enabled && hull.sprite && motion.isActiveAndEnabled;
-            barrel.color = new Color(1,1,1,hull.color.a);
-            Vector2 aim = i < count ? port : -port;
-            barrel.flipY = aim.x < 0;
-            barrel.transform.SetPositionAndRotation(Seat(i, aim) - aim * kick,
-                Quaternion.Euler(0,0,Mathf.Atan2(aim.y,aim.x)*Mathf.Rad2Deg));
-        }
+        Vector2 local = new((x + .5f) / width - .5f, .5f - (y + .5f) / height);
+        return motion.ContactPoint(Vector2.Scale(local, motion.FleetViewSize));
     }
 }

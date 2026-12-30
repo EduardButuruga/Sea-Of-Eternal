@@ -14,6 +14,8 @@ public sealed class ShipMotion : MonoBehaviour
     private float deckOffset;
     public string Facing { get; private set; }
     public bool IsEnemy => fleetSheet;
+    internal bool IsFlagship => flagship;
+    internal Vector2 FleetViewSize { get; private set; }
     public bool Visible => ship && ship.isVisible && ship.enabled;
     public float HullScale => fleetScale * Mathf.Abs(transform.lossyScale.x);
     public float Waterline => waterline;
@@ -211,6 +213,7 @@ public sealed class ShipMotion : MonoBehaviour
                 break;
         }
         canvas.SetVector("_Region", new Vector4(rect.x, fleetSheet.height-rect.y-rect.w, rect.z, rect.w));
+        FleetViewSize = size;
         canvas.SetVector("_Size",new Vector4(size.x,size.y,0,0));
         canvas.SetVector("_Yard",yard);
         canvas.SetVector("_Foot",new Vector4(foot.x,foot.y,0,0));
@@ -274,7 +277,6 @@ public sealed class ShipMotion : MonoBehaviour
         if (!IsEnemy || !rig || !current) return false;
         // Transfer the existing mesh and material. The wreck has no AI, loot or colliders.
         rig.SetParent(null, true);
-        if (TryGetComponent(out CannonBlast blast)) blast.MoveGunsTo(rig);
         Vector2 drift = TryGetComponent(out WaterContact water) ? water.Velocity : Vector2.zero;
         rig.gameObject.AddComponent<Shipwreck>().Begin(canvas, grid, waterline, flagship, drift);
         rig = null;
