@@ -1,65 +1,84 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-public class CardButtonBehavior : MonoBehaviour
+public class CardButtonBehavior : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    public RectTransform rectTransform;
-    public Vector2 originalSize;
-    public Vector2 enlargedSize;
-    private static CardButtonBehavior lastSelectedCard;
-    private bool isHovering = false;
-    private Vector3 originalPosition;
+    private RectTransform rect;
+    private Vector3 baseScale;
+    private Quaternion baseRotation;
+    private Outline glow;
+    private Image flash;
+    private bool hovering;
+    private bool selected;
+    private bool hasSelection;
+    private float scale = 1f;
+    private float selectedAt;
+    private float phase;
 
-    void Start()
+    private void Awake()
     {
-        if (rectTransform == null)
-        {
-            rectTransform = GetComponent<RectTransform>();
-        }
-        originalSize = rectTransform.sizeDelta;
-        originalPosition = rectTransform.localPosition;
+        rect = (RectTransform)transform;
+        baseScale = rect.localScale;
+        baseRotation = rect.localRotation;
+        phase = rect.GetSiblingIndex() * 2.1f;
+
+        glow = gameObject.AddComponent<Outline>();
+        glow.effectDistance = new Vector2(6f, -6f);
+        glow.enabled = false;
+
+        flash = new GameObject("SelectionFlash", typeof(Image)).GetComponent<Image>();
+        flash.raycastTarget = false;
+        flash.rectTransform.SetParent(rect, false);
+        flash.rectTransform.SetAsFirstSibling();
+        flash.rectTransform.anchorMin = Vector2.zero;
+        flash.rectTransform.anchorMax = Vector2.one;
+        flash.rectTransform.sizeDelta = Vector2.zero;
+        flash.enabled = false;
     }
 
-    public void OnCardClick()
+    public void ShowOffer()
     {
-        if (lastSelectedCard != null && lastSelectedCard != this)
-        {
-            lastSelectedCard.rectTransform.sizeDelta = lastSelectedCard.originalSize;
-        }
-
-        if (lastSelectedCard == this)
-        {
-            rectTransform.sizeDelta = originalSize;
-            lastSelectedCard = null;
-        }
-        else
-        {
-            rectTransform.sizeDelta = enlargedSize;
-            lastSelectedCard = this;
-        }
+        selected = hasSelection = false;
+        scale = 1f;
+        rect.localScale = baseScale;
+        rect.localRotation = baseRotation;
+        glow.enabled = flash.enabled = false;
+        flash.sprite = GetComponent<Image>().sprite;
     }
 
-    public void OnMouseEnter()
+    public void SetSelection(bool chosen)
     {
-        isHovering = true;
-        StartCoroutine(Shake());
+        if (chosen && !selected) selectedAt = Time.unscaledTime;
+        selected = chosen;
+        hasSelection = true;
+        glow.enabled = chosen;
     }
 
-    public void OnMouseExit()
-    {
-        isHovering = false;
-        rectTransform.localPosition = originalPosition;
-    }
+    public void OnPointerEnter(PointerEventData eventData) => hovering = true;
+    public void OnPointerExit(PointerEventData eventData) => hovering = false;
+    private void OnDisable() => hovering = false;
 
-    private IEnumerator Shake()
+    private void Update()
     {
-        while (isHovering)
+        float time = Time.unscaledTime;
+        float blend = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
+        float target = hasSelection ? 0.86f : 1f;
+        if (hovering) target += 0.08f;
+        if (selected)
         {
-            Vector3 randomPosition = originalPosition + (Vector3)Random.insideUnitCircle * 5f;
-            rectTransform.localPosition = randomPosition;
-            yield return new WaitForSeconds(0.1f);
+            float age = time - selectedAt;
+            target = 1.16f + 0.09f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / 0.24f));
+            glow.effectColor = new Color(1f, 0.78f, 0.25f, 0.76f + 0.18f * Mathf.Cos(age * 5f));
+            flash.color = new Color(1f, 0.93f, 0.59f, 0.38f * Mathf.Clamp01(1f - age / 0.32f));
         }
-        rectTransform.localPosition = originalPosition;
+        flash.enabled = selected && time - selectedAt < 0.32f;
+
+        float shake = hovering || selected ? 0f : 0.8f * Mathf.Sin(time * 5f + phase)
+            + 0.25f * Mathf.Sin(time * 13f + phase);
+        scale = Mathf.Lerp(scale, target, blend);
+        rect.localScale = baseScale * scale;
+        rect.localRotation = Quaternion.Lerp(rect.localRotation,
+            baseRotation * Quaternion.Euler(0f, 0f, shake), blend);
     }
 }

@@ -22,6 +22,7 @@ public class RewardSelection : MonoBehaviour
     public checkboxCtrl checkboxCtrl;
     public StateOfUI stateOfUI;
     private Card currentChosenCard;
+    private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
     private void Start()
@@ -41,6 +42,7 @@ public class RewardSelection : MonoBehaviour
         Time.timeScale = 0f;
 
         currentChosenCard = null;
+        cardViews ??= new CardButtonBehavior[rewardButtons.Length];
         List<Card> randomCards = cardDatabase.GetRandomCards(rewardButtons.Length, playerStats.luck, weaponUnlocks, checkboxCtrl, playerStats);
 
         for (int i = 0; i < rewardButtons.Length; i++)
@@ -49,12 +51,20 @@ public class RewardSelection : MonoBehaviour
             if (i >= randomCards.Count) continue;
             rewardDescriptions[i].text = randomCards[i].description;
             rewardButtons[i].image.sprite = randomCards[i].icon;
+            if (!cardViews[i])
+                cardViews[i] = rewardButtons[i].gameObject.AddComponent<CardButtonBehavior>();
+            cardViews[i].ShowOffer();
             names[i].text = randomCards[i].cardName;
             rarity[i].text = randomCards[i].RarityLabel;
             
             int index = i;
             rewardButtons[i].onClick.RemoveAllListeners();
-            rewardButtons[i].onClick.AddListener(() => SelectReward(randomCards[index]));
+            rewardButtons[i].onClick.AddListener(() =>
+            {
+                SelectReward(randomCards[index]);
+                foreach (var view in cardViews)
+                    if (view) view.SetSelection(view == cardViews[index]);
+            });
         }
     }
 

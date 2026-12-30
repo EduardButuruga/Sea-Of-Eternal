@@ -93,6 +93,7 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 
 ### Verificarea cărților
 
+- În pauza de la level up, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
 - Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 
 - În prima expediție, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
