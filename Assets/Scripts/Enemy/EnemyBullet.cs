@@ -22,6 +22,12 @@ public class EnemyBullet : MonoBehaviour
                 }
             }       
         Invoke(nameof(SplashDown), life);
+        // A salvo can spawn after Start callbacks, just before the camera renders.
+        if (CannonballEffects.Current && TryGetComponent(out SpriteRenderer shot))
+        {
+            if (TryGetComponent(out Animator animationPlayer)) animationPlayer.enabled = false;
+            CannonballEffects.Current.RenderEnemyShot(shot);
+        }
     }
 
     private void SplashDown()
@@ -30,13 +36,6 @@ public class EnemyBullet : MonoBehaviour
         spent = true;
         VoyageSounds.Current?.SplashDown(transform.position);
         Destroy(gameObject);
-    }
-
-    private void Start()
-    {
-        if (!CannonballEffects.Current || !TryGetComponent(out SpriteRenderer shot)) return;
-        if (TryGetComponent(out Animator animationPlayer)) animationPlayer.enabled = false;
-        CannonballEffects.Current.RenderEnemyShot(shot);
     }
 
     public void SetDamage(float damage, int minimumDamage = 1)

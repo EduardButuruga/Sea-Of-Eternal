@@ -35,15 +35,21 @@ public class BossCannon : MonoBehaviour
         {
             float angleOffset = (i - (cannon.numberOfBullets - 1) / 2f) * (cannon.bulletSpread / cannon.numberOfBullets); // Distribuie unghiul pe mai multe ghiulele
             Vector2 fireDirection = Quaternion.Euler(0, 0, angleOffset) * baseDirection;
-            Vector3 muzzle = blast ? blast.FireBroadside(cannon, i, baseDirection) : cannon.bulletSpawnPoint.position;
-            FireBullet(muzzle, fireDirection, cannon.bulletSpeed, cannon.damage);
+            Renderer foreground = null;
+            Vector3 muzzle = blast ? blast.FireBroadside(cannon, i, baseDirection, out foreground) : cannon.bulletSpawnPoint.position;
+            FireBullet(muzzle, fireDirection, cannon.bulletSpeed, cannon.damage, foreground);
         }
     }
 
-    private void FireBullet(Vector3 origin, Vector2 direction, float bulletSpeed, float damage)
+    private void FireBullet(Vector3 origin, Vector2 direction, float bulletSpeed, float damage, Renderer foreground)
     {
         Quaternion rotation = Quaternion.LookRotation(Vector3.forward, direction);
         Transform bulletTransform = Instantiate(bulletPrefab, origin, rotation).transform;
+        if (foreground && bulletTransform.TryGetComponent(out SpriteRenderer shot))
+        {
+            shot.sortingLayerID = foreground.sortingLayerID;
+            shot.sortingOrder = foreground.sortingOrder + 1;
+        }
 
         Rigidbody2D rb = bulletTransform.GetComponent<Rigidbody2D>();
         rb.linearVelocity = direction * bulletSpeed;

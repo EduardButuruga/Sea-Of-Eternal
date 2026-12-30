@@ -6,6 +6,7 @@ public sealed class CannonBlast : MonoBehaviour
     [SerializeField] private CannonController cannon;
     [SerializeField] private Shader blastShader;
     private EnemyBattery battery;
+    private ParticleSystemRenderer nearFlash;
     private ShipMotion motion;
     private ParticleSystem smoke, fire, farSmoke, farFire;
     private Material smokeMaterial, fireMaterial;
@@ -28,6 +29,7 @@ public sealed class CannonBlast : MonoBehaviour
         fire = MakeEmitter("Muzzle Flash", fireMaterial, true);
         if (battery != null)
         {
+            nearFlash = fire.GetComponent<ParticleSystemRenderer>();
             // Separate particle budgets keep a full broadside from clipping the other side.
             farSmoke = MakeEmitter("Far Powder Smoke", smokeMaterial, false, true);
             farFire = MakeEmitter("Far Muzzle Flash", fireMaterial, true, true);
@@ -136,13 +138,16 @@ public sealed class CannonBlast : MonoBehaviour
         return .145f*travel*Mathf.Exp(1-travel);
     }
 
-    public Vector3 FireBroadside(CannonSettings side, int shot, Vector2 direction)
+    public Vector3 FireBroadside(CannonSettings side, int shot, Vector2 direction, out Renderer foreground)
     {
+        foreground = null;
         if (battery == null) return side.bulletSpawnPoint.position;
         Vector3 muzzle = battery.Fire(side, shot, direction, out bool first);
+        // Classify the whole broadside before spread rotates individual rounds.
+        bool far = direction.y > 0 && motion.Facing != "UP" && motion.Facing != "Down";
+        if (!far) foreground = nearFlash;
         if (first && fire && motion.Visible)
         {
-            bool far = direction.y > 0 && motion.Facing != "UP" && motion.Facing != "Down";
             Burst(muzzle, direction, far ? farFire : fire, far ? farSmoke : smoke);
         }
         return muzzle;
