@@ -16,6 +16,8 @@ WaterContact de pe Player folosește contururile locale ale pontonului și navei
 
 În `Assets/Scripts/Weapons/HandCannon`, evenimentul FireCannonball din Shoot.anim lansează ghiuleaua. CannonController emite Fired pentru CannonBlast, care aplică reculul pe copia vizuală din ShipMotion și emite flacăra, scânteile și fumul în coordonate globale. Poziția logică a țevii rămâne independentă de recul.
 
+În `Assets/Scripts/Weapons/Cannon`, Bullet solicită efectele de la CannonballEffects de pe Main Camera. RoundShot.shader desenează ghiuleaua, cercurile de spumă, stropii și așchiile. Efectul pe bordaj folosește componenta BossCannon de pe rădăcina navei și conturul activ din EnemyColliderManager. La expirarea duratei de zbor se produce impactul cu apa, inclusiv după străpungerea unei ținte.
+
 ## Portul
 
 Componenta HarborLighting de pe Port aplică materialele din `Assets/Buildings` la activare. Harbor.shader redă scândurile umede și ferestrele iluminate. LanternLight.shader adaugă halourile și reflexiile pe apă. Cele șase poziții locale din `HarborLighting.cs` corespund stâlpilor din Port.png. Sprite-urile din `Assets/Buildings/Baraci` păstrează referințele atelierelor gestionate de UnlockManager.

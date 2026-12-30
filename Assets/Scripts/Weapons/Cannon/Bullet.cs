@@ -11,9 +11,30 @@ public class Bullet : MonoBehaviour
     public int maxPierceCountCritical = 3; // Max enemies to pierce through for critical hits
     private int pierceCount = 0; // Counter for pierced enemies
 
+    private Rigidbody2D body;
+    private bool spent;
+
     private void Awake()
     {
-        Destroy(gameObject, life);
+        body = GetComponent<Rigidbody2D>();
+        Invoke(nameof(SplashDown), life);
+    }
+
+    private void Start()
+    {
+        if (!CannonballEffects.Current) return;
+        // SetDamage runs immediately after spawning, before the first rendered frame.
+        if (TryGetComponent(out Animator animationPlayer)) animationPlayer.enabled = false;
+        CannonballEffects.Current.RenderShot(GetComponent<SpriteRenderer>(), isCriticalHit);
+    }
+
+    private void SplashDown()
+    {
+        if (spent) return;
+        spent = true;
+        Destroy(gameObject);
+        if (CannonballEffects.Current)
+            CannonballEffects.Current.Splash(transform.position, body.linearVelocity.normalized);
     }
 
     public void SetDamage(float damage, bool isCriticalHit)
@@ -24,9 +45,14 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (spent) return;
         if (collision.gameObject.layer == LayerMask.NameToLayer("Enemy"))
         {
             Debug.Log("Bullet hit enemy with damage: " + this.damage); // Debug message
+
+            if (CannonballEffects.Current && collision.TryGetComponent<BossCannon>(out _))
+                CannonballEffects.Current.HitHull(collision, transform.position, body.linearVelocity,
+                    pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
 
             maxHealth enemyHealth = collision.GetComponent<maxHealth>();
             if (enemyHealth != null)
@@ -77,6 +103,7 @@ public class Bullet : MonoBehaviour
             // Destroy the bullet if it has reached the max number of pierces
             if (pierceCount >= currentMaxPierceCount)
             {
+                spent = true;
                 Destroy(gameObject);
             }
         }

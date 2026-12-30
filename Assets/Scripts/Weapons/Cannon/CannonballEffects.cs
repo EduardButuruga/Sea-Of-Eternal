@@ -1,0 +1,203 @@
+using System.Collections;
+using UnityEngine;
+
+// One set of world-space emitters per sea. They outlive the individual projectiles.
+public sealed class CannonballEffects : MonoBehaviour
+{
+    [SerializeField] private Shader shotShader;
+    [SerializeField] private Shader powderShader;
+    public static CannonballEffects Current { get; private set; }
+
+    private readonly Material[] materials = new Material[8];
+    private Sprite sphere;
+    private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
+    private Unity.Mathematics.Random random;
+
+    private void Awake()
+    {
+        if (!shotShader || !powderShader || !shotShader.isSupported || !powderShader.isSupported) return;
+        random = new Unity.Mathematics.Random(19381);
+        var white = Texture2D.whiteTexture;
+        sphere = Sprite.Create(white,new Rect(0,0,white.width,white.height),
+            Vector2.one*.5f,white.width/1.16f,0,SpriteMeshType.FullRect);
+        for (int i=0; i<materials.Length; i++)
+        {
+            materials[i] = new Material(i == 5 || i == 6 ? powderShader : shotShader);
+            if (i < 5 || i == 7) materials[i].SetFloat("_Kind",i);
+        }
+        materials[6].SetFloat("_Fire",1);
+        rings = Emitter("Impact Ripples",2,-1,0,true);
+        froth = Emitter("Impact Foam",3,-1,0,false);
+        drops = Emitter("Salt Spray",3,-1,13,false);
+        jets = Emitter("Splash Plume",7,-1,13,false);
+        fragments = Emitter("Timber Splinters",4,19,10,false);
+        smoke = Emitter("Impact Smoke",5,17,0,true);
+        flash = Emitter("Hull Flash",6,18,0,false);
+    }
+
+    private void OnEnable()
+    {
+        if (sphere) Current = this;
+    }
+
+    private void OnDisable()
+    {
+        if (Current == this) Current = null;
+    }
+
+    private ParticleSystem Emitter(string label, int kind, int order, float gravity, bool expanding)
+    {
+        var item = new GameObject(label);
+        item.transform.SetParent(transform,false);
+        var system = item.AddComponent<ParticleSystem>();
+        system.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = system.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 1024;
+        var emission = system.emission;
+        emission.enabled = false;
+        var shape = system.shape;
+        shape.enabled = false;
+        if (gravity > 0)
+        {
+            var force = system.forceOverLifetime;
+            force.enabled = true;
+            force.space = ParticleSystemSimulationSpace.World;
+            force.y = -gravity;
+        }
+        if (kind == 4 || kind == 5)
+        {
+            var spin = system.rotationOverLifetime;
+            float rate = kind == 4 ? 12 : .74f;
+            spin.enabled = true;
+            spin.z = new ParticleSystem.MinMaxCurve(-rate,rate);
+        }
+        var size = system.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1, expanding
+            ? new AnimationCurve(new Keyframe(0,.12f,1.9f,1.9f),new Keyframe(1,1))
+            : new AnimationCurve(new Keyframe(0,.86f),new Keyframe(.24f,1),new Keyframe(1,.31f)));
+        var fade = system.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white,0), new GradientColorKey(Color.white,1) },
+            new[] { new GradientAlphaKey(1,0), new GradientAlphaKey(.86f,.36f), new GradientAlphaKey(0,1) });
+        fade.color = gradient;
+        var renderer = item.GetComponent<ParticleSystemRenderer>();
+        if (kind == 7)
+        {
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.velocityScale = .092f;
+            renderer.lengthScale = 1.4f;
+        }
+        renderer.sharedMaterial = materials[kind];
+        renderer.sortingOrder = order;
+        system.Play();
+        return system;
+    }
+
+    public void RenderShot(SpriteRenderer shot, bool critical)
+    {
+        shot.sprite = sphere;
+        shot.sharedMaterial = materials[critical ? 1 : 0];
+    }
+
+    public void Splash(Vector2 p, Vector2 direction, float scale = 1)
+    {
+        Emit(rings,p,Vector2.zero,3.8f*scale,1.72f,.87f);
+        Emit(rings,p,Vector2.zero,2.38f*scale,1.05f,.75f);
+        // The aerated patch remains on the surface as the column collapses.
+        for (int i=0; i<54*scale; i++)
+        {
+            Vector2 outward = (Vector2)random.NextFloat2Direction();
+            outward.y *= .57f;
+            Emit(froth,p+outward*.08f,outward*random.NextFloat(.19f,1.1f)*scale,
+                random.NextFloat(.075f,.32f),random.NextFloat(.44f,1.24f),.61f);
+        }
+        StartCoroutine(Backwash(p,scale));
+        for (int i=0; i<36*scale; i++)
+        {
+            float rise = random.NextFloat(2.4f,6.1f)*Mathf.Sqrt(scale);
+            Vector2 v = new Vector2(random.NextFloat(-1.3f,1.3f),rise) + direction*.32f;
+            Emit(jets,p,v,random.NextFloat(.065f,.21f),rise/10,.78f);
+        }
+        // A narrow central jet and a lower, wider crown of outward-moving droplets.
+        for (int i=0; i<108*scale; i++)
+        {
+            float spread = random.NextFloat(-1,1);
+            float rise = random.NextFloat(2.4f,6.6f)*(1-.68f*Mathf.Abs(spread))*Mathf.Sqrt(scale);
+            Vector2 velocity = new Vector2(spread*2.35f*scale,rise) + direction*.46f;
+            float diameter = random.NextFloat(.024f,.093f);
+            if (i%3 == 0) diameter *= 1.8f;
+            Emit(drops,p+(Vector2)random.NextFloat2Direction()*.11f,velocity,diameter,2*rise/13,.91f);
+        }
+    }
+
+    private IEnumerator Backwash(Vector2 p, float scale)
+    {
+        for (int burst=0; burst<4; burst++)
+        {
+            yield return new WaitForSeconds(.058f);
+            for (int i=0; i<12*scale; i++)
+            {
+                float rise = random.NextFloat(2.6f,5.1f) * (1-.14f*burst) * Mathf.Sqrt(scale);
+                Vector2 v = new Vector2(random.NextFloat(-.88f,.88f),rise);
+                Emit(jets,p,v,random.NextFloat(.08f,.23f),rise/9,.69f);
+            }
+        }
+    }
+
+    public void HitHull(Collider2D target, Vector2 incoming, Vector2 velocity, bool stopped)
+    {
+        // Enemy detection circles extend beyond the artwork. Use the active hull if available.
+        Vector2 hit = target.ClosestPoint(incoming);
+        if (target.TryGetComponent(out EnemyColliderManager hull))
+        {
+            foreach (var face in hull.directionalColliders)
+            {
+                if (!face.colliderObject || !face.colliderObject.activeInHierarchy ||
+                    !face.colliderObject.TryGetComponent(out Collider2D edge)) continue;
+                hit = edge.ClosestPoint(incoming);
+                break;
+            }
+        }
+        Vector2 direction = velocity.normalized;
+        float distance = Mathf.Max(0,Vector2.Dot(hit-incoming,direction)-.12f);
+        float delay = stopped ? 0 : Mathf.Min(.35f,distance/Mathf.Max(.1f,velocity.magnitude));
+        StartCoroutine(BurstAtHull(target.transform,target.transform.InverseTransformPoint(hit),hit,direction,delay));
+    }
+
+    private IEnumerator BurstAtHull(Transform target, Vector3 local, Vector2 hit, Vector2 direction, float delay)
+    {
+        if (delay > 0) yield return new WaitForSeconds(delay);
+        if (target) hit = target.TransformPoint(local);
+        Splash(hit+Vector2.down*.34f,direction,.59f);
+        Emit(flash,hit,Vector2.zero,1.62f,.15f,.78f);
+        for (int i=0; i<19; i++)
+        {
+            Vector2 v = (Vector2)random.NextFloat2Direction()*random.NextFloat(1.1f,3.8f)
+                      + Vector2.up*2.12f - direction*.74f;
+            Emit(fragments,hit,v,random.NextFloat(.081f,.34f),random.NextFloat(.4f,.91f),1);
+        }
+        for (int i=0; i<11; i++)
+        {
+            Vector2 v = (Vector2)random.NextFloat2Direction()*.51f + Vector2.up*.68f + direction*.2f;
+            Emit(smoke,hit,v,random.NextFloat(1.04f,1.96f),random.NextFloat(.95f,1.84f),.54f);
+        }
+    }
+
+    private void Emit(ParticleSystem system, Vector2 p, Vector2 velocity, float size, float life, float alpha)
+    {
+        system.Emit(new ParticleSystem.EmitParams
+        {
+            position = p, velocity = velocity, startSize = size, startLifetime = life,
+            rotation = system == rings ? 0 : random.NextFloat(0,360), startColor = new Color(1,1,1,alpha)
+        },1);
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(sphere);
+        foreach (var material in materials) Destroy(material);
+    }
+}
