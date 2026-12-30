@@ -11,17 +11,20 @@ public class MusicManager : MonoBehaviour
     public AudioClip bossMusic;
 
     const float FadeSeconds = 5f;
-    const double MinimumTrackSeconds = 60;
-    double nextChangeAt;
+    const double CardIntervalSeconds = 60;
+    double nextCardAt;
     readonly System.Random random = new();
     readonly Dictionary<GameObject, AudioClip> themes = new();
     AudioClip[] ambience;
     readonly Dictionary<string, AudioClip> rewardThemes = new();
     AudioClip sinking, pendingReward;
-    AudioSource current, previous, weather, wrecks;
+    AudioSource current, weather, wrecks;
+    readonly List<AudioSource> musicSources = new();
+    readonly List<float> startGains = new();
+    bool inSpecialTheme;
     int lastSound = -1;
     float fade, nextSound, nextWreck, duckUntil;
-    float previousGain;
+
 
     static AudioClip Load(string name) => Resources.Load<AudioClip>("Voyage/" + name);
 
@@ -39,8 +42,6 @@ public class MusicManager : MonoBehaviour
 
         // The serialized source remains the volume control for both sides of a fade.
         audioSource.Stop();
-        current = NewSource(true);
-        previous = NewSource(true);
         weather = NewSource(false);
         wrecks = NewSource(false);
         var settings = FindAnyObjectByType<AudioManager>(FindObjectsInactive.Include);
@@ -51,7 +52,7 @@ public class MusicManager : MonoBehaviour
             settings.sfxSources.Add(wrecks);
         }
         nextSound = Time.time + 4f;
-        Play(DesiredTrack());
+        UpdateTrack(AudioSettings.dspTime);
     }
 
     AudioSource NewSource(bool loop)
@@ -73,7 +74,7 @@ public class MusicManager : MonoBehaviour
         return bossMusic;
     }
 
-    AudioClip DesiredTrack()
+    AudioClip PortOrBossTheme()
     {
         if (playerCtrl.isInPort) return portMusic;
         if (waveManager.isBossWave && waveManager.currentWave < waveManager.waves.Count)
@@ -82,31 +83,62 @@ public class MusicManager : MonoBehaviour
             if (boss && themes.TryGetValue(boss, out var theme) && theme) return theme;
             return bossMusic;
         }
-        return pendingReward ? pendingReward : seaMusic;
-    }
-
-    void Play(AudioClip clip)
-    {
-        (current, previous) = (previous, current);
-        previousGain = fade;
-        fade = 0;
-        current.clip = clip;
-        current.volume = 0;
-        current.Play();
-        nextChangeAt = AudioSettings.dspTime + MinimumTrackSeconds;
+        return null;
     }
 
     void UpdateTrack(double now)
     {
-        if (now < nextChangeAt) return;
-        var clip = DesiredTrack();
-        if (clip == pendingReward)
+        var clip = PortOrBossTheme();
+        if (clip)
         {
-            pendingReward = null;
-            // A repeated rarity continues the loop without seeking back to zero.
-            if (clip == current.clip) nextChangeAt = now + MinimumTrackSeconds;
+            inSpecialTheme = true;
         }
-        if (clip != current.clip) Play(clip);
+        else
+        {
+            if (!inSpecialTheme && current && now < nextCardAt) return;
+            inSpecialTheme = false;
+            clip = pendingReward ? pendingReward : seaMusic;
+            if (pendingReward || !current || current.clip != clip)
+                nextCardAt = now + CardIntervalSeconds;
+            pendingReward = null;
+        }
+        if (!current || current.clip != clip) Play(clip);
+    }
+
+    void Play(AudioClip clip)
+    {
+        // Keep every audible source alive if another transition interrupts the fade.
+        AudioSource target = null;
+        for (int i = 0; i < musicSources.Count; i++)
+        {
+            var source = musicSources[i];
+            startGains[i] = Gain(i);
+            if (source.clip == clip) target = source;
+        }
+        if (!target)
+            target = musicSources.Find(source => !source.clip);
+        if (!target)
+        {
+            target = NewSource(true);
+            musicSources.Add(target);
+            startGains.Add(0f);
+        }
+        if (!target.clip)
+        {
+            target.clip = clip;
+            target.volume = 0f;
+            target.Play();
+        }
+        current = target;
+        fade = 0f;
+    }
+
+    float Gain(int index)
+    {
+        float start = startGains[index];
+        float end = musicSources[index] == current ? 1f : 0f;
+        float blend = Mathf.Sin(fade * Mathf.PI * .5f);
+        return Mathf.Sqrt(Mathf.Lerp(start * start, end, blend * blend));
     }
 
     void Update()
@@ -114,10 +146,17 @@ public class MusicManager : MonoBehaviour
         UpdateTrack(AudioSettings.dspTime);
         fade = Mathf.MoveTowards(fade, 1, Time.unscaledDeltaTime / FadeSeconds);
         float volume = audioSource.volume * (Time.time < duckUntil ? .35f : 1f);
-        float angle = fade * Mathf.PI * .5f;
-        current.volume = volume * Mathf.Sin(angle);
-        previous.volume = volume * previousGain * Mathf.Max(0f, Mathf.Cos(angle));
-        if (fade >= 1 && previous.isPlaying) previous.Stop();
+        for (int i = 0; i < musicSources.Count; i++)
+        {
+            var source = musicSources[i];
+            if (!source.clip) continue;
+            source.volume = volume * Gain(i);
+            if (fade >= 1 && source != current)
+            {
+                source.Stop();
+                source.clip = null;
+            }
+        }
 
         if (Time.timeScale == 0 || Time.time < nextSound || Time.time < duckUntil) return;
         int index;
