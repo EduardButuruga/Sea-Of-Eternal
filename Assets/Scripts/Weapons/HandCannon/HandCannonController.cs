@@ -21,6 +21,15 @@ public class CannonController : MonoBehaviour
     private Coroutine firingCoroutine;
     private bool isCriticalHit; // Variabilă pentru a stoca dacă lovitura este critică
 
+    private float pivotOffset;
+
+    private void Awake()
+    {
+        // The carriage center lies 26% across the shared cannon sprite.
+        Sprite sprite = GetComponent<SpriteRenderer>().sprite;
+        if (sprite) pivotOffset = (sprite.pivot.x - sprite.rect.width * 0.26f) / sprite.pixelsPerUnit;
+    }
+
     void Start()
     {
         if (playerStats == null)
@@ -38,24 +47,17 @@ public class CannonController : MonoBehaviour
     {
         if (playerController.isInPort) return;
 
-        // Sincronizează poziția tunului cu poziția punctului de ancorare
-        if (cannonPoint != null)
-        {
-            transform.position = cannonPoint.position;
-        }
-
         // Obține poziția cursorului în lumea jocului
         Vector3 mousePosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mousePosition.z = 0; // Asigură-te că z-ul este 0 pentru calcul corect
 
-        // Calculează direcția de la vârful tunului către cursor
-        Vector3 direction = mousePosition - cannonTip.position;
+        Vector3 anchor = cannonPoint ? cannonPoint.position : transform.position;
+        Vector3 direction = mousePosition - anchor;
 
         // Calculează unghiul pentru a roti tunul
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-        // Aplică rotația tunului, păstrând referința vârfului spre cursor
-        transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
+        transform.rotation = Quaternion.Euler(0, 0, angle);
+        AlignCarriage();
 
         // Verifică dacă jucătorul apasă butonul stâng de mouse
         if (Input.GetMouseButtonDown(0))
@@ -147,6 +149,14 @@ public class CannonController : MonoBehaviour
     public void SetCannonPoint(Transform point)
     {
         cannonPoint = point;
+        AlignCarriage();
+    }
+
+    private void AlignCarriage()
+    {
+        if (!cannonPoint) return;
+
+        transform.position = cannonPoint.position + transform.TransformVector(Vector3.right * pivotOffset);
     }
     public void OnDeath()
     {
