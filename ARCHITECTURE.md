@@ -52,7 +52,7 @@ MusicManager redă continuu StormRain.wav și StormWind.wav din `Assets/Music/Re
 
 Sursele active suprapun piesele timp de cinci secunde cu putere constantă și urmăresc volumul sursei din meniu. În port se aude portMusic. La apariția unui șef, componenta de viață de pe prefab selectează tema. Nava neagră folosește bossMusic, iar ceilalți cinci șefi au piese în `Assets/Music/Resources/Voyage`.
 
-`Assets/VoyageSounds.cs` păstrează sursele audio pe obiectul MusicManager și le conectează la glisorul de efecte. Bullet și EnemyBullet semnalează lovirea bordajului și expirarea zborului separat. Verifică dacă o ghiulea oprită în bordaj se aude fără plescăit, iar una care străpunge nava și își continuă zborul se aude și la căderea în apă. PlayerHealth semnalează dauna după verificarea invulnerabilității. Coin.Collect declanșează clinchetul doar la colectare. PlayerXp.LevelUp redă prin VoyageSounds pulsul grav din `Assets/Music/Resources/Voyage/LevelUp.wav` la deschiderea selecției de recompense. Fără VoyageSounds se folosește clipul atribuit în Inspector.
+`Assets/VoyageSounds.cs` păstrează sursele audio pe obiectul MusicManager și le conectează la glisorul de efecte. Bullet și EnemyBullet semnalează lovirea bordajului și expirarea zborului separat. Verifică dacă o ghiulea oprită în bordaj se aude fără plescăit, iar una care străpunge nava și își continuă zborul se aude și la căderea în apă. PlayerHealth semnalează dauna după verificarea invulnerabilității. Coin.Collect declanșează clinchetul doar la colectare. PlayerXp.LateUpdate redă prin VoyageSounds pulsul grav din `Assets/Music/Resources/Voyage/LevelUp.wav` o singură dată pe cadru la creșterea nivelului. Fără VoyageSounds se folosește clipul atribuit în Inspector.
 
 În același director, CardButtonBehavior folosește prin VoyageSounds clicul CardHover.wav la intrarea cursorului și foșnetul CardLift.wav la începutul animației de selecție. Reapăsarea aceleiași cărți nu repetă foșnetul. Efectul de raritate se păstrează. Cele trei efecte LevelUp, CardHover și CardLift provin din ElevenLabs.
 
@@ -112,7 +112,7 @@ La revenirea în port după victorie sau scufundare, `CopyStatsFromPermanent` el
 
 ## Experiența expediției
 
-[ExperienceCurve](Assets/Scripts/Player/ExperienceCurve.cs) calculează pragul următor cu formula `600 + 150 × n + 11 × n²`, unde `n` este nivelul curent minus 1. [PlayerXp](Assets/Scripts/Player/PlayerXp.cs) aplică multiplicatorul și elimină partea fracționară la fiecare recompensă. Raportul primește întreaga valoare astfel calculată. La trecerea de nivel se scade numai pragul atins. La revenirea în port se revine la nivelul 1 cu 0 din 600 XP.
+[ExperienceCurve](Assets/Scripts/Player/ExperienceCurve.cs) calculează pragul următor cu formula `600 + 150 × n + 11 × n²`, unde `n` este nivelul curent minus 1. [PlayerXp](Assets/Scripts/Player/PlayerXp.cs) aplică multiplicatorul și elimină partea fracționară la fiecare recompensă. Raportul primește întreaga valoare astfel calculată. Pentru fiecare prag acoperit se scade costul său și se aplică bonusurile, păstrând surplusul. La revenirea în port se revine la nivelul 1 cu 0 din 600 XP.
 
 [Simularea Edit Mode](Assets/Editor/ExperienceCurveTests.cs) citește grupurile și boșii celor 30 de valuri din SampleScene. Presupune că toți inamicii configurați sunt eliminați, fără întăriri suplimentare. Cuferele nu dau XP. Multiplicatorul este constant în fiecare scenariu.
 
@@ -122,13 +122,17 @@ La revenirea în port după victorie sau scufundare, `CopyStatsFromPermanent` el
 | 1,1 inițial | 168.866 | 8, 13, 16, 22, 24, 30 | 5.712 |
 | 1,6 | 245.792 | 9, 15, 19, 26, 28, 35 | 3.423 |
 
-Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot crește nivelul final. La schimbarea valurilor sau a recompenselor, verifică din nou ritmul înainte de actualizarea rezultatelor de referință. Simularea consumă toate pragurile acoperite de XP. În etapa 03, jocul păstrează selecția cărților și procesează un singur prag per recompensă. Etapa 04 va automatiza trecerile multiple.
+Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot crește nivelul final. La schimbarea valurilor sau a recompenselor, verifică din nou ritmul înainte de actualizarea rezultatelor de referință. Simularea consumă toate pragurile acoperite de XP. În joc, PlayerXp aplică toate nivelurile câștigate fără să deschidă selecția sau să modifice timpul. Cărțile rămân disponibile pentru integrarea cu cuferele.
+
+[LevelBonuses](Assets/Scripts/Player/LevelBonuses.cs) calculează creșterile din valorile de la plecare. Fiecare nivel adaugă 3% daune și 1% cadență tunurilor și butoaielor. Pentru butoaie se ajustează intervalul dintre lansări. Creșterea cumulată de 2% din viața maximă inițială se rotunjește la puncte întregi. Nava recuperează 5% din noul maxim, cu plafon la viața maximă. La nivelurile 5, 10, 15 și ceilalți multipli de 5, prima armă deblocată și bifată primește încă 5% daune. Prioritatea este tunul manual, tunurile laterale, apoi butoaiele. Aceste bonusuri dispar la revenirea în port.
+
+[CannonballEffects](Assets/Scripts/Weapons/Cannon/CannonballEffects.cs) emite două inele aurii, 32 de raze și 96 de scântei în jurul bordajului. [RoundShot](Assets/Scripts/Weapons/Cannon/RoundShot.shader) desenează efectul pe straturi, iar particulele se sting în cel mult 1,48 secunde de joc. Verifică dacă o recompensă ce trece mai multe praguri produce o singură explozie și un singur sunet, fără modificarea contorului de cărți. [Testele de nivel](Assets/Editor/LevelBonusesTests.cs) verifică bonusurile, pragurile și resetarea.
 
 ## Verificarea unei expediții
 
 Folosește Unity 6.7 LTS, versiunea indicată în `ProjectSettings/ProjectVersion.txt`. Proiectul folosește în continuare Input Manager. Verifică meniul principal, cărțile și ecranul de moarte în 16:9 și ultrawide. După o lovitură fatală, viața afișată trebuie să fie zero.
 
-În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. Bara de viață, experiența și butoanele laterale folosesc pergamentul clasic și `Assets/UI/ClassicIcons.png`. Panourile de statistici și îmbunătățiri folosesc același pergament și fontul Almendra, cu titluri roșii și valori verzi. Soldul păstrează rama din `Assets/UI/VoyageFrame.png`. Soldul și magazinele folosesc pictogramele din `Assets/UI/VoyageIcons.png`. Câmpul `iconCell` selectează pictograma de la stânga la dreapta, începând cu zero pentru căpitan. Verifică pulsul inimii la cel mult 40% viață, golirea barei de experiență la trecerea de nivel, numărul de monede și bara șefului.
+În SampleScene, componenta VoyageHud de pe Health bar grupează viața, nivelul, experiența, valul și regenerarea. Bara de viață, experiența și butoanele laterale folosesc pergamentul clasic și `Assets/UI/ClassicIcons.png`. Panourile de statistici și îmbunătățiri folosesc același pergament și fontul Almendra, cu titluri roșii și valori verzi. Soldul păstrează rama din `Assets/UI/VoyageFrame.png`. Soldul și magazinele folosesc pictogramele din `Assets/UI/VoyageIcons.png`. Câmpul `iconCell` selectează pictograma de la stânga la dreapta, începând cu zero pentru căpitan. Verifică pulsul inimii la cel mult 40% viață, afișarea surplusului de experiență la trecerea de nivel, numărul de monede și bara șefului.
 
 Magazinul de la steag folosește butoanele de cumpărare din `UnlockManager` și bifele originale pentru seturile de cărți. `VoyagePanels` afișează starea Owned când butonul de cumpărare este ascuns, inclusiv după încărcarea unei salvări. Verifică prețul, soldul, atelierul activat, bifa și redeschiderea magazinului. Fiecare câmp `Stat.emoji` selectează una dintre cele 20 de pictograme din `Assets/UI/UpgradeEmoji.png`. Atelierul citește pictograma din același rând prin `Upgrade.row`. Verifică potrivirea simbolurilor și a valorilor din statistici cu cele din atelier după cumpărare.
 
@@ -142,7 +146,7 @@ La lovitura fatală, `PlayerHealth.Die` resetează valurile și oprește control
 
 Butonul din `RespawnUI` apelează `PlayerHealth.Respawn` prin evenimentul configurat în scenă și reactivează nava originală în port. Regenerarea pornește o singură dată în `PlayerHealth.Start`. După două reveniri în port, cu regenerarea setată la 1 și viața sub maxim, verifică dacă jucătorul recuperează în continuare un punct pe secundă.
 
-Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și alege o carte. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
+Pentru schimbări care ating mai multe sisteme, pornește din port, intră în luptă, verifică deplasarea și tragerea, câștigă experiență și verifică nivelul nou fără oprirea luptei. Verifică trecerea dintre valuri și apariția unui boss. După moarte, începe o nouă expediție și verifică resetarea bonusurilor temporare, păstrarea deblocărilor și absența inamicilor rămași din jocul anterior.
 
 ### Butoaie explozive
 
@@ -152,10 +156,10 @@ Pentru schimbări care ating mai multe sisteme, pornește din port, intră în l
 ### Verificarea cărților
 
 - `VoyageScreens` folosește pergamentul și fontul Almendra din bara de viață pentru selecția cărților și pentru rezumatul comun din RespawnUI și VictoryUI. La victorie apare trofeul din `Assets/UI/VoyageTrophy.png`, iar la scufundare craniul din `Assets/UI/Treasure.png`. Verifică numărul de schimbări rămase, dezactivarea butonului Reroll la zero, confirmarea disponibilă doar după selecție și revenirea în port prin Respawn.
-- În pauza de la level up, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
+- La deschiderea explicită a selecției de recompense, `CardButtonBehavior` animă cărțile folosind timpul real. Verifică tremurul discret, mărirea la hover și strălucirea aurie la click. Cartea aleasă se mărește, celelalte se micșorează, iar reroll resetează selecția. Doar confirmarea aplică efectul.
 - Cu cel puțin două arme deblocate și bifate, verifică o opțiune generală și una de armă în fiecare ofertă de cel puțin două cărți, dacă ambele categorii sunt disponibile. Ship Destroyer necesită șansă de lovitură critică pozitivă pentru tunurile laterale.
 
-- În prima expediție, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
+- În testul separat al selecției de cărți, tunul manual bifat și deblocat trebuie să primească oferte fără comutarea bifei. Verifică trei nume diferite la fiecare selecție, inclusiv după reroll. Armele nebifate sau blocate nu trebuie să primească oferte.
 - Verifică bonusul de bază OneManArmy înainte de multiplicatori. În ordinea rarității, valorile sunt 6, 12, 18 și 24. FASTERRR adaugă lovituri pe secundă. Confirmările repetate nu trebuie să aplice aceeași alegere de două ori.
 - Huge Cannons adaugă 0,15, 0,30, 0,45 sau 0,60 la multiplicator, iar Hell Cannons adaugă 1,20. Painful Tastes acordă 50 de armură pentru 20 HP. După atingerea pragului de 1.000 de noroc, cărțile care adaugă noroc trebuie să dispară din oferte. Heavy Balls apare doar dacă tunul manual are o șansă de lovitură critică mai mare decât zero.
 - Black Magic scade viteza și viața maximă cu câte 40. Penalizările cărților păstrează cel puțin 1 HP și viteza 3. Timpul de reîncărcare al butoaielor nu coboară sub 0,5 secunde.

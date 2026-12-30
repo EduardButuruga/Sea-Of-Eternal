@@ -8,11 +8,12 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[12];
+    private readonly Material[] materials = new Material[15];
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
     private ParticleSystem driftwood, churn, blood, spray;
     private ParticleSystem playerSmoke, playerFlash, playerFragments;
+    private ParticleSystem levelRing, levelStars, levelRays;
     private Unity.Mathematics.Random random;
 
     private void Awake()
@@ -91,7 +92,7 @@ public sealed class CannonballEffects : MonoBehaviour
             new[] { new GradientAlphaKey(1,0), new GradientAlphaKey(.86f,.36f), new GradientAlphaKey(0,1) });
         fade.color = gradient;
         var renderer = item.GetComponent<ParticleSystemRenderer>();
-        if (kind == 7)
+        if (kind == 7 || kind == 14)
         {
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.velocityScale = .092f;
@@ -102,6 +103,37 @@ public sealed class CannonballEffects : MonoBehaviour
         renderer.sortingOrder = order;
         system.Play();
         return system;
+    }
+
+    public void LevelBurst(SpriteRenderer hull)
+    {
+        if (!levelRing)
+        {
+            int layer = hull.sortingLayerID;
+            int order = hull.sortingOrder;
+            levelRing = Emitter("Golden Ripple", 12, order - 1, 0, true, layer);
+            levelStars = Emitter("Golden Sparks", 13, order + 6, 0, false, layer);
+            levelRays = Emitter("Golden Rays", 14, order - 1, 0, false, layer);
+            var drag = levelStars.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.drag = 2.8f;
+        }
+
+        Vector2 center = hull.bounds.center;
+        Emit(levelRing, center, Vector2.zero, 8.6f, .72f, 1);
+        Emit(levelRing, center, Vector2.zero, 5.7f, .43f, .86f);
+        for (int i = 0; i < 96; i++)
+        {
+            float angle = (i + random.NextFloat()) * (2 * Mathf.PI / 96);
+            Vector2 direction = new(Mathf.Cos(angle), Mathf.Sin(angle));
+            if (i % 3 == 0)
+                Emit(levelRays, center + direction * .55f, direction * random.NextFloat(6, 14),
+                    random.NextFloat(.09f, .23f), random.NextFloat(.19f, .39f), 1);
+            float size = i % 4 == 0 ? random.NextFloat(.35f, .64f) : random.NextFloat(.11f, .28f);
+            Emit(levelStars, center + direction * random.NextFloat(.52f, 1.15f),
+                direction * random.NextFloat(4, 11) + Vector2.up * 1.3f,
+                size, random.NextFloat(.55f, 1.48f), 1);
+        }
     }
 
     public void RenderShot(SpriteRenderer shot, bool critical)

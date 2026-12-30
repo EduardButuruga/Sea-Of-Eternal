@@ -84,6 +84,25 @@ Shader "Sea/RoundShot"
                         (n > .36 ? float3(.48,.86,.92) : float3(.16,.51,.63));
                     return half4(foam,i.color.a*band*(.32+.68*n));
                 }
+                if (_Kind > 11.5)
+                {
+                    float3 gold = float3(1,.71,.025);
+                    float3 light = float3(1,1,.62);
+                    if (_Kind < 12.5)
+                    {
+                        float radius = length((floor(p*80)+.5)/80);
+                        float edge = abs(radius-.82);
+                        float rim = 1-smoothstep(.008,.025,edge);
+                        float halo = .6*(1-smoothstep(0,.15,edge));
+                        float glow = .52*(1-smoothstep(.16,.85,radius));
+                        return half4(lerp(gold,light,rim),i.color.a*saturate(rim+halo+glow));
+                    }
+                    float2 cell = abs(floor(p*8)+.5)/8;
+                    float core = _Kind > 13.5 ? length(p) : sqrt(cell.x)+sqrt(cell.y);
+                    float star = 1-smoothstep(.98,1.12,core);
+                    float shine = 1-smoothstep(.46,.93,core);
+                    return half4(lerp(gold,light,shine),i.color.a*max(star,.5*(1-saturate(r))));
+                }
                 if (_Kind > 10.5)
                 {
                     float2 pixel = floor(p*3)+.5;
