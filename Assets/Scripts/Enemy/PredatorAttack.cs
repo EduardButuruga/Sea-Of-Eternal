@@ -28,18 +28,17 @@ internal sealed class PredatorAttack
         water = target.GetComponent<WaterContact>();
         ship = target.GetComponent<ShipMotion>();
         dealer.UsesBite = true;
-        bool boss = animal.Length > 5;
         (gather, reach, surge, recovery, strength) = animal.Kind switch
         {
             PredatorMotion.Species.Piranha => (.12f,.53f,5.1f,.58f,.39f),
             PredatorMotion.Species.Orca => (.42f,1.58f,5.7f,1.65f,1.18f),
             _ => (.27f,1.32f,6.6f,1.08f,.75f)
         };
-        if (boss)
+        if (animal.IsBoss)
         {
-            gather *= 1.25f;
+            gather = Mathf.Max(.42f,gather*1.25f);
             reach *= 1.45f;
-            recovery *= 1.35f;
+            recovery = Mathf.Max(1.46f,recovery*1.35f);
             strength = 1.42f;
         }
         mouth = animal.Length*.47f;
@@ -130,6 +129,12 @@ internal sealed class PredatorAttack
             Vector2 arc = Quaternion.Euler(0,0,bank)*heading;
             Vector2 away = arc*(2.15f*bend*bend) - heading*.32f + Vector2.Perpendicular(heading)*bend*.46f;
             drive = 0;
+            if (animal.IsBoss)
+            {
+                // A full pivot would sweep a giant tail through the hull.
+                bank = 13*bend;
+                away = (-heading*2.7f + Vector2.Perpendicular(heading)*turn*.46f)*bend*bend;
+            }
             position += away*(dt*separation/recovery);
             arch = -bend*bend;
             twist = bend;

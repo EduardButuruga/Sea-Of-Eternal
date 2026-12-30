@@ -4994,7 +4994,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -73.28, y: -22.36, z: 0}
-  m_LocalScale: {x: 14.830703, y: 14.830703, z: 14.830703}
+  m_LocalScale: {x: 18.5, y: 18.5, z: 18.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7661116232625683609}
@@ -5160,14 +5160,16 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: -0.18333334, y: 0.25}
-      - {x: -0.26666668, y: 0.20000002}
-      - {x: -0.26666668, y: -0.083333336}
-      - {x: -0.23333335, y: -0.116666675}
-      - {x: 0.25, y: -0.116666675}
-      - {x: 0.26666668, y: -0.050000004}
-      - {x: 0.26666668, y: 0.083333336}
-      - {x: 0.050000004, y: 0.25}
+    - - {x: -0.26, y: 0.072}
+      - {x: -0.16, y: 0.037}
+      - {x: -0.08, y: 0.097}
+      - {x: 0.1, y: 0.113}
+      - {x: 0.23, y: 0.054}
+      - {x: 0.261, y: -0.066}
+      - {x: 0.11, y: -0.098}
+      - {x: -0.046, y: -0.104}
+      - {x: -0.16, y: -0.04}
+      - {x: -0.25, y: -0.084}
   m_UseDelaunayMesh: 0
 --- !u!114 &274781009673050978
 MonoBehaviour:
@@ -5284,8 +5286,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f692467246e44638a734ae2295490ebe, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  boss: 1
   species: 1
-  atlas: {fileID: 2800000, guid: 66275d3ea14448bda20f5f34ebf5e0a0, type: 3}
+  atlas: {fileID: 2800000, guid: e00ffb45af854df4b6be492223039066, type: 3}
   skinShader: {fileID: 4800000, guid: 0c875e7ecf3b4054986afdd6a1742b65, type: 3}
   foamShader: {fileID: 4800000, guid: 438f651a59ad4e7583eacbbef28ed5ce, type: 3}
   oldFoam: {fileID: 1020576299347667302}

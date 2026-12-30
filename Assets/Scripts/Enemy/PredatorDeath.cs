@@ -32,6 +32,14 @@ public sealed class PredatorDeath : MonoBehaviour
             PredatorMotion.Species.Shark => (2.38f,43f, 2.54f, 14f),
             _ => (3.45f,18f, 1.32f, 8f)
         };
+        if (pose.GetVector("_Jaw").w > 0)
+        {
+            // Keep the heavy body in the water during its final roll.
+            turn *= .42f;
+            rate *= .68f;
+            duration += .9f;
+            scale = Mathf.Min(2.42f,Mathf.Sqrt(stroke.w)*.64f);
+        }
         turn *= wound.y > 0 ? -1 : 1;
         recoil = (Vector3)incoming * (.32f/scale) + transform.right * (.21f*scale);
         var sea = CannonballEffects.Current;

@@ -6,6 +6,8 @@ public sealed class PredatorMotion : MonoBehaviour
 {
     internal enum Species { Shark, Piranha, Orca }
     internal Species Kind => species;
+    [SerializeField] private bool boss;
+    internal bool IsBoss => boss;
     internal float Length => length;
     internal Vector4 BitePose { get; set; }
     [SerializeField] private Species species;
@@ -32,7 +34,7 @@ public sealed class PredatorMotion : MonoBehaviour
         if (!grid)
         {
             grid = BuildBody();
-            skin = new Material(skinShader) { mainTexture = atlas };
+            skin = new Material(skinShader);
             foam = new Material(foamShader);
         }
         users++;
@@ -53,6 +55,19 @@ public sealed class PredatorMotion : MonoBehaviour
             Species.Piranha => (new Vector4(260,426,700,372),.54f),
             _ => (new Vector4(2,799,1248,453),3.12f)
         };
+        // Each renderer owns its atlas binding, even when both ranks swim together.
+        settings.SetTexture("_MainTex",atlas);
+        if (boss)
+        {
+            Vector4 jaw;
+            (rect, jaw) = species switch
+            {
+                Species.Shark => (new Vector4(0,0,1254,412),new Vector4(.867f,.36f,.56f,1)),
+                Species.Piranha => (new Vector4(274,413,663,361),new Vector4(.833f,.38f,.62f,1)),
+                _ => (new Vector4(0,775,1254,479),new Vector4(.879f,.39f,.66f,1))
+            };
+            settings.SetVector("_Jaw",jaw);
+        }
         length = size * Mathf.Abs(transform.lossyScale.x);
         model.transform.localScale = Vector3.one * size;
         settings.SetVector("_Region",new Vector4(rect.x,atlas.height-rect.y-rect.w,rect.z,rect.w)/atlas.width);
@@ -101,7 +116,7 @@ public sealed class PredatorMotion : MonoBehaviour
     private void Pose()
     {
         float rate = species == Species.Piranha ? 15 : species == Species.Orca ? 4.1f : 7.3f;
-        if (length > 5) rate *= .62f;
+        if (boss) rate *= .62f;
         settings.SetVector("_Stroke",new Vector4(phase+Time.time*rate,source.flipY?-1:1,(int)species,length));
         settings.SetVector("_Bite",BitePose);
         settings.SetColor("_Tint",source.color);

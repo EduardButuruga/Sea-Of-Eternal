@@ -14,7 +14,7 @@ Shader "Sea/Predator"
             #include "UnityCG.cginc"
             #include "SeaNoise.cginc"
             sampler2D _MainTex;
-            float4 _Region, _Stroke, _Tint, _Bite, _Death;
+            float4 _Region, _Stroke, _Tint, _Bite, _Death, _Jaw;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -50,17 +50,19 @@ Shader "Sea/Predator"
                 p.z -= .04*saturate(1-10*h*h)*sin(UNITY_PI*u);
                 // Rotate each jaw around the corner of the mouth, leaving the gills fixed.
                 float fish = step(.5,_Stroke.z)-orca;
-                float hinge = .84-.055*fish-.035*orca;
-                float seam = .48-.087*fish+.013*orca;
+                float hinge = lerp(.84-.055*fish-.035*orca,_Jaw.x,_Jaw.w);
+                float seam = lerp(.48-.087*fish+.013*orca,_Jaw.y,_Jaw.w);
                 float lower = 1-smoothstep(seam-.045,seam+.02,v.texcoord.y);
-                float gape = _Bite.x*(.52+.22*fish+.14*orca)-.08+.036*sin(t*.71);
+                float gape = _Bite.x*lerp(.52+.22*fish+.14*orca,_Jaw.z,_Jaw.w)-.08+.036*sin(t*.71);
                 float rotation = lerp(.22,-.86,lower)*gape*smoothstep(hinge-.025,hinge+.062,u);
                 float2 pivot = float2(hinge-.5,(seam-.5)*_Region.w/_Region.z);
                 float sn = sin(rotation), cs = cos(rotation);
                 p.xy = pivot + mul(float2x2(cs,-sn,sn,cs),p.xy-pivot);
                 p.y += .038*_Bite.z*(u-.5);
                 p.y = flip*(p.y+.009*sin(t*.47+u*3));
-                p.y += .043*_Bite.y*(.18+.82*u);
+                // Keep the much larger jaw on the waterline as the back rises.
+                p.y += .043*_Bite.y*(.18+.82*u)*(1-_Jaw.w*smoothstep(.57,.94,u));
+                p.y -= flip*pivot.y*_Jaw.w*smoothstep(.3,.93,u);
                 // Keep a rounded silhouette as the flank rolls through edge-on.
                 float bank = _Death.x*(.91+.09*u);
                 float width = length(float2(cos(bank),.52*sin(bank)));
