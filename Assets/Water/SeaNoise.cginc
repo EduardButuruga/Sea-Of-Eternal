@@ -1,3 +1,6 @@
+// Rain, wind, swell and sunlight from SeaAtmosphere.
+float4 _Weather;
+
 // Shared by whitecaps, wind streaks and the camera vignette.
 float seaGust(float t)
 {

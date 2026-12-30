@@ -39,13 +39,14 @@ Shader "Sea/Swells"
                 float h = dot(sin(phase),float3(.5,.31,.19));
                 float slope = dot(cos(phase),float3(.34,.32,.34)) + .66*(chop-.5) + .38*(ripple-.5);
                 float3 sea = lerp(float3(.007,.043,.071),float3(.026,.192,.222),
-                                  saturate(.12+.46*depth+.28*h+.24*slope));
+                                  saturate(.12+.46*depth+(.28*h+.24*slope)*lerp(.26,1,_Weather.z)));
                 float glint = pow(saturate(.6+.4*slope),15);
                 float gust = seaGust(t);
                 float foam = smoothstep(.70-.12*gust,.88,h+.32*(chop-.5)+.23*(ripple-.5))
                            * (1-smoothstep(.04,.46,abs(slope+.15)));
                 sea += float3(.15,.31,.33)*glint*(.24+.76*ripple);
-                sea += float3(.43,.62,.68)*foam*(.32+.94*ripple);
+                sea += float3(.43,.62,.68)*foam*(.32+.94*ripple)*_Weather.z*_Weather.z;
+                sea += float3(.38,.28,.11)*glint*_Weather.w;
                 sea += float3(.46,.69,1)*seaLightning(t)*(.08+.76*glint+.38*foam);
                 float shore = coastField(p);
                 sea += saturate(shore*2)*float3(.012,.13,.115);

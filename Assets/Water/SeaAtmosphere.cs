@@ -16,8 +16,27 @@ public sealed class SeaAtmosphere : MonoBehaviour
 
     private Camera view;
     private Material original, water, mist;
-    private readonly System.Random storm = new();
-    private float nextStrike, thunderTime;
+    private readonly System.Random weatherRandom = new();
+    private enum Sky { Clear, Breeze, Showers, Storm, Rain, Fog }
+    // Rain, wind, swell and sunlight, in the same order as _Weather in SeaNoise.
+    private static readonly Vector4[] conditions =
+    {
+        new(0, 0, .08f, 1),
+        new(0, .56f, .43f, .68f),
+        new(.38f, .68f, .57f, .28f),
+        new(1, 1, 1, 0),
+        new(.65f, .36f, .53f, .12f),
+        new(0, .09f, .2f, .04f)
+    };
+    private static Vector4 current = conditions[0];
+    public static float Rain => current.x;
+    public static float Wind => current.y;
+    public static float Swell => current.z;
+    private Sky sky;
+    private int direction;
+    private Vector4 previous;
+    private float changedAt, changeAt, thunderTime;
+    private const float Transition = 6f;
 
     private void OnEnable()
     {
@@ -31,23 +50,48 @@ public sealed class SeaAtmosphere : MonoBehaviour
         }
         if (mistShader && mistShader.isSupported)
             mist = new Material(mistShader);
-        ScheduleStrike(Time.time + 4f + 7f * (float)storm.NextDouble());
+        current = conditions[0];
+        BeginWeather(Sky.Clear);
+        ApplyWeather();
     }
 
-    private void ScheduleStrike(float time)
+    private void BeginWeather(Sky next)
     {
-        nextStrike = time;
-        thunderTime = time + .7f + .6f * (float)storm.NextDouble();
-        if (mist) mist.SetFloat("_StrikeTime", time);
-        if (water) water.SetFloat("_StrikeTime", time);
+        previous = current;
+        sky = next;
+        if (sky == Sky.Clear) direction = weatherRandom.Next(2) == 0 ? 1 : -1;
+        changedAt = Time.time;
+        changeAt = changedAt + 12f + 6f * (float)weatherRandom.NextDouble();
+        float strike = sky == Sky.Storm
+            ? changedAt + Transition + 3f * (float)weatherRandom.NextDouble()
+            : -1f;
+        thunderTime = sky == Sky.Storm
+            ? strike + .7f + .6f * (float)weatherRandom.NextDouble()
+            : float.PositiveInfinity;
+        if (mist) mist.SetFloat("_StrikeTime", strike);
+        if (water) water.SetFloat("_StrikeTime", strike);
+    }
+
+    private void ApplyWeather()
+    {
+        if (mist) mist.SetVector("_Weather", current);
+        if (water) water.SetVector("_Weather", current);
+        if (sand) sand.SetVector("_Weather", current);
     }
 
     private void Update()
     {
-        if (!mist || Time.timeScale == 0 || Time.time < thunderTime) return;
-
-        VoyageSounds.Current?.Thunder();
-        ScheduleStrike(nextStrike + 11f + 14f * (float)storm.NextDouble());
+        if (Time.timeScale == 0) return;
+        if (Time.time >= changeAt)
+            BeginWeather((Sky)(((int)sky + direction + conditions.Length) % conditions.Length));
+        float blend = Mathf.SmoothStep(0, 1, (Time.time - changedAt) / Transition);
+        current = Vector4.Lerp(previous, conditions[(int)sky], blend);
+        ApplyWeather();
+        if (Time.time >= thunderTime)
+        {
+            if (mist) VoyageSounds.Current?.Thunder();
+            thunderTime = float.PositiveInfinity;
+        }
     }
 
     private void BakeCoast()
@@ -105,6 +149,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
 
     private void OnDisable()
     {
+        current = conditions[0];
         if (sea && water && sea.sharedMaterial == water)
             sea.sharedMaterial = original;
         if (sand)

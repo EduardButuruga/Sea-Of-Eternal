@@ -67,12 +67,15 @@ Shader "Hidden/Sea/Mist"
                 cold = lerp(cold,scene.rgb,.65*light);
                 float3 mist = lerp(float3(.038,.065,.09),float3(.16,.214,.245),density);
                 cold = lerp(cold,mist,fog*(1-.45*light));
+                float3 sunny = scene.rgb*float3(1.19,1.08,.84);
+                sunny += float3(.064,.042,.009)*saturate(.6+uv.y-.45*uv.x);
+                cold = lerp(cold,sunny,_Weather.w);
                 float spray = windSpray(p,t,5.4) + windSpray(p*1.55+17,t,6.1);
-                cold += float3(.46,.64,.72)*spray*(.13+.34*gust)*(.6+.4*edge);
+                cold += float3(.46,.64,.72)*spray*(.13+.34*gust)*(.6+.4*edge)*_Weather.y;
                 float flash = seaLightning(t);
                 float rain = rainLayer(p,t,13) + .58*rainLayer(p*1.6+23,t,16);
-                cold += float3(.44,.62,.8)*rain*(.19+.23*gust+.32*flash);
-                cold *= 1-edge*(.58+.16*gust);
+                cold += float3(.44,.62,.8)*rain*(.19+.23*gust+.32*flash)*_Weather.x;
+                cold *= 1-edge*lerp(.58+.16*gust*_Weather.y,.18,_Weather.w);
                 if (flash > 0)
                 {
                     // Distant lightning lights one bank of clouds, leaving the ship readable.

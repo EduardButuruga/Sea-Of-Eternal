@@ -20,6 +20,7 @@ public class MusicManager : MonoBehaviour
     AudioClip sinking, pendingReward;
     AudioSource current, weather, wrecks;
     AudioSource rain, wind;
+    float weatherGain = 1f;
     readonly List<AudioSource> musicSources = new();
     readonly List<float> startGains = new();
     bool inSpecialTheme;
@@ -174,9 +175,10 @@ public class MusicManager : MonoBehaviour
         // Follow the effects slider while preserving the balance between layers.
         float stormGain = Time.timeScale == 0 ? 0 : weather.volume;
         if (waveManager.isBossWave || Time.time < duckUntil) stormGain *= .55f;
-        float step = weather.volume == 0 ? 1f : Time.unscaledDeltaTime * .8f;
-        rain.volume = Mathf.MoveTowards(rain.volume, stormGain * .46f, step);
-        wind.volume = Mathf.MoveTowards(wind.volume, stormGain * .25f, step);
+        float step = weather.volume == 0 ? 1f : Time.unscaledDeltaTime * 2f;
+        weatherGain = Mathf.MoveTowards(weatherGain, stormGain, step);
+        rain.volume = weatherGain * .38f * SeaAtmosphere.Rain;
+        wind.volume = weatherGain * .29f * SeaAtmosphere.Wind;
 
         if (Time.timeScale == 0 || Time.time < nextSound || Time.time < duckUntil) return;
         int index;
@@ -184,7 +186,8 @@ public class MusicManager : MonoBehaviour
         lastSound = index;
         weather.pitch = .94f + (float)random.NextDouble() * .12f;
         weather.panStereo = (float)random.NextDouble() - .5f;
-        weather.PlayOneShot(ambience[index], waveManager.isBossWave ? .065f : .12f);
+        float intensity = index == 2 ? 1f - SeaAtmosphere.Rain : .3f + .7f * SeaAtmosphere.Swell;
+        weather.PlayOneShot(ambience[index], intensity * (waveManager.isBossWave ? .065f : .12f));
         nextSound = Time.time + random.Next(10, 21);
     }
 

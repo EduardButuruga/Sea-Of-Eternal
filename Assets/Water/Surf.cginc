@@ -60,5 +60,5 @@ float3 breakingSurf(float3 base, float2 p, float shore, float t)
     base = lerp(base,float3(.044,.21,.206),flood*smoothstep(.51,.68,shore)*.62);
     float foam = lip*(.42+.44*impact)*(.34+.87*bubbles)
                + froth*lace*(.46+.47*impact) + breaker*(.18+.59*lace);
-    return lerp(base,float3(.77,.94,.96),saturate(foam));
+    return lerp(base,float3(.77,.94,.96),saturate(foam)*lerp(.36,1,_Weather.z));
 }

@@ -104,8 +104,9 @@ public sealed class ShipMotion : MonoBehaviour
         float cross = .96f*center.x - 2.1f*center.y + 2.22f*t;
         float height = .065f*Mathf.Sin(phase) + .023f*Mathf.Sin(cross);
         float slope = 1.86f*Mathf.Cos(phase) + .65f*Mathf.Cos(cross);
-        heave = Mathf.SmoothDamp(heave, height, ref liftVelocity, .28f);
-        roll = Mathf.SmoothDamp(roll, slope, ref rollVelocity, .4f);
+        float swell = Mathf.Lerp(.25f, 1f, SeaAtmosphere.Swell);
+        heave = Mathf.SmoothDamp(heave, height*swell, ref liftVelocity, .28f);
+        roll = Mathf.SmoothDamp(roll, slope*swell, ref rollVelocity, .4f);
         float decay = Mathf.Exp(-8*Time.deltaTime);
         biteRoll *= decay;
         biteLift *= decay;
@@ -115,7 +116,7 @@ public sealed class ShipMotion : MonoBehaviour
         rig.localPosition = pivot - rotation*pivot + Vector3.up*(heave + deckOffset*fleetScale - biteLift);
 
         float gust = .62f*Mathf.Sin(t*2.35f) + .38f*Mathf.Sin(t*3.71f + center.y*.18f);
-        pressure = Mathf.SmoothDamp(pressure, gust, ref gustVelocity, .19f);
+        pressure = Mathf.SmoothDamp(pressure, gust*SeaAtmosphere.Wind, ref gustVelocity, .19f);
         canvas.SetFloat("_Pressure", pressure);
         if (!cannon) return;
         visualCannon.enabled = ship.enabled && !cannonHidden && cannon.enabled && cannon.gameObject.activeInHierarchy;

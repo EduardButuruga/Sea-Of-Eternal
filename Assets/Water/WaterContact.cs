@@ -151,7 +151,7 @@ public sealed class WaterContact : MonoBehaviour
                 // Match the primary wave in Swells.shader, even while the ship is moored.
                 float phase = ShipMotion.WavePhase(p,t);
                 float crest = Mathf.SmoothStep(0, 1, (Mathf.Sin(phase) - .42f) / .58f);
-                float impact = Mathf.Clamp01(crest * .85f + bow);
+                float impact = Mathf.Clamp01(crest * .85f * SeaAtmosphere.Swell + bow);
                 float count = (16 + 181*impact) * span * dt;
                 int samples = Mathf.FloorToInt(count + random.NextFloat());
                 for (int j = 0; j < samples; j++)
