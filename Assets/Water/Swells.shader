@@ -28,8 +28,8 @@ Shader "Sea/Swells"
                 float2 p = seaPixel(i.world);
                 float depth = seaNoise(p*.16 + t*.035);
                 float bend = seaNoise(p*float2(.58,.85) - t*.15);
-                float chop = seaNoise(p*float2(1.7,4.2) - float2(.36,.88)*t);
-                float ripple = seaNoise(p*float2(2.8,12) + float2(.48,-1.35)*t);
+                float chop = seaChop(p,t);
+                float ripple = seaRipple(p,t);
                 // Crossing swells with shorter, steeper wind waves.
                 float3 phase = float3(dot(p,float2(.62,1.19)),dot(p,float2(-.96,2.1)),
                                       dot(p,float2(1.25,4.4))) - t*float3(1.65,2.22,3.1);

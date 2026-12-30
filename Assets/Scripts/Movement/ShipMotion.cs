@@ -118,6 +118,7 @@ public sealed class ShipMotion : MonoBehaviour
         float gust = .62f*Mathf.Sin(t*2.35f) + .38f*Mathf.Sin(t*3.71f + center.y*.18f);
         pressure = Mathf.SmoothDamp(pressure, gust*SeaAtmosphere.Wind, ref gustVelocity, .19f);
         canvas.SetFloat("_Pressure", pressure);
+        canvas.SetFloat("_Swell", SeaAtmosphere.Swell);
         if (!cannon) return;
         visualCannon.enabled = ship.enabled && !cannonHidden && cannon.enabled && cannon.gameObject.activeInHierarchy;
         visualCannon.sprite = cannon.sprite;

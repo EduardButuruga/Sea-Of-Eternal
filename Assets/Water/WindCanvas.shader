@@ -5,26 +5,59 @@ Shader "Sea/WindCanvas"
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "DisableBatching"="True" }
         Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
-        // Draw the two pools of light before the hull, using the same rig and lamp anchors.
+        CGINCLUDE
+        #include "UnityCG.cginc"
+        #include "SeaNoise.cginc"
+        sampler2D _MainTex;
+        float4 _Size, _Tint, _LampsUV, _Sinking, _Region, _MainTex_TexelSize;
+        float _Mirror, _Fleet, _Livery;
+
+        half4 shipColor(float2 uv)
+        {
+            half4 color = tex2D(_MainTex,uv);
+            if (_Fleet > .5)
+            {
+                color.a = smoothstep(.31,.82,color.a);
+                float navy = smoothstep(.001,.019,color.b-color.r);
+                float gold = smoothstep(.18,.65,color.r)*saturate((color.r-color.b)*3);
+                if (_Livery > 1.5)
+                {
+                    color.rgb = lerp(color.rgb, color.b*float3(2.45,.24,.14), navy);
+                    color.rgb += float3(.65,.085,.005)*gold;
+                }
+                else if (_Livery > .5)
+                {
+                    float value = dot(color.rgb,float3(.31,.55,.14));
+                    color.rgb = value*float3(.45,1.56,1.36) + float3(.04,.9,.65)*gold;
+                    color.rgb += navy*float3(.004,.064,.04);
+                }
+                else color.rgb *= float3(1.13,1.17,1.22);
+            }
+            return color * _Tint;
+        }
+        ENDCG
+
+        // Composite the reflected ship and additive lamp trails before the hull.
         Pass
         {
-            Blend One One
+            Blend One OneMinusSrcAlpha
             ColorMask RGB
+            // A ship already drawn closer to the water must occlude later reflections.
+            Stencil { Ref 128 ReadMask 128 Comp NotEqual }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
-            #include "UnityCG.cginc"
-            #include "SeaNoise.cginc"
             sampler2D _SeaCoastMask, _PierMask;
-            float4 _SeaCoastMap, _PierMap, _LampsUV, _Size, _Sinking, _Tint;
-            float _Mirror;
+            float4 _SeaCoastMap, _PierMap;
+            float _Swell;
             struct Reflection
             {
                 float4 position : SV_POSITION;
                 float2 world : TEXCOORD0;
                 float4 lamps : TEXCOORD1;
                 float scale : TEXCOORD2;
+                float2 hull : TEXCOORD3;
             };
 
             float2 lampPosition(float2 uv)
@@ -40,9 +73,20 @@ Shader "Sea/WindCanvas"
                 float2 b = lampPosition(_LampsUV.zw);
                 o.lamps = float4(a,b);
                 o.scale = length(unity_ObjectToWorld._m00_m10);
-                float2 lo = min(a,b)-float2(.75,2.25)*o.scale;
-                float2 hi = max(a,b)+float2(.75,0)*o.scale;
-                o.world = lerp(lo,hi,v.texcoord*step(.001,_VoyageSky.x)*(1-step(.334,_Sinking.x)));
+                float2 center = unity_ObjectToWorld._m03_m13;
+                float2 lo = center-float2(.66*_Size.x,1.23*_Size.y)*o.scale;
+                float2 hi = center+float2(.66*_Size.x,-.4*_Size.y)*o.scale;
+                if (_VoyageSky.x > 0)
+                {
+                    lo = min(lo,min(a,b)-float2(.75,2.25)*o.scale);
+                    hi = max(hi,max(a,b)+float2(.75,0)*o.scale);
+                }
+                o.world = lerp(lo,hi,v.texcoord*(1-step(.6,_Sinking.x)));
+                // Mirror across a horizontal waterline so a rolling deck tilts the other way.
+                float waterline = center.y-.465*_Size.y*o.scale;
+                float2 reflected = float2(o.world.x,waterline+(waterline-o.world.y)/.68);
+                float2 local = mul((float2x2)unity_WorldToObject,reflected-center);
+                o.hull = .5+local/_Size.xy;
                 o.position = UnityWorldToClipPos(float3(o.world,unity_ObjectToWorld._m23));
                 return o;
             }
@@ -56,33 +100,46 @@ Shader "Sea/WindCanvas"
                 if (all(pier > 0) && all(pier < 1))
                     wet *= 1-tex2Dlod(_PierMask,float4(pier,0,0)).a;
                 float t = _Time.y;
-                float warp = seaNoise(p*float2(1.7,4.2)-float2(.36,.88)*t)-.5;
-                float ripple = seaNoise(p*float2(2.8,12)+float2(.48,-1.35)*t);
+                float warp = seaChop(p,t)-.5;
+                float ripple = seaRipple(p,t);
+                // The same chop and ripples as Swells. Distortion grows away from the keel.
+                float height = saturate(i.hull.y);
+                float amplitude = (.014+.17*_Swell)*(.3+.7*height);
+                float2 uv = i.hull + amplitude*float2(1.46*warp+ripple-.5,.54*(ripple-.5)-.38*warp);
+                float inside = all(uv>=0) && all(uv<=1) ? 1 : 0;
+                uv = saturate(uv);
+                if (_Fleet > .5)
+                {
+                    uv.x = .5+(uv.x-.5)*_Mirror;
+                    uv = (_Region.xy+clamp(uv*_Region.zw,.5,_Region.zw-.5))*_MainTex_TexelSize.xy;
+                }
+                half4 hull = shipColor(uv);
+                float visibility = (1-smoothstep(.57,1,height))*(.55-.24*height);
+                float breaks = smoothstep(.16,.76,ripple+.25*warp);
+                float opacity = hull.a*inside*wet*visibility*(1-.64*_Swell*breaks)
+                              * (1-smoothstep(0,.6,_Sinking.x));
+                float3 reflected = hull.rgb*float3(.65,.77,.86)+float3(.004,.023,.042);
                 float2 depth = (i.lamps.yw-p.y)/i.scale;
-                float2 x = (p.x-i.lamps.xz)/i.scale + warp*(.16+.2*depth);
+                float2 x = (p.x-i.lamps.xz)/i.scale + warp*(.16+.2*depth)*(.4+_Swell);
                 float2 width = .09+.115*saturate(depth);
                 float2 trail = exp2(-x*x/(width*width)-1.48*depth);
                 trail *= smoothstep(.06,.32,depth)*(1-smoothstep(1.45,2.25,depth));
                 float sparkle = .1+1.65*smoothstep(.29,.82,ripple+.28*warp);
                 float fade = _VoyageSky.x*(1-saturate(_Sinking.x*3))*_Tint.a;
-                return half4(float3(1,.47,.085)*(trail.x+trail.y)*sparkle*wet*fade,0);
+                float3 lamps = float3(1,.47,.085)*(trail.x+trail.y)*sparkle*wet*fade;
+                return half4(reflected*opacity+lamps,opacity);
             }
             ENDCG
         }
         Pass
         {
+            Stencil { Ref 128 WriteMask 128 Comp Always Pass Replace }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
-            #include "UnityCG.cginc"
-            sampler2D _MainTex;
-            float4 _Yard, _Foot, _Size, _Tint;
-            float _Pressure, _Mirror;
-            float _Fleet, _Livery;
-            float4 _Sinking;
-            float4 _VoyageSky, _LampsUV;
-            float4 _Region, _MainTex_TexelSize;
+            float4 _Yard, _Foot;
+            float _Pressure;
 
             struct Varyings
             {
@@ -130,26 +187,7 @@ Shader "Sea/WindCanvas"
 
             half4 frag(Varyings i) : SV_Target
             {
-                half4 color = tex2D(_MainTex,i.uv);
-                if (_Fleet > .5)
-                {
-                    color.a = smoothstep(.31,.82,color.a);
-                    float navy = smoothstep(.001,.019,color.b-color.r);
-                    float gold = smoothstep(.18,.65,color.r)*saturate((color.r-color.b)*3);
-                    if (_Livery > 1.5)
-                    {
-                        color.rgb = lerp(color.rgb, color.b*float3(2.45,.24,.14), navy);
-                        color.rgb += float3(.65,.085,.005)*gold;
-                    }
-                    else if (_Livery > .5)
-                    {
-                        float value = dot(color.rgb,float3(.31,.55,.14));
-                        color.rgb = value*float3(.45,1.56,1.36) + float3(.04,.9,.65)*gold;
-                        color.rgb += navy*float3(.004,.064,.04);
-                    }
-                    else color.rgb *= float3(1.13,1.17,1.22);
-                }
-                color *= _Tint;
+                half4 color = shipColor(i.uv);
                 float3 n = normalize(cross(ddx(i.surface),ddy(i.surface)));
                 n *= sign(n.z);
                 float light = dot(n,float3(-.48,.61,.63))-.63;
@@ -176,6 +214,7 @@ Shader "Sea/WindCanvas"
                     color.rgb = lerp(color.rgb,float3(.038,.16,.19),wet*.76);
                     color.a *= smoothstep(-.37,.055,height);
                 }
+                clip(color.a-.01);
                 return color;
             }
             ENDCG

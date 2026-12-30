@@ -31,3 +31,14 @@ float seaNoise(float2 p)
     return lerp(lerp(seaHash(i), seaHash(i+float2(1,0)), f.x),
                 lerp(seaHash(i+float2(0,1)), seaHash(i+1), f.x), f.y);
 }
+
+// Keep the water surface and the reflected sprites on the same wave field.
+float seaChop(float2 p, float t)
+{
+    return seaNoise(p*float2(1.7,4.2)-float2(.36,.88)*t);
+}
+
+float seaRipple(float2 p, float t)
+{
+    return seaNoise(p*float2(2.8,12)+float2(.48,-1.35)*t);
+}
