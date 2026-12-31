@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -75,6 +75,7 @@ public class WaveManager : MonoBehaviour
         public int Experience, Cards, HealthLost;
     }
 
+    public BarrelField Barrels { get; private set; }
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
     private VoyageHud evolutionHud;
@@ -123,6 +124,7 @@ public class WaveManager : MonoBehaviour
     {
         if (Run != null || currentWave >= waves.Count) return;
         Run = new VoyageTotals();
+        Barrels = new GameObject("Barrel field").AddComponent<BarrelField>();
         StartCoroutine(SpawnWaves());
     }
 
@@ -211,6 +213,7 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
+            Barrels.Clear();
             Run.Supplies.EndWave();
             int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
@@ -252,6 +255,7 @@ public class WaveManager : MonoBehaviour
                 if (Time.timeScale > 0f) Preparation.Tick(Time.deltaTime);
             }
             currentWave++;
+            Barrels.enabled = true;
             Run.Supplies.StartWave(stats);
             UpdateWaveText();
         }
@@ -345,6 +349,12 @@ public class WaveManager : MonoBehaviour
         evolutionHud = null;
         ClearWaterChest();
         Preparation.Reset();
+        if (Barrels)
+        {
+            Barrels.Clear();
+            Destroy(Barrels.gameObject);
+            Barrels = null;
+        }
         Run?.Supplies.EndWave();
         Run?.Souls.Finish(false);
         Run?.Gold.Close();

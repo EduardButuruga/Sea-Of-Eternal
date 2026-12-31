@@ -42,6 +42,12 @@ Shader "Sea/RoundShot"
                         float heat = .67 * seaNoise(flow) + .33 * seaNoise(flow * 2.8);
                         float edge = dist + .56 * (.5 - heat);
                         float veins = 1 - smoothstep(.012,.065,abs(heat-.54));
+                        if (i.color.g > i.color.r + .2)
+                        {
+                            float3 venom = lerp(float3(.025,.25,.12), float3(.46,1,.05), heat);
+                            venom += float3(.22,.32,.025) * veins;
+                            return half4(venom, i.color.a * (.56 + .32 * veins) * (1-smoothstep(.57,.98,edge)));
+                        }
                         float3 lava = lerp(float3(.4,.04,.025), float3(1,.28,.015), heat);
                         lava = lerp(lava, float3(1,.78,.13), veins);
                         return half4(lava, i.color.a * (.38 + .47 * veins) * (1-smoothstep(.61,.96,edge)));

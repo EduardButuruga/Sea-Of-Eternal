@@ -62,6 +62,42 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void BarrelPrefabAndAllEvolutionPathsArePlayable()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Weapons/Barrel/Barrel.prefab");
+        Assert.IsNotNull(prefab.GetComponent<ExplosiveBarrel>());
+        unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = unlocks.isBarrelUnlocked = true;
+        var items = MerchantItem.Catalog.Aggregate(Ammo.None, (sum, item) => sum | item.Modifier);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int digits = path;
+            foreach (int wave in new[] {5, 15, 25})
+            {
+                var offers = EvolutionOffer.Available(state, wave, unlocks, equipped);
+                Assert.AreEqual(wave == 5 ? 3 : 1, offers.Length);
+                var offer = offers.Single(x => x.Weapon == WeaponKind.Barrels);
+                Assert.AreEqual(3, offer.Choices.Select(x => x.Name).Distinct().Count());
+                Assert.IsTrue(state.TryChoose(offer.Weapon, wave, digits % 3));
+                digits /= 3;
+            }
+            var b = new BarrelBuild(state, items);
+            Assert.AreEqual(path % 3 == 0, b.Tripwire);
+            Assert.AreEqual(path % 3 == 1, b.OilSlick);
+            Assert.AreEqual(path % 3 == 2, b.Sticky);
+            Assert.AreEqual(path / 3 % 3 == 0, b.Ring && b.Mines == 4);
+            Assert.AreEqual(path / 3 % 3 == 1, b.Flashover);
+            Assert.AreEqual(path / 3 % 3 == 2, b.Breach);
+            Assert.AreEqual(path / 9 == 0, b.FinalFuse);
+            Assert.AreEqual(path / 9 == 1, b.Molten);
+            Assert.AreEqual(path / 9 == 2, b.RedPlague);
+            Assert.False(new BarrelBuild(state, items & ~Ammo.ShortWick).Ring);
+            Assert.False(new BarrelBuild(state, items & ~Ammo.BlastRings).Ring);
+            Assert.AreEqual(b.Fire, CannonBuild.Compatible(Ammo.BurningOil, state, true));
+        }
+    }
+
+    [Test]
     public void DoubleCannonOffersAndRecipesCoverAllPaths()
     {
         unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = true;

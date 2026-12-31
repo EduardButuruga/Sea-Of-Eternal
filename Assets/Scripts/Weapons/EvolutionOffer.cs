@@ -52,6 +52,25 @@ public sealed class EvolutionOffer
         }
     };
 
+    private static readonly Choice[][] Barrels =
+    {
+        new Choice[] {
+            new("Minefield", "Barrels explode when enemies approach.", 0),
+            new("Napalm", "Set the water on fire for 4 seconds.", 3),
+            new("Plague", "Leave a toxic cloud after each blast.", 5)
+        },
+        new Choice[] {
+            new("Cluster Keg", "Scatter three small mines on detonation.", 4),
+            new("Firebreak", "Send an expanding ring of fire across the water.", 6),
+            new("Corrosion", "Enemies take 20% more damage for 3 seconds.", 2)
+        },
+        new Choice[] {
+            new("Death Field", "Trigger nearby mines and barrels.", 8),
+            new("Hellwater", "Burning enemies leave trails of fire.", 7),
+            new("Black Death", "Poison spreads when infected enemies die.", 5)
+        }
+    };
+
     public WeaponKind Weapon { get; }
     public string WeaponName { get; }
     public int Wave { get; }
@@ -72,13 +91,16 @@ public sealed class EvolutionOffer
     // Only weapons with a complete three-tier catalog may occupy the primary slot.
     public static EvolutionOffer[] Available(WeaponEvolution state, int wave, WeaponUnlocks unlocks, checkboxCtrl equipment)
     {
-        var offers = new System.Collections.Generic.List<EvolutionOffer>(2);
+        var offers = new System.Collections.Generic.List<EvolutionOffer>(3);
         if (state.CanChoose(WeaponKind.HandCannon, wave) &&
             CardDatabase.Equipped(CardCategory.HandCannon, unlocks, equipment))
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.HandCannon, "Hand Cannon", HandCannon));
         if (state.CanChoose(WeaponKind.DoubleCannon, wave) &&
             CardDatabase.Equipped(CardCategory.DoubleCannon, unlocks, equipment))
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.DoubleCannon, "Double Cannon", DoubleCannon));
+        if (state.CanChoose(WeaponKind.Barrels, wave) &&
+            CardDatabase.Equipped(CardCategory.Barrel, unlocks, equipment))
+            offers.Add(new EvolutionOffer(state, wave, WeaponKind.Barrels, "Barrels", Barrels));
         return offers.ToArray();
     }
 }

@@ -1,11 +1,31 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 
 public class ExplosiveBarrel : MonoBehaviour
 {
     private const float Lifetime = 30f;
     private bool exploded;
+    private BarrelField field;
+    private float armedAt;
+    internal bool Small { get; private set; }
+    internal bool Scheduled { get; set; }
+    internal bool Ready => !exploded && !Scheduled && Time.time >= armedAt;
+    internal Vector2 Point => transform.position;
+
+    internal void MakeMine(bool timed)
+    {
+        Small = true;
+        Scheduled = timed;
+        armedAt = Time.time + .35f;
+        transform.localScale *= .6f;
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        Destroy(gameObject, 6);
+    }
+
+    private void OnDestroy()
+    {
+        if (field) field.Remove(this);
+    }
     private Animator animator;
     private Rigidbody2D rb;
 
@@ -22,6 +42,8 @@ public class ExplosiveBarrel : MonoBehaviour
         {
             playerStats = FindAnyObjectByType<PlayerStats>();
         }
+        field = WaveManager.Instance?.Barrels;
+        if (field) field.Register(this);
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         StartCoroutine(StopAfterTime());
@@ -60,36 +82,19 @@ public class ExplosiveBarrel : MonoBehaviour
         }
     }
 
-    void Explode()
+    private void Explode()
     {
-        // Declanșează animația de explozie
-        if (exploded) return;
+        if (Ready && field) field.Trigger(this);
+    }
+
+    internal void Detonate()
+    {
         exploded = true;
         rb.simulated = false;
         animator.SetTrigger("Explode");
-
-        // Adaugă logica pentru explozie (efecte vizuale, sunete, damage)
-        var stats = new BarrelStats(playerStats);
-        var combat = WaveManager.Instance?.Run?.Cannon;
-        var build = combat?.Build ?? default;
-        Collider2D[] objectsToDestroy = Physics2D.OverlapCircleAll(transform.position, stats.Radius * build.Radius, destroyableLayer);
-
-        var damaged = new HashSet<IFlatDamageTarget>();
-        foreach (var obj in objectsToDestroy)
-        {
-            var target = obj.GetComponentInParent<IFlatDamageTarget>();
-            if (target != null && damaged.Add(target))
-            {
-                if (playerStats.BarrelDamage > 0 && target is Component enemy)
-                    EnemyImpact.Apply(enemy, obj, transform.position, enemy.transform.position - transform.position, true);
-                target.TakeFlatDamage(stats.Damage);
-                if (build.Has(Ammo.BloodPowder)) combat.Bleed(target, stats.Damage * .12f);
-            }
-        }
-
         if (audioSource != null && shootSound != null)
         {
-            audioSource.PlayOneShot(shootSound);
+            audioSource.PlayOneShot(shootSound, Small ? .4f : 1f);
         }
 
         Destroy(gameObject, 0.7f); // Distruge butoiul după explozie după un mic delay pentru a permite animația să ruleze

@@ -44,6 +44,7 @@ public class BossHealth : MonoBehaviour, IFlatDamageTarget
     {
         if (isDead) return;
 
+        amount = BarrelField.Modify(this, amount);
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 
@@ -62,6 +63,7 @@ public class BossHealth : MonoBehaviour, IFlatDamageTarget
     {
         if (isDead) return;
 
+        amount = BarrelField.Modify(this, amount);
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, false, damagePopupOffset);
 
@@ -92,6 +94,7 @@ public class BossHealth : MonoBehaviour, IFlatDamageTarget
         if (isDead) return;
 
         isDead = true;
+        WaveManager.Instance?.Barrels?.OnKill(this);
         WaveManager.Instance?.RecordBossKill();
 
         if (playerXp != null)

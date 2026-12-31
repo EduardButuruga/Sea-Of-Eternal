@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -103,7 +103,8 @@ public class PlayerCtrl : MonoBehaviour
     public bool TryDropBarrel()
     {
         if (!isActiveAndEnabled || isInPort || WeaponCommands.Paused ||
-            !areBarrelsUnlocked || Time.time < nextBarrelTime) return false;
+            !areBarrelsUnlocked || Time.time < nextBarrelTime ||
+            WaveManager.Instance?.Barrels?.enabled != true) return false;
         nextBarrelTime = Time.time + new BarrelStats(playerStats).Cooldown;
 
         var barrel = Instantiate(explosiveBarrelPrefab, barrelSpawnPoint.position, barrelSpawnPoint.rotation);

@@ -41,7 +41,7 @@ public readonly struct CannonBuild
         return item switch
         {
             Ammo.Gunpowder or Ammo.BloodPowder => barrels || build.Explosive || build.Meteor || build.Apocalypse,
-            Ammo.BurningOil => build.Incendiary || build.Volcanic || build.Fragmentation || build.Apocalypse,
+            Ammo.BurningOil => (barrels && new BarrelBuild(state, Ammo.None).Fire) || build.Incendiary || build.Volcanic || build.Fragmentation || build.Apocalypse,
             Ammo.CursedAmmo or Ammo.LuckyBullet => cannons,
             Ammo.MagneticCore => build.Implosion,
             Ammo.Splitter => build.Fragmentation,

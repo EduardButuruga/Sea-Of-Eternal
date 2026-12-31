@@ -9,7 +9,10 @@ public enum Ammo
     Splitter = 16, MagneticCore = 32, BloodPowder = 64, LuckyBullet = 128, CursedAmmo = 256,
     IronSalvo = 1 << 9, DeckDrill = 1 << 10, Rangefinder = 1 << 11, Shattershot = 1 << 12,
     Crossfire = 1 << 13, TwinSights = 1 << 14, SplinterShells = 1 << 15, ChainLoader = 1 << 16,
-    PortsideBattery = 1 << 17, LeviathanSalvo = 1 << 18
+    PortsideBattery = 1 << 17, LeviathanSalvo = 1 << 18,
+    WideCask = 1 << 19, FireOil = 1 << 20, PitchSeal = 1 << 21, QuickRack = 1 << 22,
+    EmberDrum = 1 << 23, DeepCharge = 1 << 24, DoomsdayKeg = 1 << 25, VolcanicResin = 1 << 26,
+    RedTide = 1 << 27, ShortWick = 1 << 28, BlastRings = 1 << 29
 }
 
 public sealed class MerchantItem
@@ -180,20 +183,20 @@ public sealed class MerchantItem
 
         // Barrel
         new(GearGroup.Barrel, "Dry Powder", 32, ShipStat.BarrelDamage, 20),
-        new(GearGroup.Barrel, "Wide Cask", 35, ShipStat.BarrelExplosionRadius, 15),
-        new(GearGroup.Barrel, "Short Wick", 38, ShipStat.BarrelCooldown, -10),
-        new(GearGroup.Barrel, "Pitch Seal", 44, ShipStat.BarrelDamage, 15, ShipStat.BarrelExplosionRadius, 8),
-        new(GearGroup.Barrel, "Quick Rack", 48, ShipStat.BarrelCooldown, -8, ShipStat.BarrelExplosionRadius, 10),
+        new(GearGroup.Barrel, "Wide Cask", 35, ShipStat.BarrelExplosionRadius, 15, modifier: Ammo.WideCask),
+        new(GearGroup.Barrel, "Short Wick", 38, ShipStat.BarrelCooldown, -10, modifier: Ammo.ShortWick),
+        new(GearGroup.Barrel, "Pitch Seal", 44, ShipStat.BarrelDamage, 15, ShipStat.BarrelExplosionRadius, 8, modifier: Ammo.PitchSeal),
+        new(GearGroup.Barrel, "Quick Rack", 48, ShipStat.BarrelCooldown, -8, ShipStat.BarrelExplosionRadius, 10, modifier: Ammo.QuickRack),
         new(GearGroup.Barrel, "Spark Wheel", 52, ShipStat.BarrelDamage, 12, ShipStat.BarrelCooldown, -10),
-        new(GearGroup.Barrel, "Fire Oil", 56, ShipStat.BarrelDamage, 35),
-        new(GearGroup.Barrel, "Blast Rings", 62, ShipStat.BarrelExplosionRadius, 25),
+        new(GearGroup.Barrel, "Fire Oil", 56, ShipStat.BarrelDamage, 35, modifier: Ammo.FireOil),
+        new(GearGroup.Barrel, "Blast Rings", 62, ShipStat.BarrelExplosionRadius, 25, modifier: Ammo.BlastRings),
         new(GearGroup.Barrel, "Powder Hoist", 65, ShipStat.BarrelCooldown, -18),
-        new(GearGroup.Barrel, "Deep Charge", 75, ShipStat.BarrelDamage, 30, ShipStat.BarrelExplosionRadius, 12),
-        new(GearGroup.Barrel, "Ember Drum", 80, ShipStat.BarrelDamage, 25, ShipStat.BarrelCooldown, -15),
+        new(GearGroup.Barrel, "Deep Charge", 75, ShipStat.BarrelDamage, 30, ShipStat.BarrelExplosionRadius, 12, modifier: Ammo.DeepCharge),
+        new(GearGroup.Barrel, "Ember Drum", 80, ShipStat.BarrelDamage, 25, ShipStat.BarrelCooldown, -15, modifier: Ammo.EmberDrum),
         new(GearGroup.Barrel, "Thunder Cask", 88, ShipStat.BarrelExplosionRadius, 20, ShipStat.BarrelCooldown, -12),
-        new(GearGroup.Barrel, "Volcanic Resin", 95, ShipStat.BarrelDamage, 55),
-        new(GearGroup.Barrel, "Red Tide", 115, ShipStat.BarrelDamage, 40, ShipStat.BarrelExplosionRadius, 20),
-        new(GearGroup.Barrel, "Doomsday Keg", 140, ShipStat.BarrelDamage, 55, ShipStat.BarrelCooldown, -20),
+        new(GearGroup.Barrel, "Volcanic Resin", 95, ShipStat.BarrelDamage, 55, modifier: Ammo.VolcanicResin),
+        new(GearGroup.Barrel, "Red Tide", 115, ShipStat.BarrelDamage, 40, ShipStat.BarrelExplosionRadius, 20, modifier: Ammo.RedTide),
+        new(GearGroup.Barrel, "Doomsday Keg", 140, ShipStat.BarrelDamage, 55, ShipStat.BarrelCooldown, -20, modifier: Ammo.DoomsdayKeg),
 
         // Harpoon
         new(GearGroup.Harpoon, "Spring Bolt", 24, ShipStat.LaunchSpeed, 20),

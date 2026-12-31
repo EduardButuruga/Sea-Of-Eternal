@@ -35,6 +35,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     public void TakeDamage(float amount, bool isCriticalHit)
     {
         if (isDead) return;
+        amount = BarrelField.Modify(this, amount);
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 
@@ -47,6 +48,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     public void TakeFlatDamage(float amount)
     {
         if (isDead) return;
+        amount = BarrelField.Modify(this, amount);
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, damagePopupOffset);
 
@@ -66,6 +68,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     private void Die()
     {
         isDead = true;
+        WaveManager.Instance?.Barrels?.OnKill(this);
         if (TryGetComponent(out BroadsideStatus status)) status.Shatter();
         WaveManager.Instance?.Run?.Souls.RecordKill();
         if (TryGetComponent(out SimpleEnemyChase chase)) chase.enabled = false;

@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10 și D01–D10 sunt active. Celelalte 37 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10 și B01–B10 sunt active. Celelalte 27 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
 ## Cum se citește catalogul
 
@@ -75,6 +75,8 @@ Valori inițiale pentru testare. Synchronized Fire adaugă 20% cadență. Evanta
 
 ## Barrels
 
+Valorile inițiale sunt pentru testare. Minefield detectează ținte la 1,65 unități. Tripwire leagă mine la cel mult 8 unități. Minele mici expiră după 6 s și provoacă 45% din daunele butoiului. Napalm și Plague durează 4 s și aplică 12% din daune la fiecare 0,5 s. Burning Oil (92) îmbunătățește focul. Inamicii nu au armură numerică, deci Corrosion și Hull Breach modifică direct daunele primite.
+
 | ID | După valul | Evoluție și efect de bază | Iteme necesare | Combo și efect suplimentar |
 |---|---|---|---|---|
 | B01 | 5 | **Minefield** — Butoaiele devin mine de proximitate. | 47 Wide Cask | **Tripwire** — Două mine apropiate declanșează detonarea și la traversarea liniei dintre ele. |
@@ -82,7 +84,7 @@ Valori inițiale pentru testare. Synchronized Fire adaugă 20% cadență. Evanta
 | B03 | 5 | **Plague** — Exploziile produc nori toxici. | 49 Pitch Seal | **Sticky Venom** — Otrava persistă încă 2 s după ieșirea din nor. |
 | B04 | 15 | **Cluster Keg** — Detonarea eliberează 3 mine mici. | 50 Quick Rack | **Reserve Charge** — Apare o mină suplimentară la centrul exploziei. |
 | B05 | 15 | **Firebreak** — Detonarea produce un cerc de foc în expansiune. | 56 Ember Drum | **Flashover** — Cercul revine spre centru la 30% din daune. |
-| B06 | 15 | **Corrosion** — Detonarea reduce armura timp de 3 s. | 55 Deep Charge | **Hull Breach** — Prima lovitură primită în acest interval ignoră armura rămasă. |
+| B06 | 15 | **Corrosion** — Țintele primesc cu 20% mai multe daune timp de 3 s. | 55 Deep Charge | **Hull Breach** — Prima lovitură în acest interval primește un bonus total de 40%. |
 | B07 | 25 | **Death Field** — Detonarea activează minele și butoaiele vecine. | 60 Doomsday Keg | **Final Fuse** — Ultima detonare produce un puls suplimentar fără propagare. |
 | B08 | 25 | **Hellwater** — Exploziile aprind inamicii, care lasă foc pe apă. | 58 Volcanic Resin | **Molten Wake** — Dârele încetinesc inamicii cu 20%. |
 | B09 | 25 | **Black Death** — Explozia otrăvește, iar moartea răspândește otrava. | 59 Red Tide | **Red Plague** — Prima transmitere atinge încă 2 ținte. |

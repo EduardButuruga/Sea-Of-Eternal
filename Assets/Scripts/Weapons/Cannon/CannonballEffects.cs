@@ -167,6 +167,23 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
+    public void BarrelRing(Vector2 point, float radius, Color tint)
+    {
+        Particle(shock, point, Vector2.zero, 2.3f * radius, .18f, tint);
+    }
+
+    public void Fuse(Vector2 point, Color tint) =>
+        Particle(sparks, point, Vector2.up * .32f, .34f, .2f, tint);
+
+    public void PoisonPool(Vector2 point, float radius)
+    {
+        Color mist = new Color(.22f,.84f,.12f,.82f);
+        Particle(lava, point, Vector2.zero, radius * 2.22f, .6f, mist);
+        for (int i = 0; i < 13; i++)
+            Particle(sparks, point + (Vector2)random.NextFloat2Direction() * random.NextFloat(0,radius * .82f),
+                Vector2.up * random.NextFloat(.3f,1.2f), random.NextFloat(.2f,.55f), .58f, Color.green);
+    }
+
     public void Frost(Vector2 point, float radius, bool marked = false)
     {
         Color ice = marked ? new Color(1,.75f,.15f) : new Color(.22f,.9f,1);
