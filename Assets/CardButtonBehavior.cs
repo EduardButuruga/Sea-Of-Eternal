@@ -15,6 +15,17 @@ public class CardButtonBehavior : MonoBehaviour, IPointerEnterHandler, IPointerE
     private float scale = 1f;
     private float selectedAt;
     private float phase;
+    private bool dealing;
+    private float dealStart;
+    private Vector2 destination;
+
+    public void Deal(float delay)
+    {
+        destination = rect.anchoredPosition;
+        dealStart = Time.unscaledTime + delay;
+        dealing = true;
+        Update();
+    }
 
     private void Awake()
     {
@@ -67,11 +78,29 @@ public class CardButtonBehavior : MonoBehaviour, IPointerEnterHandler, IPointerE
     }
 
     public void OnPointerExit(PointerEventData eventData) => hovering = false;
-    private void OnDisable() => hovering = false;
+    private void OnDisable()
+    {
+        hovering = false;
+        if (!dealing) return;
+        dealing = false;
+        rect.anchoredPosition = destination;
+        rect.localScale = baseScale;
+        rect.localRotation = baseRotation;
+    }
 
     private void Update()
     {
         float time = Time.unscaledTime;
+        if (dealing)
+        {
+            float t = Mathf.SmoothStep(0, 1, (time - dealStart) / .72f);
+            float arc = Mathf.Sin(t * Mathf.PI);
+            rect.anchoredPosition = destination * t + Vector2.up * (45 * (1 - t) + 165 * arc);
+            rect.localRotation = baseRotation * Quaternion.Euler(0, 0, -destination.x * .04f * arc);
+            rect.localScale = baseScale * t;
+            dealing = t < 1;
+            return;
+        }
         float blend = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
         float target = hasSelection ? 0.86f : 1f;
         if (hovering) target += 0.08f;

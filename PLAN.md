@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 19/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează cumpărarea și deschiderea cuferelor între valuri în etapa 20. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 20/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează structura comună a armelor în etapa 21. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -75,11 +75,11 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 4 — Cuferele și cărțile
 
-- [x] **16. Cărți de statistici.** Cele 76 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Cuferele vor deschide selecția în etapele 19–20.
+- [x] **16. Cărți de statistici.** Cele 76 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Selecția apare la deschiderea cuferelor.
 - [x] **17. Tipuri de cufere.** [Catalogul](Assets/Scripts/Currency/VoyageChest.cs) stabilește prețurile provizorii în aur și pragul minim pentru fiecare carte, inclusiv după reroll. Wood costă 30 (Common), Iron 60 (Rare), Gold 100 (Epic) și Legendary 160 (Legendary).
 - [x] **18. Recompense.** [Luck](Assets/Scripts/Currency/VoyageLuck.cs) modifică probabilitățile pe tip de cufăr și aurul de la inamici și boși. Raritățile indisponibile sunt excluse înainte de extragere, păstrând pragul minim. Aurul variază între −25% și +50% față de recompensa la Luck 0.
 - [x] **19. Cufere plutitoare.** Cu harponul deblocat, apare un cufăr cu cărți în valurile 1, 4, 7 (Wood), 10, 13, 16 (Iron), 19, 22, 25 (Gold) și 28 (Legendary). Click dreapta pe cufărul aflat în raza harponului îl aduce la navă. Cuferele ignorate nu blochează valul.
-- [ ] **20. Deschiderea cuferelor.** Permite cumpărarea și deschiderea între valuri, cu animații, sunete și aplicarea unică a recompensei.
+- [x] **20. Deschiderea cuferelor.** Pirate Merchant vinde cele patru tipuri în secțiunea Chests. Click pe cufărul din centru pentru a elibera cărțile. La confirmare se aplică o singură carte și celelalte ard. Cuferele de pe apă folosesc aceeași animație și sunt gratuite.
 
 ## Faza 5 — Armele existente
 

@@ -124,6 +124,9 @@ public class VoyageCardTests
         Assert.AreEqual(4, tiers.Select(t => t.Icon).Distinct().Count());
         Assert.NotNull(Resources.Load<Texture2D>("Merchant/Chests"));
         Assert.NotNull(Resources.Load<Shader>("Merchant/Waterline"));
+        Assert.NotNull(Resources.Load<Shader>("Merchant/CardBurn"));
+        Assert.NotNull(Resources.Load<AudioClip>("Voyage/ChestOpen"));
+        Assert.NotNull(Resources.Load<AudioClip>("Voyage/CardBurn"));
     }
 
     [Test]

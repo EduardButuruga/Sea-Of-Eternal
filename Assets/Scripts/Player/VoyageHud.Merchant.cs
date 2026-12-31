@@ -25,6 +25,12 @@ public sealed partial class VoyageHud
     private int selectedItem;
     private bool hunting;
     private VoyageMarket market;
+    private bool browsingChests, awaitingCard;
+    private CanvasGroup shopGroup;
+    private RectTransform chestRow;
+    private Image chestTab;
+    private readonly VoyageChest[] chests = { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
+    private readonly Image[] chestSlots = new Image[4];
 
     private void AttachVisitor(int index)
     {
@@ -57,6 +63,23 @@ public sealed partial class VoyageHud
     private void UpdateMerchant(WaveManager manager)
     {
         var timer = manager ? manager.Preparation : null;
+        if (awaitingCard)
+        {
+            if (timer != null && timer.Shopping && manager.Run?.Market == market)
+            {
+                var selection = player.rewardSelection;
+                shopGroup.alpha = selection.Choosing ? selection.ReturnProgress : 1;
+                shopGroup.blocksRaycasts = !selection.Choosing;
+                if (!shop.gameObject.activeSelf && shopGroup.alpha > 0)
+                {
+                    SelectItem(selectedItem);
+                    shop.gameObject.SetActive(true);
+                }
+                awaitingCard = selection.Choosing;
+                return;
+            }
+            awaitingCard = false;
+        }
         if (shop && shop.gameObject.activeSelf)
         {
             if (timer == null || !timer.Shopping || Input.GetKeyDown(KeyCode.Escape)) CloseShop();
@@ -89,9 +112,12 @@ public sealed partial class VoyageHud
         var manager = WaveManager.Instance;
         if (!manager || !manager.Preparation.Active || manager.Preparation.Shopping || Time.timeScale <= 0) return;
         if (!shop) BuildShop();
+        shopGroup.alpha = 1;
+        shopGroup.blocksRaycasts = true;
         hunting = role == MerchantShip.Role.Hunters;
         supplying = role == MerchantShip.Role.Supplies;
         selling = false;
+        browsingChests = false;
         pageStart = 0;
         portrait.texture = visitors[(int)role].Art;
         shopTitle.text = hunting ? "Bounty Hunters" : "Pirate Merchant";
@@ -110,7 +136,8 @@ public sealed partial class VoyageHud
 
     private void CloseShop()
     {
-        if (!shop || !shop.gameObject.activeSelf) return;
+        if (!shop || (!shop.gameObject.activeSelf && !awaitingCard)) return;
+        awaitingCard = false;
         shop.gameObject.SetActive(false);
         var manager = WaveManager.Instance;
         if (manager) manager.Preparation.SetShopping(false);
@@ -124,6 +151,7 @@ public sealed partial class VoyageHud
         var veil = Block(canvas, "Merchant shop", 0, 0, 0, 0, new Color32(7, 13, 30, 180));
         veil.raycastTarget = true;
         shop = veil.rectTransform;
+        shopGroup = shop.gameObject.AddComponent<CanvasGroup>();
         shop.anchorMin = Vector2.zero;
         shop.anchorMax = Vector2.one;
         var board = Block(shop, "Trading post", 0, 0, 1368, 813, Color.white);
@@ -172,10 +200,31 @@ public sealed partial class VoyageHud
         {
             int index = i;
             var button = WoodButton(root, new[] { "Inventory", "Refresh", "Reserve" }[i],
-                -457 + i * 288, -329, 278, 73);
+                -489 + i * 216, -329, 212, 73);
             Bind(button, () => Trade(index));
             tradeButtons[i] = button.GetComponent<UnityEngine.UI.Button>();
-            tradeLabels[i] = ShopLabel(button.transform, "Trade", 0, 0, 230, 49, 32, Brass);
+            tradeLabels[i] = ShopLabel(button.transform, "Trade", 0, 0, 184, 49, 29, Brass);
+        }
+        chestTab = WoodButton(root, "Chests", 159, -329, 212, 73);
+        ShopLabel(chestTab.transform, "Chests", 0, 0, 170, 49, 32, Brass);
+        Bind(chestTab, () => { browsingChests = true; SelectItem(0); VoyageSounds.Current?.MenuClick(); });
+        chestRow = Block(root, "Chest shelf", 0, 0, 0, 0, Color.clear).rectTransform;
+        var back = WoodButton(chestRow, "Back to shop", -456, -329, 276, 73);
+        ShopLabel(back.transform, "Back to shop", 0, 0, 226, 49, 32, Brass);
+        Bind(back, () => { browsingChests = false; SelectItem(0); VoyageSounds.Current?.MenuClick(); });
+        ShopLabel(chestRow, "Choose one card per chest", -20, -329, 529, 50, 30, Cream);
+        var atlas = Resources.Load<Texture2D>("Merchant/Chests");
+        for (int i = 0; i < chests.Length; i++)
+        {
+            int index = i;
+            var chest = chests[i];
+            var slot = chestSlots[i] = WoodButton(chestRow, chest.Name + " stock", (i - 1.5f) * 302, -166, 285, 221);
+            Bind(slot, () => { SelectItem(index); VoyageSounds.Current?.MenuClick(); });
+            var icon = Block(slot.transform, "Chest icon", 0, 37, 132, 99, Color.white);
+            icon.texture = atlas;
+            icon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
+            ShopLabel(slot.transform, chest.Name, 0, -26, 241, 46, 36, Cream);
+            ShopLabel(slot.transform, $"{chest.Price} Gold", 0, -69, 241, 42, 30, Brass);
         }
         BuildSupplies(root);
         var leave = WoodButton(root, "Leave shop", 431, -329, 309, 73);
@@ -210,7 +259,17 @@ public sealed partial class VoyageHud
     private void Confirm()
     {
         var manager = WaveManager.Instance;
-        if (!manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
+        if (!manager || !manager.Preparation.Shopping || manager.Run?.Market != market || awaitingCard) return;
+        if (browsingChests)
+        {
+            if (player.rewardSelection.TryShowChest(chests[selectedItem]))
+            {
+                awaitingCard = true;
+                shop.gameObject.SetActive(false);
+            }
+            else SelectItem(selectedItem);
+            return;
+        }
         // After a sale the same button can immediately target another upgrade.
         if (!hunting && Time.unscaledTime < saleCooldown) return;
         if (supplying)
@@ -241,7 +300,27 @@ public sealed partial class VoyageHud
         shopGold.text = (hunting ? CoinManager.instance.Souls.Balance : gold.Balance).ToString();
         hint.gameObject.SetActive(hunting);
         supplyRow.gameObject.SetActive(supplying);
-        foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting && !supplying);
+        foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting && !supplying && !browsingChests);
+        chestTab.gameObject.SetActive(!hunting && !supplying && !selling && !browsingChests);
+        chestRow.gameObject.SetActive(browsingChests);
+        itemIcon.rectTransform.sizeDelta = new Vector2(134, browsingChests ? 101 : 134);
+        if (browsingChests)
+        {
+            foreach (var card in cards) card.gameObject.SetActive(false);
+            for (int i = 0; i < chestSlots.Length; i++) chestSlots[i].color = i == index ? Brass : Color.white;
+            var chest = chests[index];
+            shopTitle.text = "Treasure chests";
+            itemIcon.texture = Resources.Load<Texture2D>("Merchant/Chests");
+            itemIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
+            itemIcon.color = Color.white;
+            itemType.text = "STAT CARD";
+            itemTitle.text = chest.Name + " Chest";
+            itemInfo.text = $"Every card is {chest.Minimum} or better.";
+            bool available = player.rewardSelection.HasChoices(chest);
+            action.interactable = available && gold.Balance >= chest.Price;
+            actionLabel.text = !available ? "No cards" : action.interactable ? $"Buy for {chest.Price}" : "Not enough gold";
+            return;
+        }
         if (supplying)
         {
             foreach (var card in cards) card.gameObject.SetActive(false);

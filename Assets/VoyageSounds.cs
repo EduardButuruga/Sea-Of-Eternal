@@ -33,7 +33,7 @@ public sealed class VoyageSounds : MonoBehaviour
     }
 
     Cue hull, splash, damage, coin, menu, purchase, levelUp;
-    Cue cardHover, cardLift;
+    Cue cardHover, cardLift, chestOpen, cardBurn;
     Cue thunder, thunderRoll;
     AudioSource cardSound;
     Transform listener;
@@ -50,6 +50,8 @@ public sealed class VoyageSounds : MonoBehaviour
         levelUp = new Cue(gameObject, settings, "LevelUp", .38f, 0);
         cardHover = new Cue(gameObject, settings, "CardHover", .18f, .04f);
         cardLift = new Cue(gameObject, settings, "CardLift", .26f, 0);
+        chestOpen = new Cue(gameObject, settings, "ChestOpen", .6f, 0);
+        cardBurn = new Cue(gameObject, settings, "CardBurn", .52f, 0);
         thunder = new Cue(gameObject, settings, "Thunder", .38f, 0);
         thunderRoll = new Cue(gameObject, settings, "ThunderRoll", .35f, 0);
         cardSound = gameObject.AddComponent<AudioSource>();
@@ -72,6 +74,8 @@ public sealed class VoyageSounds : MonoBehaviour
     public void LevelUp() => levelUp.Play();
     public void CardHover() => cardHover.Play();
     public void CardLift() => cardLift.Play();
+    public void ChestOpen() => chestOpen.Play();
+    public void CardBurn() => cardBurn.Play();
     public void Thunder()
     {
         thunder.Play();

@@ -197,7 +197,7 @@ public sealed class VoyageScreens
             chestIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             heading.text = $"{chest.Name} Chest";
             offerDetails.text = $"Choose one   /   {chest.Minimum} or better";
-            chestValue.text = salvaged ? "Salvaged\nFree" : $"Shop price\n{chest.Price} Gold";
+            chestValue.text = salvaged ? "Salvaged\nFree" : $"Paid\n{chest.Price} Gold";
         }
         else
         {
@@ -246,6 +246,137 @@ public sealed class VoyageScreens
         _ when card.category == CardCategory.OverallStats => 5,
         _ => 0
     };
+
+    private readonly System.Collections.Generic.List<GameObject> hiddenForChest = new();
+
+    public void RestoreOffer(GameObject panel)
+    {
+        Shade(panel.GetComponent<Image>());
+        foreach (var item in hiddenForChest) if (item) item.SetActive(true);
+        hiddenForChest.Clear();
+    }
+
+    public GameObject OpenChest(Transform parent, VoyageChest chest)
+    {
+        foreach (Transform child in parent)
+        {
+            if (!child.gameObject.activeSelf) continue;
+            hiddenForChest.Add(child.gameObject);
+            child.gameObject.SetActive(false);
+        }
+        parent.GetComponent<Image>().color = new Color(.02f, .05f, .12f, .3f);
+        var veil = Add<Image>(parent, "Opening chest");
+        veil.rectTransform.anchorMin = Vector2.zero;
+        veil.rectTransform.anchorMax = Vector2.one;
+        veil.rectTransform.sizeDelta = Vector2.zero;
+        veil.color = Color.clear;
+        veil.raycastTarget = true;
+        var title = Label(veil.transform, chest.Name + " Chest", 0, 235, 710, 76, 57, new Color32(255, 219, 136, 255));
+        title.gameObject.AddComponent<Outline>().effectDistance = new Vector2(4, -4);
+        return veil.gameObject;
+    }
+
+    public System.Collections.IEnumerator AnimateChest(Transform root, VoyageChest chest, Button[] cards, int count)
+    {
+        Color tint = chest.Icon switch
+        {
+            0 => new Color(1, .54f, .23f),
+            1 => new Color(.29f, .86f, 1),
+            2 => new Color(1, .8f, .12f),
+            _ => new Color(.86f, .39f, 1)
+        };
+        var title = root.GetChild(0).gameObject;
+        var sparks = new Image[18 + chest.Icon * 12];
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            sparks[i] = Add<Image>(root, "Spark");
+            sparks[i].rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        }
+        var box = Add<Image>(root, "Treasure");
+        Place(box, 0, 0, 384, 288);
+        box.color = Color.clear;
+        box.raycastTarget = true;
+        var open = box.gameObject.AddComponent<Button>();
+        open.targetGraphic = box;
+        open.navigation = new Navigation { mode = Navigation.Mode.None };
+        var prompt = Label(root, "Click to open", 0, -201, 680, 65, 43, Color.white);
+        prompt.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+        var lid = Add<RawImage>(box.transform, "Lid");
+        var rays = new Image[23];
+        for (int i = 0; i < rays.Length; i++)
+        {
+            rays[i] = Add<Image>(box.transform, "Light");
+            Place(rays[i], 0, 0, 0, 0);
+        }
+        var body = Add<RawImage>(box.transform, "Base");
+        lid.texture = body.texture = chestIcon.texture;
+        lid.uvRect = new Rect(chest.Icon * .25f, .5f, .25f, .5f);
+        body.uvRect = new Rect(chest.Icon * .25f, 0, .25f, .5f);
+        Place(lid, 0, 72, 384, 144);
+        Place(body, 0, -72, 384, 144);
+        bool clicked = false;
+        open.onClick.AddListener(() => clicked = true);
+        while (root && !clicked)
+        {
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float phase = Mathf.Repeat(i * .618f + Time.unscaledTime * (.33f + i % 4 * .078f), 1);
+                float size = (7 + i % 4 * 3) * Mathf.Sin(phase * Mathf.PI);
+                float x = Mathf.Sin(i * 2.4f + phase * .42f) * (194 + i % 5 * 30);
+                Place(sparks[i], x, -152 + 353 * phase, size, size);
+                sparks[i].color = Color.Lerp(tint, Color.white, .4f * phase);
+            }
+            box.transform.localScale = Vector3.one * (1 + .03f * Mathf.Sin(Time.unscaledTime * 4));
+            yield return null;
+        }
+        if (!root) yield break;
+        open.interactable = false;
+        prompt.enabled = false;
+        title.SetActive(false);
+        VoyageSounds.Current?.ChestOpen();
+        bool lifted = false;
+        for (float t = 0; root && t < 1.42f; t += Time.unscaledDeltaTime)
+        {
+            float rise = Mathf.SmoothStep(0, 1, (t - .17f) / .32f);
+            float burst = Mathf.Clamp01((t - .24f) / .85f);
+            if (!lifted && t >= .4f)
+            {
+                lifted = true;
+                VoyageSounds.Current?.CardLift();
+                for (int i = 0; i < count; i++)
+                {
+                    cards[i].transform.SetAsLastSibling();
+                    cards[i].gameObject.SetActive(true);
+                    cards[i].image.raycastTarget = false;
+                    cards[i].GetComponent<CardButtonBehavior>().Deal(i * .105f);
+                }
+            }
+            box.transform.localScale = Vector3.one * Mathf.SmoothStep(1, 0, (t - .78f) / .43f);
+            box.rectTransform.anchoredPosition = Vector2.down * Mathf.SmoothStep(0, 268, (t - .42f) / .62f);
+            box.transform.localRotation = Quaternion.Euler(0, 0, 5 * Mathf.Sin(t * 43) * (1 - rise));
+            Place(lid, 0, 72 + 65 * rise, 384, 144 - 66 * rise);
+            for (int i = 0; i < rays.Length; i++)
+            {
+                float x = i - 11;
+                float shine = .5f + .5f * Mathf.Sin(i * 35 + t * 9);
+                float height = rise * (97 + (1 - Mathf.Abs(x) / 11) * shine * 106);
+                Place(rays[i], x * 12, height * .5f, 13, height);
+                var color = Color.Lerp(tint, Color.white, shine * .62f);
+                color.a = .42f + .35f * shine;
+                rays[i].color = color;
+            }
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float angle = i * 2.4f;
+                float radius = (175 + i % 7 * 48) * (1 - (1 - burst) * (1 - burst));
+                float size = (7 + i % 4 * 4) * Mathf.Sin(burst * Mathf.PI);
+                Place(sparks[i], Mathf.Cos(angle) * radius, 45 + Mathf.Sin(angle) * radius * .72f,
+                    size, size);
+                sparks[i].color = i % 4 == 0 ? Color.white : tint;
+            }
+            yield return null;
+        }
+    }
 
     private static void Shade(Image image)
     {

@@ -27,6 +27,16 @@ public class RewardSelection : MonoBehaviour
     private WaveManager.VoyageTotals voyage;
     private VoyageChest activeChest;
     private bool salvaged;
+    private GameObject opening;
+    private bool resolving;
+    private Material burn;
+    private CanvasGroup selectionGroup;
+    public float ReturnProgress { get; private set; }
+    public bool Choosing => offered != null;
+
+    public bool HasChoices(VoyageChest chest) =>
+        cardDatabase.allCards.Exists(card => card && card.rarity >= chest.Minimum &&
+            CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats));
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
@@ -37,6 +47,8 @@ public class RewardSelection : MonoBehaviour
             playerStats = FindAnyObjectByType<PlayerStats>();
         }
         screens.Build(this);
+        if (!rewardPanel.TryGetComponent(out selectionGroup))
+            selectionGroup = rewardPanel.AddComponent<CanvasGroup>();
         health = playerXP.GetComponent<PlayerHealth>();
         health.VoyageEnded += EndSelection;
         rewardPanel.SetActive(false);
@@ -61,8 +73,13 @@ public class RewardSelection : MonoBehaviour
     private bool TryShowOffer(VoyageChest chest, bool fromWater = false)
     {
         if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return false;
+        bool purchase = chest != null && !fromWater;
+        var manager = WaveManager.Instance;
+        if (purchase && (!manager.Preparation.Shopping || manager.Run.Gold.Balance < chest.Price)) return false;
         var choices = Draw(chest);
         if (choices.Count == 0) return false;
+        if (purchase && !manager.Run.Gold.TrySpend(chest.Price)) return false;
+        offered = choices;
         activeChest = chest;
         salvaged = fromWater;
         previousSpeed = Time.timeScale;
@@ -72,7 +89,24 @@ public class RewardSelection : MonoBehaviour
         stateOfUI.SetLvlInterfaceTrue();
         Time.timeScale = 0f;
         ShowCards(choices);
+        if (chest != null)
+        {
+            if (purchase) VoyageSounds.Current?.Purchase();
+            opening = screens.OpenChest(rewardPanel.transform, chest);
+            StartCoroutine(Reveal(opening));
+        }
         return true;
+    }
+
+    private System.Collections.IEnumerator Reveal(GameObject animationRoot)
+    {
+        yield return screens.AnimateChest(animationRoot.transform, activeChest, rewardButtons, offered.Count);
+        if (!animationRoot || animationRoot != opening) yield break;
+        screens.RestoreOffer(rewardPanel);
+        Destroy(opening);
+        opening = null;
+        foreach (var button in rewardButtons) button.image.raycastTarget = true;
+        if (voyage != WaveManager.Instance?.Run) CloseSelection();
     }
 
     private List<Card> Draw(VoyageChest chest) =>
@@ -111,7 +145,7 @@ public class RewardSelection : MonoBehaviour
 
     public void SelectReward(Card selectedCard)
     {
-        if (offered == null || !offered.Contains(selectedCard)) return;
+        if (opening || resolving || offered == null || !offered.Contains(selectedCard)) return;
         if (currentChosenCard != selectedCard)
             VoyageSounds.Current?.SelectCard(selectedCard);
         int index = offered.IndexOf(selectedCard);
@@ -125,23 +159,87 @@ public class RewardSelection : MonoBehaviour
 
     public void Confirm()
     {
-        if (!cardChosen || offered == null || voyage != WaveManager.Instance?.Run) return;
+        if (opening || resolving || !cardChosen || offered == null || voyage != WaveManager.Instance?.Run) return;
         var card = currentChosenCard;
         if (!CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats))
         {
             var choices = Draw(activeChest);
             if (choices.Count > 0) ShowCards(choices);
-            else CloseSelection();
+            else
+            {
+                if (activeChest != null && !salvaged) voyage.Gold.TryRefund(activeChest.Price);
+                CloseSelection();
+            }
             return;
         }
-        if (!card.ApplyEffect(playerStats)) return;
+        resolving = true;
+        if (!card.ApplyEffect(playerStats)) { resolving = false; return; }
         voyage.Cards++;
-        CloseSelection();
         CardConfirmed?.Invoke(card);
+        if (activeChest != null)
+            StartCoroutine(FinishChest(offered.IndexOf(card)));
+        else CloseSelection();
+    }
+
+    private System.Collections.IEnumerator FinishChest(int kept)
+    {
+        confirmButton.interactable = false;
+        selectionGroup.interactable = false;
+        if (offered.Count > 1) yield return BurnOthers(kept);
+        for (float t = 0; resolving && t < .45f; t += Time.unscaledDeltaTime)
+        {
+            ReturnProgress = Mathf.SmoothStep(0, 1, t / .45f);
+            selectionGroup.alpha = 1 - ReturnProgress;
+            yield return null;
+        }
+        if (resolving) CloseSelection();
+    }
+
+    private System.Collections.IEnumerator BurnOthers(int kept)
+    {
+        VoyageSounds.Current?.CardBurn();
+        burn = new Material(Resources.Load<Shader>("Merchant/CardBurn"));
+        var rect = rewardButtons[kept].image.rectTransform;
+        var canvas = rewardButtons[kept].image.canvas.rootCanvas;
+        float height = rect.rect.height * rect.parent.lossyScale.y;
+        float center = RectTransformUtility.WorldToScreenPoint(
+            canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, rect.position).y;
+        burn.SetVector("_Band", new Vector4(center / Screen.height, height / Screen.height, 0, 0));
+        for (int i = 0; i < offered.Count; i++)
+        {
+            rewardButtons[i].image.raycastTarget = false;
+            if (i != kept)
+                foreach (var graphic in rewardButtons[i].GetComponentsInChildren<Graphic>(true))
+                    graphic.material = burn;
+        }
+        for (float t = 0; burn && t < .85f; t += Time.unscaledDeltaTime)
+        {
+            burn.SetFloat("_Progress", Mathf.Clamp01(t / .72f));
+            yield return null;
+        }
     }
 
     private void CloseSelection()
     {
+        resolving = false;
+        ReturnProgress = 0;
+        selectionGroup.alpha = 1;
+        selectionGroup.interactable = true;
+        foreach (var button in rewardButtons) button.image.raycastTarget = true;
+        if (burn)
+        {
+            foreach (var button in rewardButtons)
+                foreach (var graphic in button.GetComponentsInChildren<Graphic>(true))
+                    if (graphic.material == burn) graphic.material = null;
+            Destroy(burn);
+            burn = null;
+        }
+        if (opening)
+        {
+            screens.RestoreOffer(rewardPanel);
+            Destroy(opening);
+        }
+        opening = null;
         offered = null;
         activeChest = null;
         voyage = null;
@@ -155,7 +253,7 @@ public class RewardSelection : MonoBehaviour
 
     public void Reroll()
     {
-        if (offered == null || voyage != WaveManager.Instance?.Run || playerStats.rerolls <= 0) return;
+        if (opening || resolving || offered == null || voyage != WaveManager.Instance?.Run || playerStats.rerolls <= 0) return;
         var choices = Draw(activeChest);
         if (choices.Count == 0) return;
         playerStats.rerolls--;
