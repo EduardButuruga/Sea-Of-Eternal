@@ -431,6 +431,87 @@ public class VoyageMarketTests
     }
 
     [Test]
+    public void SavedScrollSurvivesBossAndExpiresAfterOneMoreHunt()
+    {
+        var market = new VoyageMarket();
+        market.Prepare(4, false, stats, unlocks, available: _ => true);
+        var saved = market.Scroll(2);
+        Assert.False(market.TryKeep(-1));
+        Assert.True(market.TryKeep(2));
+        Assert.False(market.TryKeep(1));
+        Assert.True(market.TryAccept(0));
+        Assert.False(market.TryAccept(2));
+        market.CloseOffers();
+        market.Prepare(5, true, stats, unlocks);
+        Assert.False(market.TryAccept(0));
+        Assert.AreSame(saved, market.Saved);
+        market.Prepare(6, false, stats, unlocks, available: _ => true);
+        Assert.AreSame(saved, market.Scroll(0));
+        Assert.AreEqual(3, Enumerable.Range(0, 3).Select(market.Scroll).Distinct().Count());
+        market.CloseOffers();
+        Assert.Null(market.Saved);
+        Assert.False(market.TryAccept(0));
+        market.Prepare(29, false, stats, unlocks);
+        Assert.False(market.TryKeep(0));
+    }
+
+    [Test]
+    public void RotationOffersEveryHuntWithStableChoicesAndNoBosses()
+    {
+        var market = new VoyageMarket();
+        var seen = new System.Collections.Generic.HashSet<BountyScroll>();
+        for (int wave = 2; wave <= 30; wave++)
+        {
+            market.Prepare(wave, false, stats, unlocks, available: _ => true);
+            Assert.AreEqual(wave % 5 != 0, market.CanHunt);
+            if (!market.CanHunt) continue;
+            var options = Enumerable.Range(0, 3).Select(market.Scroll).ToArray();
+            Assert.AreEqual(3, options.Distinct().Count());
+            market.Prepare(wave, false, stats, unlocks);
+            CollectionAssert.AreEqual(options, Enumerable.Range(0, 3).Select(market.Scroll));
+            seen.UnionWith(options);
+            Assert.False(market.TryAccept(3));
+            Assert.AreEqual(wave < 29, market.TryKeep(2));
+            Assert.True(market.TryAccept(2));
+            Assert.Null(market.Saved);
+            Assert.AreEqual(2, market.ActiveSlot);
+            market.CloseOffers();
+        }
+        CollectionAssert.AreEquivalent(BountyScroll.All, seen);
+    }
+
+    [Test]
+    public void PlansCopyGroupsKeepTreasureAndProtectBosses()
+    {
+        var shark = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemies/Rechin/Enemy 3.prefab");
+        var chest = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/chest1.prefab");
+        var source = new WaveManager.WaveConfig { enemyConfigs = new()
+        {
+            new() { enemyPrefab = shark, count = 4 }, null, new() { enemyPrefab = chest, count = 1 }
+        }};
+        foreach (var scroll in BountyScroll.All)
+        {
+            var plan = BountyScroll.Plan(source, 2, scroll, shark);
+            Assert.AreEqual(2, plan.enemyConfigs.Count);
+            Assert.AreSame(chest, plan.enemyConfigs[0].enemyPrefab);
+            Assert.AreEqual(scroll.Count, plan.enemyConfigs[1].count);
+            Assert.That(scroll.Limit, Is.InRange(1, 40));
+            Assert.That(scroll.Reward, Is.InRange(5, 25));
+            Assert.Greater(scroll.HealthScale(29), scroll.HealthScale(2));
+            plan.enemyConfigs[0].count = 9;
+            Assert.AreEqual(1, source.enemyConfigs[2].count);
+            Assert.AreEqual(4, source.enemyConfigs[0].count);
+            Assert.Null(BountyScroll.Plan(source, 5, scroll, shark).contract);
+            Assert.Null(BountyScroll.Plan(source, 2, scroll, null).contract);
+        }
+        source.bossPrefab = shark;
+        var boss = BountyScroll.Plan(source, 3, BountyScroll.All[0], shark);
+        Assert.AreSame(shark, boss.bossPrefab);
+        Assert.Null(boss.contract);
+        Assert.AreEqual(4, boss.enemyConfigs[0].count);
+    }
+
+    [Test]
     public void OneBountyPerOrdinaryWave()
     {
         var market = new VoyageMarket();

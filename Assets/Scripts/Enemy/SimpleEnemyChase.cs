@@ -11,7 +11,9 @@ public class SimpleEnemyChase : MonoBehaviour
     private PredatorMotion predator;
     private SpriteRenderer spriteRenderer; // SpriteRenderer component of the enemy
 
-    void Start()
+    void Start() => InitializePursuit();
+
+    private void InitializePursuit()
     {
         // Find the player object with tag "Player"
         player = GameObject.FindWithTag("Player");
@@ -34,6 +36,21 @@ public class SimpleEnemyChase : MonoBehaviour
             if (dealer && target.colliderManager)
                 attack = new PredatorAttack(predator, dealer, target, rb, spriteRenderer);
         }
+    }
+
+    internal void ResetPursuit()
+    {
+        if (!rb) return;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0;
+        movement = Vector2.zero;
+        if (predator)
+        {
+            predator.recoil = default;
+            predator.BitePose = default;
+        }
+        attack = null;
+        InitializePursuit();
     }
 
     void FixedUpdate()

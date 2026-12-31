@@ -11,6 +11,7 @@ public class WaveManager : MonoBehaviour
     {
         public GameObject enemyPrefab;
         public int count;
+        [NonSerialized] public bool bounty;
     }
 
     [System.Serializable]
@@ -18,6 +19,7 @@ public class WaveManager : MonoBehaviour
     {
         public List<EnemyConfig> enemyConfigs;
         public GameObject bossPrefab;
+        [NonSerialized] public BountyScroll contract;
         public float timeBetweenEnemies = 0.1f;
     }
 
@@ -34,7 +36,7 @@ public class WaveManager : MonoBehaviour
     public int currentWave = 0;
     private Camera mainCamera;
     private List<GameObject> activeEnemies = new List<GameObject>();
-    private int totalEnemiesInWave;
+    public HordePool Horde { get; private set; }
     private bool bossSpawned = false;
     public bool isBossWave = false; // Boolean pentru a verifica dacă este o rundă de boss
 
@@ -132,7 +134,7 @@ public class WaveManager : MonoBehaviour
 
     internal void StartWaves(VoyageTotals voyage)
     {
-        if (Run != null || currentWave >= waves.Count) return;
+        if (Run != null || currentWave < 0 || currentWave >= waves.Count || waves[currentWave] == null) return;
         Run = voyage ?? new VoyageTotals();
         UpdateWaveText();
         CombatActive = true;
@@ -152,17 +154,20 @@ public class WaveManager : MonoBehaviour
 
     public GameObject ResolveBountyEnemy(BountyScroll contract)
     {
-        int slot = Array.IndexOf(BountyScroll.All, contract);
+        if (contract == null) return null;
+        int slot = Array.FindIndex(BountyScroll.All, item => item.PrefabName == contract.PrefabName);
         if (slot < 0) return null;
-        if (bountyEnemies != null && slot < bountyEnemies.Length && bountyEnemies[slot])
+        if (bountyEnemies != null && slot < bountyEnemies.Length && bountyEnemies[slot] &&
+            bountyEnemies[slot].name == contract.PrefabName && bountyEnemies[slot].GetComponent<maxHealth>())
             return bountyEnemies[slot];
 
         // Scenes saved before bountyEnemies was added still contain the original wave prefabs.
+        if (waves == null) return null;
         foreach (var wave in waves)
         {
             if (wave?.enemyConfigs == null) continue;
             foreach (var group in wave.enemyConfigs)
-                if (group?.enemyPrefab && group.enemyPrefab.name == contract.PrefabName)
+                if (group?.enemyPrefab && group.enemyPrefab.name == contract.PrefabName && group.enemyPrefab.GetComponent<maxHealth>())
                     return group.enemyPrefab;
         }
         return null;
@@ -174,50 +179,32 @@ public class WaveManager : MonoBehaviour
         yield return new WaitForSeconds(3f);
         HideWaveAnnouncement();
 
-        while (currentWave < waves.Count)
+        while (currentWave >= 0 && currentWave < waves.Count)
         {
             PrepareWaterChest();
-            WaveConfig waveConfig = waves[currentWave];
-            int killsAtStart = Run.Souls.Kills;
-            var contract = Run.Market.Wave == currentWave + 1 ? Run.Market.Contract : null;
-            var target = contract != null ? ResolveBountyEnemy(contract) : null;
-            if (!target) contract = null;
-            if (contract != null)
+            int number = currentWave + 1;
+            var chosen = Run.Market.Wave == number ? Run.Market.Contract : null;
+            Run.Market.CloseOffers();
+            var waveConfig = BountyScroll.Plan(waves[currentWave], number, chosen, ResolveBountyEnemy(chosen));
+            var contract = waveConfig.contract;
+            Horde = contract == null ? null : new HordePool(contract);
+            foreach (var group in waveConfig.enemyConfigs)
             {
-                // Replace combat groups only. Treasure spawns and the serialized wave stay intact.
-                var groups = waveConfig.enemyConfigs.FindAll(group => group.enemyPrefab.CompareTag("Treasure"));
-                groups.Add(new EnemyConfig
+                var delay = new WaitForSeconds(waveConfig.timeBetweenEnemies);
+                for (int i = 0; i < group.count; i++)
                 {
-                    enemyPrefab = target,
-                    count = contract.Count
-                });
-                waveConfig = new WaveConfig { enemyConfigs = groups, timeBetweenEnemies = .12f };
-            }
-
-            totalEnemiesInWave = 0;
-            foreach (var enemyConfig in waveConfig.enemyConfigs)
-            {
-                totalEnemiesInWave += enemyConfig.count;
-            }
-
-            foreach (var enemyConfig in waveConfig.enemyConfigs)
-            {
-                for (int i = 0; i < enemyConfig.count; i++)
-                {
-                    if (contract != null && i > 0 && i % 40 == 0)
+                    if (group.bounty && i > 0 && i % contract.Limit == 0)
                     {
-                        while (CountActiveEnemies() > 10) yield return null;
-                        yield return new WaitForSeconds(1f);
+                        while (CountActiveEnemies() > 0) yield return null;
+                        yield return new WaitForSeconds(.65f);
                     }
-                    SpawnEnemy(enemyConfig.enemyPrefab);
-                    yield return new WaitForSeconds(waveConfig.timeBetweenEnemies);
+                    SpawnEnemy(group.enemyPrefab, group.bounty);
+                    yield return delay;
                 }
             }
 
             while (true)
             {
-                activeEnemies.RemoveAll(enemy => enemy == null);
-
                 int remaining = CountActiveEnemies();
 
                 // A final volley can kill the last few enemies in the same frame.
@@ -241,8 +228,9 @@ public class WaveManager : MonoBehaviour
             Run.Supplies.EndWave();
             int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
-            if (contract != null && Run.Souls.Kills - killsAtStart >= contract.Count)
-                Run.Souls.TryCompleteContract(currentWave + 1, contract.Reward);
+            if (Horde != null && Horde.Kills == contract.Count)
+                Run.Souls.TryCompleteContract(number, contract.Reward);
+            CloseHorde();
             bossSpawned = false;
             isBossWave = false;
             if (currentWave == waves.Count - 1)
@@ -280,8 +268,8 @@ public class WaveManager : MonoBehaviour
                 }
                 evolutionHud = null;
             }
-            bool targetsAvailable = Array.TrueForAll(BountyScroll.All, scroll => ResolveBountyEnemy(scroll));
-            Run.Market.Prepare(currentWave + 2, waves[currentWave + 1].bossPrefab, stats, weapons, targetsAvailable);
+            Run.Market.Prepare(currentWave + 2, waves[currentWave + 1]?.bossPrefab, stats, weapons,
+                available: scroll => ResolveBountyEnemy(scroll));
             Preparation.Begin(Run.Souls.Earned - beforeReward);
             while (Preparation.Active || Preparation.Departing || Time.timeScale == 0f)
             {
@@ -298,16 +286,31 @@ public class WaveManager : MonoBehaviour
 
     public int CountActiveEnemies()
     {
+        activeEnemies.RemoveAll(enemy => !enemy || !enemy.activeSelf);
         int count = 0;
         foreach (var enemy in activeEnemies)
             if (enemy && !enemy.CompareTag("Treasure")) count++;
         return count;
     }
 
-    private void SpawnEnemy(GameObject enemyPrefab)
+    private void CloseHorde()
+    {
+        Horde?.Close();
+        Horde = null;
+    }
+
+    private void SpawnEnemy(GameObject enemyPrefab, bool bounty)
     {
         Vector2 spawnPosition = GetRandomSpawnPosition();
-        GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+        GameObject enemy;
+        if (bounty)
+        {
+            bool reuse = enemyPrefab.GetComponent<PredatorMotion>();
+            enemy = reuse ? Horde.Rent(enemyPrefab, spawnPosition, Quaternion.identity, out _)
+                : Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+            enemy.GetComponent<maxHealth>().BeginBounty(Horde, enemyPrefab, reuse, currentWave + 1);
+        }
+        else enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
         activeEnemies.Add(enemy);
     }
 
@@ -338,7 +341,7 @@ public class WaveManager : MonoBehaviour
         waveAnnouncementText.text = "Wave " + (currentWave + 1) + " incoming...";
         StartCoroutine(FadeTextInAndOut(waveAnnouncementText));
 
-        if (waves[currentWave].bossPrefab != null)
+        if (currentWave >= 0 && currentWave < waves.Count && waves[currentWave]?.bossPrefab != null)
         {
             warningText.text = "BEWARE!!!";
             warningText.color = Color.red;
@@ -386,6 +389,7 @@ public class WaveManager : MonoBehaviour
         CombatActive = false;
         if (PlayerHealth.Instance) PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelAll();
         Preparation.Reset();
+        CloseHorde();
         if (legend)
         {
             legend.gameObject.SetActive(false);

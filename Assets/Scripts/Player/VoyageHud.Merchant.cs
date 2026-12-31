@@ -24,6 +24,10 @@ public sealed partial class VoyageHud
     private float seaSpeed;
     private int selectedItem;
     private bool hunting;
+    private Image keepScroll;
+    private Text keepLabel;
+    private Text bountyProgress;
+    private int shownKills = -1;
     private VoyageMarket market;
     private bool browsingChests, awaitingCard;
     private CanvasGroup shopGroup;
@@ -64,6 +68,28 @@ public sealed partial class VoyageHud
 
     private void UpdateMerchant(WaveManager manager)
     {
+        var horde = manager ? manager.Horde : null;
+        if (horde == null)
+        {
+            if (bountyProgress) bountyProgress.gameObject.SetActive(false);
+            shownKills = -1;
+        }
+        else if (shownKills != horde.Kills)
+        {
+            if (!bountyProgress)
+            {
+                var canvas = player.levelText.canvas.rootCanvas.transform;
+                bountyProgress = ShopLabel(canvas, "Bounty progress", 0, 0, 750, 56, 32, Brass);
+                var rect = bountyProgress.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+                rect.anchoredPosition = new Vector2(0, -58);
+                bountyProgress.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
+                bountyProgress.raycastTarget = false;
+            }
+            shownKills = horde.Kills;
+            bountyProgress.gameObject.SetActive(true);
+            bountyProgress.text = $"{horde.Scroll.Name}    {shownKills} / {horde.Scroll.Count}    •    +{horde.Scroll.Reward} Souls";
+        }
         var timer = manager ? manager.Preparation : null;
         if (awaitingCard)
         {
@@ -126,7 +152,7 @@ public sealed partial class VoyageHud
         shopWave.text = $"Wave {market.Wave}   •   Countdown paused";
         currency.texture = hunting ? VoyageTextures.Soul() : pixelIcons;
         currency.uvRect = hunting ? new Rect(0,0,1,1) : new Rect(1f / 7f,0,1f / 7f,1);
-        SelectItem(hunting && market.Contract != null ? System.Array.IndexOf(BountyScroll.All, market.Contract) : 0);
+        SelectItem(hunting ? market.ActiveSlot : 0);
         shop.gameObject.SetActive(true);
         shop.SetAsLastSibling();
         foreach (var target in visitButtons) if (target) target.gameObject.SetActive(false);
@@ -197,7 +223,16 @@ public sealed partial class VoyageHud
                 Block(border, "Corner", side * 187, edge * 95, 6, 35, Brass);
             }
         }
-        hint = ShopLabel(root, "Instructions", -180, -329, 805, 53, 30, Cream);
+        hint = ShopLabel(root, "Instructions", -283, -329, 626, 67, 27, Cream);
+        keepScroll = WoodButton(root, "Keep scroll", 153, -329, 222, 73);
+        keepLabel = ShopLabel(keepScroll.transform, "Keep", 0, 0, 193, 50, 29, Brass);
+        Bind(keepScroll, () =>
+        {
+            var manager = WaveManager.Instance;
+            if (!hunting || !manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
+            if (market.TryKeep(selectedItem)) VoyageSounds.Current?.MenuClick();
+            SelectItem(selectedItem);
+        });
         for (int i = 0; i < tradeButtons.Length; i++)
         {
             int index = i;
@@ -312,6 +347,7 @@ public sealed partial class VoyageHud
         var gold = WaveManager.Instance.Run.Gold;
         shopGold.text = (hunting ? CoinManager.instance.Souls.Balance : gold.Balance).ToString();
         hint.gameObject.SetActive(hunting);
+        keepScroll.gameObject.SetActive(hunting);
         supplyRow.gameObject.SetActive(supplying);
         foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting && !supplying && !browsingChests);
         equipButton.gameObject.SetActive(selling);
@@ -364,7 +400,7 @@ public sealed partial class VoyageHud
             if (!visible) continue;
             highlights[i].gameObject.SetActive(i == index);
             var item = selling ? market.Owned(pageStart + i) : market.Item(i);
-            var scroll = BountyScroll.All[i];
+            var scroll = market.Scroll(i);
             names[i].text = hunting ? scroll.Name : item.Name;
             prices[i].text = hunting
                 ? (scroll == market.Contract ? "Accepted" : $"+{scroll.Reward} Souls")
@@ -395,13 +431,18 @@ public sealed partial class VoyageHud
         itemTitle.text = names[index].text;
         if (hunting)
         {
-            var scroll = BountyScroll.All[index];
-            itemType.text = "BOUNTY SCROLL";
-            itemInfo.text = $"Defeat {scroll.Count} {scroll.Enemy} for {scroll.Reward} Souls.";
+            var scroll = market.Scroll(index);
+            itemType.text = $"{scroll.Risk}    /    +{scroll.Reward} Souls";
+            itemInfo.text = $"Defeat {scroll.Count} {scroll.Enemy}   •   Up to {scroll.Limit} at once";
             action.interactable = market.Contract == null;
-            actionLabel.text = action.interactable ? "Accept" : scroll == market.Contract ? "Accepted" : "Locked";
-            hint.text = market.Contract == null ? "Choose one free contract for the next wave."
-                                                 : $"{market.Contract.Name} accepted   •   Wave {market.Wave}";
+            actionLabel.text = action.interactable ? "Activate" : scroll == market.Contract ? "Accepted" : "Locked";
+            keepScroll.gameObject.SetActive(market.Wave < 29);
+            keepScroll.GetComponent<UnityEngine.UI.Button>().interactable = market.Saved == null && market.Contract == null;
+            keepLabel.text = market.Saved == scroll ? "Kept" : market.Saved != null ? "Slot full" : "Keep";
+            hint.text = market.Contract != null ? $"{market.Contract.Name} active for wave {market.Wave}" :
+                market.Saved != null ? $"{market.Saved.Name} kept through wave {market.ExpiresAfter}" :
+                market.Wave >= 29 ? "Last hunt   •   Activate one free contract." :
+                "Activate one for free or keep it for the next hunt.";
         }
         else if (selling)
         {

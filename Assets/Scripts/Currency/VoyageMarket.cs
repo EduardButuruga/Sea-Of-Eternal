@@ -34,17 +34,37 @@ public sealed class VoyageMarket
     public int RerollCost { get; private set; } = 10;
     private readonly System.Random random = new();
     public int Wave { get; private set; }
+    private readonly BountyScroll[] offers = new BountyScroll[Slots];
+    public BountyScroll Scroll(int slot) => slot >= 0 && slot < Slots ? offers[slot] : null;
+    public int ActiveSlot => Contract == null ? 0 : System.Array.IndexOf(offers, Contract);
+    public BountyScroll Saved { get; private set; }
+    public int ExpiresAfter { get; private set; }
     public bool CanHunt { get; private set; }
     public BountyScroll Contract { get; private set; }
     public MerchantItem Item(int slot) => stock[slot];
     public bool Sold(int slot) => sold[slot];
 
-    public void Prepare(int wave, bool boss, PlayerStats stats, WeaponUnlocks weapons, bool targetsAvailable = true)
+    public void Prepare(int wave, bool boss, PlayerStats stats, WeaponUnlocks weapons, bool targetsAvailable = true,
+        System.Func<BountyScroll, bool> available = null)
     {
         if (wave <= Wave) return;
         Wave = wave;
-        CanHunt = targetsAvailable && !boss && wave % 5 != 0;
         Contract = null;
+        System.Array.Clear(offers, 0, Slots);
+        if (wave > ExpiresAfter) Saved = null;
+        CanHunt = targetsAvailable && !boss && wave % 5 != 0;
+        if (CanHunt)
+        {
+            int count = 0;
+            if (Saved != null && (available == null || available(Saved))) offers[count++] = Saved;
+            int start = available == null ? 0 : Mathf.Max(0, wave - 2 - wave / 5) * Slots;
+            for (int i = 0; i < BountyScroll.All.Length && count < Slots; i++)
+            {
+                var scroll = BountyScroll.All[(start + i) % BountyScroll.All.Length];
+                if (scroll != Saved && (available == null || available(scroll))) offers[count++] = scroll;
+            }
+            CanHunt = count == Slots;
+        }
         RerollCost = 10;
         Restock(stats, weapons);
         Reserved = -1;
@@ -151,31 +171,25 @@ public sealed class VoyageMarket
         return true;
     }
 
-    public bool TryAccept(int slot)
+    public bool TryKeep(int slot)
     {
-        if (!CanHunt || Contract != null || slot < 0 || slot >= Slots) return false;
-        Contract = BountyScroll.All[slot];
+        if (!CanHunt || Wave >= 29 || Contract != null || Saved != null || Scroll(slot) == null) return false;
+        Saved = Scroll(slot);
+        ExpiresAfter = Wave + (Wave % 5 == 4 ? 2 : 1);
         return true;
     }
-}
 
-public sealed class BountyScroll
-{
-    public readonly string Name, Enemy, PrefabName;
-    public readonly int Count, Reward;
-    private BountyScroll(string name, string enemy, string prefabName, int count, int reward)
+    public bool TryAccept(int slot)
     {
-        Name = name;
-        Enemy = enemy;
-        PrefabName = prefabName;
-        Count = count;
-        Reward = reward;
+        if (!CanHunt || Contract != null || Scroll(slot) == null) return false;
+        Contract = Scroll(slot);
+        if (Saved == Contract) Saved = null;
+        return true;
     }
 
-    public static readonly BountyScroll[] All =
+    public void CloseOffers()
     {
-        new("Shark Hunter", "sharks", "Enemy 3", 400, 25),
-        new("Piranha Frenzy", "piranhas", "Enemy 2", 180, 12),
-        new("Orca Hunt", "orcas", "Enemy 1", 90, 15)
-    };
+        CanHunt = false;
+        if (Wave >= ExpiresAfter) Saved = null;
+    }
 }

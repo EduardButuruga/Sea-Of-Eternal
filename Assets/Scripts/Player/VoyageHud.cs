@@ -183,7 +183,7 @@ public sealed partial class VoyageHud : MonoBehaviour
         if (shownSeconds != seconds)
         {
             shownSeconds = seconds;
-            bool boss = manager.waves[waveNumber].bossPrefab;
+            bool boss = waveNumber < manager.waves.Count && manager.waves[waveNumber]?.bossPrefab;
             waveCountdown.color = boss ? new Color32(148, 32, 18, 255) : Ink;
             waveCountdown.text = boss ? $"Boss wave {waveNumber + 1} in {seconds}s" : $"Wave {waveNumber + 1} in {seconds}s";
         }

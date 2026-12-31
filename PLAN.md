@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 30/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează valurile configurabile în etapa 31. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 35/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează HUD-ul și magazinul în etapa 36. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -102,11 +102,11 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 7 — Contracte și provocări pentru noile arme
 
-- [ ] **31. Valuri configurabile.** Aplică modificările de compoziție, număr și statistici pe o copie a valului. Verifică indicii de spawn și protejează valurile de boss și alegerile de după ele.
-- [ ] **32. Inventarul contractelor.** Păstrează cele trei pergamente gratuite oferite de Bounty Hunters. Permite păstrarea și activarea unui singur contract pe val obișnuit. Verifică expirarea și revenirea din magazin.
-- [ ] **33. Hoarde.** Testează cele cinci arme pe Shark Hunter, Piranha Frenzy și Orca Hunt. Introdu Pirate Invasion și Endless Horde în grupuri limitate, cu obiectiv și condiție clară de încheiere.
-- [ ] **34. Provocări speciale.** Introdu Blood Moon, Undead Waters, Royal Armada și contracte blestemate. Afișează riscul și premiul înainte de acceptare. Verifică finalizarea cu fiecare armă principală, inclusiv fără iteme rare.
-- [ ] **35. Recompense și performanță.** Acordă premiul o singură dată. Verifică eliminările prin foc, otravă, explozii și aliați. Măsoară timpii de cadru și reutilizează proiectilele, efectele și inamicii în testul cu 400 de rechini.
+- [x] **31. Valuri configurabile.** [Planul valului](Assets/Scripts/Wave/BountyScroll.cs) copiază grupurile, păstrează comorile și protejează valurile de boss. Modificările de viață și viteză se aplică doar țintelor contractului.
+- [x] **32. Inventarul contractelor.** Trei pergamente gratuite, o singură activare pe val obișnuit. Keep rezervă un pergament până la următoarea vânătoare inclusiv. Redeschiderea păstrează selecția activată.
+- [x] **33. Hoarde.** Shark Hunter, Piranha Frenzy, Orca Hunt, Pirate Invasion și Endless Horde apar în grupuri limitate. Contorul arată eliminările confirmate și obiectivul final.
+- [x] **34. Provocări speciale.** Blood Moon, Undead Waters, Royal Armada, Cursed Swarm și Cursed Deep indică riscul, obiectivul și premiul înainte de activare. Vezi [catalogul și verificările](ARCHITECTURE.md).
+- [x] **35. Recompense și performanță.** Plata unică depinde de eliminarea tuturor țintelor. [HordePool](Assets/Scripts/Wave/HordePool.cs) reutilizează prădători, proiectile și efectele numerice. Testul Shark Hunter acoperă 400 de rechini.
 
 ## Faza 8 — Informații, echilibrare și validare
 

@@ -13,6 +13,8 @@ public class Bullet : MonoBehaviour
 
     private Rigidbody2D body;
     private bool spent;
+    private HordePool pool;
+    private GameObject sourcePrefab;
     private CannonAttack attack;
     private BroadsideVolley volley;
     private Vector2 origin;
@@ -29,12 +31,24 @@ public class Bullet : MonoBehaviour
         BroadsideVolley volley = null, float power = 1, float turn = 0, bool heavy = false)
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        var shot = Instantiate(prefab, origin, Quaternion.Euler(0, 0, angle));
+        var pool = WaveManager.Instance?.Horde;
+        bool reused = false;
+        var rotation = Quaternion.Euler(0, 0, angle);
+        var shot = pool != null ? pool.Rent(prefab, origin, rotation, out reused) : Instantiate(prefab, origin, rotation);
         if (shot.TryGetComponent(out Rigidbody2D rb))
             rb.linearVelocity = direction * stats.Speed * (kind == ShotKind.Main ? 1 : 1.6f) + inheritedVelocity;
-        if (shot.TryGetComponent(out Animator animator))
+        if (!reused && shot.TryGetComponent(out Animator animator))
             animator.SetFloat("isCritical", critical ? 1f : 0f);
         if (!shot.TryGetComponent(out Bullet bullet)) return;
+        bullet.pool = pool;
+        bullet.sourcePrefab = prefab;
+        if (reused)
+        {
+            bullet.spent = false;
+            bullet.pierceCount = 0;
+            bullet.Invoke(nameof(SplashDown), bullet.life);
+            if (CannonballEffects.Current) CannonballEffects.Current.RenderShot(shot.GetComponent<SpriteRenderer>(), critical);
+        }
         bullet.attack = attack;
         bullet.volley = volley;
         bullet.origin = origin;
@@ -80,10 +94,21 @@ public class Bullet : MonoBehaviour
         if (kind == ShotKind.Shard && attack.Active && attack.Build.FirestormShards)
             attack.Ignite(transform.position, .85f, 2, .08f);
         spent = true;
-        Destroy(gameObject);
         VoyageSounds.Current?.SplashDown(transform.position);
         if (CannonballEffects.Current)
             CannonballEffects.Current.Splash(transform.position, body.linearVelocity.normalized);
+        Release();
+    }
+
+    private void Release()
+    {
+        if (pool == null) { Destroy(gameObject); return; }
+        CancelInvoke();
+        hit.Clear();
+        attack = null;
+        volley = null;
+        body.angularVelocity = 0;
+        pool.Return(sourcePrefab, gameObject, .05f);
     }
 
     public void SetDamage(float damage, bool isCriticalHit)
@@ -130,6 +155,6 @@ public class Bullet : MonoBehaviour
                 else spent = true;
             }
         }
-        if (spent) Destroy(gameObject);
+        if (spent) Release();
     }
 }

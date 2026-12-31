@@ -229,7 +229,28 @@ Procentele devin bonusuri fixe calculate la achiziție. Inventarul păstrează r
 
 La începutul luptei, Regeneration reface 2 HP pe secundă timp de 10 secunde pentru 20 aur. Fury adaugă 50% din multiplicatorul de daune al tunurilor și butoaielor pentru 12 secunde la prețul de 25 aur. Shield blochează toate loviturile timp de 6 secunde pentru 30 aur. Cronometrele de sub bara de viață folosesc timpul jocului. Efectele expiră cel târziu la sfârșitul valului, inclusiv la scufundare. Verifică și redeschiderea ambelor magazine înainte de plecare.
 
-[Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) intră din dreapta înaintea valurilor obișnuite, în fața celorlalți doi comercianți. Trece pe deasupra navei jucătorului și oprește în stânga. Un singur pergament gratuit poate înlocui grupurile de luptă. Comorile rămân intacte. În SampleScene, ordinea prefaburilor din `bountyEnemies` corespunde listei `BountyScroll.All`. Dacă lista lipsește sau are poziții goale, managerul caută țintele după numele prefaburilor din valurile existente. Dacă nu găsește toate cele trei ținte, magazinul rămâne disponibil fără nava vânătorilor. Dacă ținta dispare după acceptare, valul obișnuit continuă fără bonusul de contract. Shark Hunter cere 400 de rechini pentru 25 Souls, Piranha Frenzy 180 de piranha pentru 12 Souls, iar Orca Hunt 90 de orci pentru 15 Souls. După fiecare grup de 40, se așteaptă cel mult 10 inamici rămași și încă o secundă înainte de grupul următor. Plata cere terminarea valului și numărul de eliminări confirmate. Valurile de boss folosesc configurația inițială.
+[Nava vânătorilor](Assets/UI/Resources/Merchant/Hunters.png) intră din dreapta înaintea valurilor obișnuite. [VoyageMarket](Assets/Scripts/Currency/VoyageMarket.cs) oferă trei pergamente gratuite distincte. Activate fixează contractul pentru valul afișat. Keep păstrează un pergament până la următoarea vizită eligibilă inclusiv, chiar dacă între timp apare un boss. Un pergament păstrat ocupă primul loc la revenire. Poți activa alt contract pentru valul curent. Nu poți păstra un pergament înaintea ultimului val obișnuit. Ofertele rămân stabile la redeschidere și la reîmprospătarea magazinului.
+
+[Catalogul contractelor](Assets/Scripts/Wave/BountyScroll.cs) definește grupurile. Următorul grup apare la 0,65 s după eliminarea celui anterior. Viața unei ținte pornește de la valoarea de bază a prefabului și crește liniar cu 5% din bază pentru fiecare val după al doilea. Modificatorul din tabel se aplică la final, înainte de rotunjirea în sus. Viteza este relativă la prefab.
+
+| Pergament | Obiectiv | Grup | Modificator | Souls |
+|---|---|---:|---|---:|
+| Shark Hunter | 400 rechini | 40 | — | 25 |
+| Piranha Frenzy | 180 piranha | 30 | — | 12 |
+| Orca Hunt | 90 orci | 15 | — | 15 |
+| Pirate Invasion | 36 nave gri | 9 | — | 16 |
+| Endless Horde | 300 piranha | 30 | +15% viteză | 18 |
+| Blood Moon | 100 rechini | 20 | +40% viteză | 19 |
+| Undead Waters | 24 nave fantomă | 6 | +25% HP | 18 |
+| Royal Armada | 15 nave HellBoat | 5 | +35% HP | 22 |
+| Cursed Swarm | 160 piranha | 32 | +100% HP | 20 |
+| Cursed Deep | 60 orci | 12 | +50% HP și viteză | 24 |
+
+WaveManager verifică numele și componenta de viață în bountyEnemies și caută țintele lipsă în configurațiile valurilor. Oferă contracte numai dacă găsește trei opțiuni. Dacă dispare ținta, folosește valul original fără bonus. Copia păstrează comorile. Valurile cu boss și multiplii de cinci sunt protejați. Numai țintele create pentru contract raportează eliminarea prin maxHealth.Die. La terminarea valului, VoyageSouls validează plata o singură dată. Costul este zero, iar premiul se adaugă celor 2 Souls pentru încheierea valului.
+
+[HordePool](Assets/Scripts/Wave/HordePool.cs) păstrează maximum 128 de obiecte inactive per prefab până la finalul contractului. Prădătorii reutilizabili păstrează corpul și folosesc particule de apă și sânge în locul desprinderii modelului la moarte. Reapar după minimum 6 s pentru expirarea efectelor întârziate. Ghiulelele își resetează țintele, dimensiunea, rotația și apelurile programate. Numerele de daune își reiau animația la fiecare utilizare.
+
+În Play Mode, testul controlat Shark Hunter a măsurat 783 de cadre fără captură, cu 6,22 ms la mediană și 12,17 ms la percentila 95. Au fost maximum 40 de ținte active și 325 reutilizări de inamici, 2.389 de proiectile și 368 de afișaje de daune. Valorile descriu rularea în Editor cu timp simulat și tragere asistată. Verificarea separată a celor 50 de perechi armă–contract folosește grupuri apropiate, atacuri accelerate și daune amplificate, fără iteme. Acoperă focul, otrava, exploziile, proiectilele, harponul și focurile spectrale. Echilibrarea în expediții normale rămâne în etapa 38.
 
 ## Verificarea unei expediții
 

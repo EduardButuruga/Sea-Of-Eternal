@@ -5,18 +5,31 @@ using TMPro;
 
 public class DamagePopUP : MonoBehaviour
 {
+    private HordePool pool;
+    private GameObject sourcePrefab;
+
+    private static DamagePopUP Spawn(Vector3 point)
+    {
+        var prefab = GameAssets.i.pfDamagePopup.gameObject;
+        var pool = WaveManager.Instance?.Horde;
+        var item = pool != null ? pool.Rent(prefab, point, Quaternion.identity, out _)
+            : Instantiate(prefab, point, Quaternion.identity);
+        var popup = item.GetComponent<DamagePopUP>();
+        popup.pool = pool;
+        popup.sourcePrefab = prefab;
+        return popup;
+    }
+
     public static DamagePopUP Create(Vector3 position, int damageAmount, bool isCriticalHit, Vector3 offset)
     {
-        Transform damagePopupTransform = Instantiate(GameAssets.i.pfDamagePopup, position + offset, Quaternion.identity);
-        DamagePopUP damagePopup = damagePopupTransform.GetComponent<DamagePopUP>();
+        var damagePopup = Spawn(position + offset);
         damagePopup.Setup(damageAmount, isCriticalHit);
         return damagePopup;
     }
 
     public static DamagePopUP Create(Vector3 position, int damageAmount, Vector3 offset)
     {
-        Transform damagePopupTransform = Instantiate(GameAssets.i.pfDamagePopup, position + offset, Quaternion.identity);
-        DamagePopUP damagePopup = damagePopupTransform.GetComponent<DamagePopUP>();
+        var damagePopup = Spawn(position + offset);
         damagePopup.Setup(damageAmount);
         return damagePopup;
     }
@@ -95,7 +108,8 @@ public class DamagePopUP : MonoBehaviour
             textMesh.color = textColor;
             if (textColor.a < 0)
             {
-                Destroy(gameObject);
+                if (pool == null) Destroy(gameObject);
+                else pool.Return(sourcePrefab, gameObject);
             }
         }
     }

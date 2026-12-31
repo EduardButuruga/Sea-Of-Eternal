@@ -21,10 +21,29 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     public Animator animator;
     public WaveManager waveManager;
 
+    private HordePool horde;
+    private GameObject pooledPrefab;
+
+    internal void BeginBounty(HordePool pool, GameObject prefab, bool reuse, int wave)
+    {
+        horde = pool;
+        pooledPrefab = reuse ? prefab : null;
+        isDead = false;
+        Health = currentHealth = Mathf.Ceil(baseHealth * pool.Scroll.HealthScale(wave));
+        if (TryGetComponent(out SimpleEnemyChase chase))
+        {
+            chase.speed = prefab.GetComponent<SimpleEnemyChase>().speed * pool.Scroll.SpeedFactor;
+            chase.enabled = true;
+        }
+        if (TryGetComponent(out AIChase ship))
+            ship.speed = prefab.GetComponent<AIChase>().speed * pool.Scroll.SpeedFactor;
+    }
+
     void Start()
     {
         waveManager = GameObject.FindWithTag("WaveManager").GetComponent<WaveManager>();
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
+        if (horde != null) return;
         Health = baseHealth * Mathf.Pow(healthGrowing, waveManager.currentWave-1);
         currentHealth = Health;
     }
@@ -63,7 +82,8 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
 
     public void IncreaseHealth(int waveNumber)
     {
-        //20%
+        // AIChase.Start may run after the contract has already set the hull's HP.
+        if (horde != null) return;
         Health = baseHealth * Mathf.Pow(1.2f, waveNumber);
         currentHealth = Health;
     }
@@ -71,12 +91,21 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     private void Die()
     {
         isDead = true;
+        horde?.RecordKill();
         WaveManager.Instance?.Barrels?.OnKill(this);
         if (TryGetComponent(out BroadsideStatus status)) status.Shatter();
         WaveManager.Instance?.Run?.Souls.RecordKill();
         if (TryGetComponent(out SimpleEnemyChase chase)) chase.enabled = false;
         bool sinking = TryGetComponent(out ShipMotion ship) && ship.Sink();
-        if (!sinking && TryGetComponent(out PredatorMotion predator)) sinking = predator.Sink();
+        if (pooledPrefab)
+        {
+            // Keep the swimming mesh and wake attached for the next pack.
+            var sea = CannonballEffects.Current;
+            sea?.Splash(transform.position, -transform.right, .8f);
+            sea?.BloodCloud(transform.position, -transform.right, .8f);
+            sinking = true;
+        }
+        else if (!sinking && TryGetComponent(out PredatorMotion predator)) sinking = predator.Sink();
         if (!sinking) animator.SetTrigger("Die");
         if (playerXp != null)
         {
@@ -85,6 +114,13 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
 
         Coin.DropFromEnemy(coinPrefab, transform.position, dropRadius, minCoins, maxCoins,
             playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f);
-        Destroy(gameObject, sinking ? 0 : .5f);
+        if (!pooledPrefab) Destroy(gameObject, sinking ? 0 : .5f);
+        else
+        {
+            if (status) Destroy(status);
+            if (TryGetComponent(out HarpoonStatus hook)) Destroy(hook);
+            if (chase) chase.ResetPursuit();
+            horde.Return(pooledPrefab, gameObject, 6);
+        }
     }
 }
