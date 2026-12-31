@@ -107,6 +107,12 @@ public class VoyageMarketTests
             var build = new CannonBuild(state, all);
             Assert.AreEqual(branch == 0, build.BlastWave);
             Assert.AreEqual(branch == 1, build.Minigun);
+            Assert.AreEqual(branch == 1 ? .8f : 1f, new CannonBuild(state, Ammo.None).Interval(1));
+            Assert.AreEqual(1f, build.PierceMultiplier(0));
+            Assert.AreEqual(branch == 2 ? 1.2f : 1f, build.PierceMultiplier(2));
+            Assert.AreEqual(branch == 2 ? 1.4f : 1f, build.PierceMultiplier(9));
+            Assert.AreEqual(branch == 0 || legendary == 2, build.BleedsOnHit);
+            Assert.False(new CannonBuild(state, Ammo.None).BleedsOnHit);
             Assert.AreEqual(branch == 1 ? 10 : branch == 2 ? 25 : 20, build.Damage(20));
             Assert.AreEqual(branch == 1 ? 1f / 3.5f : 1f, build.Interval(1));
             Assert.AreEqual(branch == 1 ? .5f : 1f, build.ProjectileScale);
@@ -117,8 +123,10 @@ public class VoyageMarketTests
             if (branch == 2)
             {
                 var piercing = new CannonBuild(state, Ammo.None);
-                Assert.False(piercing.StopsAfter(2, 1));
-                Assert.True(piercing.StopsAfter(3, 1));
+                Assert.False(piercing.StopsAfter(6, 4));
+                Assert.True(piercing.StopsAfter(7, 4));
+                Assert.False(piercing.StopsAfter(10, 8));
+                Assert.True(piercing.StopsAfter(11, 8));
                 Assert.AreEqual(10, piercing.PrimarySpeed(10));
             }
             Assert.AreEqual(specialization == 0, build.Wildfire);

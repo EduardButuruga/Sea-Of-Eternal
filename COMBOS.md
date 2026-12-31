@@ -41,7 +41,7 @@ ID-urile 01–97 sunt disponibile în [catalogul comerciantului](ITEME.txt). Se 
 | 92 | Burning Oil | +25% daune de foc |
 | 93 | Splitter | 5 schije cu efecte la impact, câte 30% daune |
 | 94 | Magnetic Core | +40% forță de atragere |
-| 95 | Blood Powder | Exploziile aplică sângerare 3 s |
+| 95 | Blood Powder | Exploziile și loviturile directe cu Apocalypse aplică sângerare 3 s |
 | 96 | Lucky Bullet | 10% șansă de proiectil suplimentar la focul inițial |
 | 97 | Cursed Ammo | +100% daune de proiectil, −30% cadență |
 
@@ -51,14 +51,14 @@ Obiectele 76–90 sunt active pentru Musketeers din etapa 27. Rețetele M01–M1
 
 | ID | După valul | Evoluție și efect de bază | Iteme necesare | Combo și efect suplimentar |
 |---|---|---|---|---|
-| H01 | 5 | **Explosive Shot** — Proiectilul explodează la impact. | 91 Gunpowder | **Blast Wave** — Explozia produce o undă vizibilă fără să împingă inamicii. |
-| H02 | 5 | **Rapid Fire** — Ține apăsat pentru foc continuu. | 96 Lucky Bullet | **Minigun** — Cadență ×3,5, daune și dimensiuni ale proiectilelor la 50%. |
-| H03 | 5 | **Piercing Shot** — Proiectilul străpunge 3 ținte. | 97 Cursed Ammo | **Rail Shot** — Ghiulelele cu vârf ascuțit au +150% viteză și +5 daune și străpung oricâte ținte în timpul zborului. Șansa de critic rămâne cea a tunului. |
-| H04 | 15 | **Incendiary** — Impactul lasă jar timp de 3 s. | 92 Burning Oil | **Wildfire** — Prima țintă incendiată transmite focul unui vecin. |
-| H05 | 15 | **Fragmentation** — Primul impact produce 4 schije. | 93 Splitter | **Fragmentation** — Primul impact produce 5 schije. Fiecare transmite 30% din dauna ghiulelei și aplică efectele de impact compatibile fără să se fragmenteze din nou. |
-| H06 | 15 | **Implosion** — Impactul atrage inamicii din jur. | 94 Magnetic Core | **Vortex** — Fiecare impact creează un vârtej de rază 4 timp de 3 s. Atrage inamicii obișnuiți și provoacă 15% din dauna tunului la fiecare 0,5 s, inclusiv boșilor. |
-| H07 | 25 | **Meteor Cannon** — Fiecare al cincilea foc invocă un meteor. | 16 Heavy Shot | **Aftershock** — Meteorul produce o undă întârziată la 40% din daune. |
-| H08 | 25 | **Volcanic Cannon** — Impactul creează o zonă de lavă. | 22 Hot Chamber | **Eruption** — Lava aplică 19% din dauna tunului la fiecare 0,5 s în loc de 22% și aruncă 3 proiectile la expirare. |
+| H01 | 5 | **Explosive Shot** — Fiecare impact provoacă 50% din dauna loviturii în jurul țintei. | 91 Gunpowder | **Blast Wave** — Explozia produce o undă vizibilă fără să împingă inamicii. |
+| H02 | 5 | **Rapid Fire** — Ține apăsat pentru foc continuu cu +25% cadență. | 96 Lucky Bullet | **Minigun** — Cadență totală ×3,5, daune și dimensiuni ale proiectilelor la 50%. |
+| H03 | 5 | **Piercing Shot** — Ghiuleaua poate lovi 3 ținte în plus. Fiecare țintă deja străpunsă crește dauna următoarei lovituri cu 10%, până la +40%. | 97 Cursed Ammo | **Rail Shot** — Ghiulelele cu vârf ascuțit au +150% viteză și +5 daune și străpung oricâte ținte în timpul zborului. Șansa de critic rămâne cea a tunului. |
+| H04 | 15 | **Incendiary** — Impactul lasă jar timp de 3 s. Cel mult două lovituri de jar la fiecare 0,5 s pe țintă și ghiulea. | 92 Burning Oil | **Wildfire** — Prima țintă incendiată transmite focul unui vecin. |
+| H05 | 15 | **Fragmentation** — Primul impact produce 4 schije. Două urmăresc ținte diferite din apropiere, inclusiv cu Splitter. | 93 Splitter | **Fragmentation** — Primul impact produce 5 schije. Fiecare transmite 30% din dauna ghiulelei și aplică efectele de impact compatibile fără să se fragmenteze din nou. |
+| H06 | 15 | **Implosion** — Impactul atrage inamicii și provoacă o singură lovitură de 25% în centru. Vortex înlocuiește acest efect. | 94 Magnetic Core | **Vortex** — Fiecare impact creează un vârtej de rază 4 timp de 3 s. Atrage inamicii obișnuiți și provoacă 15% din dauna tunului la fiecare 0,5 s, inclusiv boșilor. |
+| H07 | 25 | **Meteor Cannon** — Fiecare al cincilea foc invocă un meteor care provoacă 450% din dauna tunului tuturor țintelor din zonă. | 16 Heavy Shot | **Aftershock** — Unda întârziată provoacă 120% din dauna tunului. |
+| H08 | 25 | **Volcanic Cannon** — Impactul creează lavă timp de 4 s. Cel mult două lovituri de lavă la fiecare 0,5 s pe țintă și ghiulea, inclusiv din schije. | 22 Hot Chamber | **Eruption** — Lava aplică 19% din dauna tunului la fiecare 0,5 s în loc de 22% și aruncă 3 proiectile la expirare. |
 | H09 | 25 | **Apocalypse** — Eliminările directe declanșează explozii. | 95 Blood Powder | **Powder Trail** — Explozia unei ținte care sângerează lasă o linie de foc spre cel mai apropiat adversar. |
 | H10 | Secret | **Fragmentation** | 92 Burning Oil + 93 Splitter | **Firestorm Shards** — Schijele incendiază apa timp de 2 s. |
 

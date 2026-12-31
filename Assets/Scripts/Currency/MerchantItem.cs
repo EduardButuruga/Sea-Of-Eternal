@@ -289,7 +289,7 @@ public sealed class MerchantItem
         new(Ammo.BurningOil, "Burning Oil", 50, "+25% fire damage"),
         new(Ammo.Splitter, "Splitter", 60, "5 shards with impact effects at 30% damage"),
         new(Ammo.MagneticCore, "Magnetic Core", 55, "+40% pull strength"),
-        new(Ammo.BloodPowder, "Blood Powder", 65, "Explosions cause bleeding for 3s"),
+        new(Ammo.BloodPowder, "Blood Powder", 65, "3s bleed on explosions and Apocalypse hits"),
         new(Ammo.LuckyBullet, "Lucky Bullet", 55, "10% chance to fire an extra shot"),
         new(Ammo.CursedAmmo, "Cursed Ammo", 85, "+100% projectile damage / -30% fire rate"),
     };

@@ -148,7 +148,7 @@ MUNIȚIE  |  Apare pentru echipament compatibil. Un singur exemplar din fiecare.
 92   Ulei arzător / Burning Oil   |   50 aur   |   +25% daune de foc
 93   Fragmentator / Splitter   |   60 aur   |   5 schije cu efecte la impact, câte 30% daune
 94   Nucleu magnetic / Magnetic Core   |   55 aur   |   +40% forță de atragere
-95   Pulbere de sânge / Blood Powder   |   65 aur   |   Exploziile aplică sângerare timp de 3 s
+95   Pulbere de sânge / Blood Powder   |   65 aur   |   Exploziile și loviturile directe cu Apocalypse aplică sângerare timp de 3 s
 96   Glonț norocos / Lucky Bullet   |   55 aur   |   10% șansă de proiectil suplimentar la focul inițial
 97   Muniție blestemată / Cursed Ammo   |   85 aur   |   +100% daune de proiectil, −30% cadență
 

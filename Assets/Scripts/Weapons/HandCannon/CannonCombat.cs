@@ -41,13 +41,35 @@ public sealed class CannonAttack
     private readonly GameObject prefab;
     private readonly CannonStats stats;
     private readonly int wave;
-    private readonly HashSet<IFlatDamageTarget> propagated = new();
-    private bool spreadFire;
+    private sealed class Volley
+    {
+        public readonly HashSet<IFlatDamageTarget> propagated = new();
+        public bool spreadFire;
+    }
+
+    private readonly Volley volley;
+    private ZoneHits embers, lava;
+
+    // Each projectile and its shards share two damage slots per target and fire type.
+    private sealed class ZoneHits
+    {
+        private readonly Dictionary<IFlatDamageTarget, (double first, double second)> next = new();
+
+        public bool Allow(IFlatDamageTarget target)
+        {
+            double now = Time.timeAsDouble;
+            next.TryGetValue(target, out var times);
+            if (now + .0001 < times.first) return false;
+            next[target] = (times.second, now + .5);
+            return true;
+        }
+    }
     private WaveManager Manager => WaveManager.Instance;
     public bool Active => Manager && Manager.Run?.Cannon == combat && Manager.currentWave == wave;
 
     public CannonAttack(CannonCombat combat, GameObject prefab, CannonStats stats)
     {
+        volley = new Volley();
         this.combat = combat;
         Build = combat.Build;
         this.prefab = prefab;
@@ -55,11 +77,21 @@ public sealed class CannonAttack
         wave = Manager.currentWave;
     }
 
+    private CannonAttack(CannonAttack source)
+    {
+        combat = source.combat;
+        Build = source.Build;
+        prefab = source.prefab;
+        stats = source.stats;
+        wave = source.wave;
+        volley = source.volley;
+    }
+
     public void Launch(Vector2 point, Vector2 direction, Vector2 velocity, bool critical, Vector2 aim)
     {
         Bullet.Launch(prefab, point, direction, velocity, stats, critical, this);
         if (CannonCombat.ExtraShot(Build.Items))
-            Bullet.Launch(prefab, point, Rotate(direction, 6), velocity, stats, critical, this);
+            Bullet.Launch(prefab, point, Rotate(direction, 6), velocity, stats, critical, new CannonAttack(this));
         if (combat.CountMeteor(Build.Meteor)) Manager.StartCoroutine(Meteor(aim));
     }
 
@@ -80,14 +112,14 @@ public sealed class CannonAttack
 
     private static Vector2 Position(IFlatDamageTarget target) => ((Component)target).transform.position;
 
-    public static IFlatDamageTarget Nearest(Vector2 p, float radius, IFlatDamageTarget except)
+    public static IFlatDamageTarget Nearest(Vector2 p, float radius, IFlatDamageTarget except, IFlatDamageTarget secondExcept = null)
     {
         IFlatDamageTarget best = null;
         float limit = radius * radius;
         foreach (var target in Nearby(p, radius))
         {
             float distance = (Position(target) - p).sqrMagnitude;
-            if (target == except || distance >= limit) continue;
+            if (target == except || target == secondExcept || distance >= limit) continue;
             best = target;
             limit = distance;
         }
@@ -95,12 +127,12 @@ public sealed class CannonAttack
     }
 
     public bool AllowSecondary(IFlatDamageTarget target) =>
-        propagated.Contains(target) || (propagated.Count < 8 && propagated.Add(target));
+        volley.propagated.Contains(target) || (volley.propagated.Count < 8 && volley.propagated.Add(target));
 
     public void Impact(Vector2 p, IFlatDamageTarget victim, bool first, bool killed, float damage, bool critical = false)
     {
-        if (Build.Explosive) Blast(p, 2.4f, damage * .65f, victim, Build.BlastWave);
-        if (Build.Incendiary) Ignite(p, 1.8f, 3, .15f, true);
+        if (Build.Explosive) Blast(p, 2.4f, damage * .5f, victim, Build.BlastWave);
+        if (Build.Incendiary) Ignite(p, 1.8f, 3, .15f, spread: true, hits: embers ??= new ZoneHits());
         if (Build.Fragmentation && first) Scatter(p, Build.Shards, victim, true, critical && Build.FragmentationCombo);
         if (Build.Vortex)
         {
@@ -110,10 +142,12 @@ public sealed class CannonAttack
         {
             CannonballEffects.Current?.Burst(p, 4, true);
             foreach (var target in Nearby(p, 4)) Pull(target, p, 1.45f);
+            foreach (var target in Nearby(p, 1.8f))
+                target.StrikeFrom(WeaponKind.HandCannon, Damage * .25f);
         }
         if (Build.Volcanic || (Build.Apocalypse && killed))
             LegendaryEffects.Strike(WeaponKind.HandCannon, p);
-        if (Build.Volcanic) Ignite(p, 2.4f, 4, Build.LavaTickMultiplier, false, Build.Eruption);
+        if (Build.Volcanic) Ignite(p, 2.4f, 4, Build.LavaTickMultiplier, eruption: Build.Eruption, hits: lava ??= new ZoneHits());
         if (Build.Apocalypse && killed)
         {
             Blast(p, 3, damage, victim, false);
@@ -127,7 +161,7 @@ public sealed class CannonAttack
                 }
             }
         }
-        if (Build.Explosive && Build.Has(Ammo.BloodPowder)) combat.Bleed(victim, Damage * .12f);
+        if (Build.BleedsOnHit) combat.Bleed(victim, Damage * .12f);
     }
 
     private void Blast(Vector2 p, float radius, float damage, IFlatDamageTarget except, bool wave)
@@ -194,7 +228,7 @@ public sealed class CannonAttack
         }
         if (!Active) yield break;
         LegendaryEffects.Strike(WeaponKind.HandCannon, p);
-        Blast(p, 4, Damage * 3, null, false);
+        Blast(p, 4, Damage * 4.5f, null, false);
         if (!Build.Aftershock) yield break;
         yield return new WaitForSeconds(.45f);
         if (Active) Blast(p, 4, Damage * 1.2f, null, false);
@@ -202,29 +236,37 @@ public sealed class CannonAttack
 
     private void Scatter(Vector2 p, int count, IFlatDamageTarget origin, bool shards, bool critical = false)
     {
+        IFlatDamageTarget first = null;
         for (int i = 0; i < count; i++)
         {
-            Vector2 dir = Rotate(Vector2.right, 360f * i / count + 15);
+            var target = shards && i < 2 ? Nearest(p, 8, origin, first) : null;
+            if (i == 0) first = target;
+            Vector2 dir = target != null ? (Position(target) - p).normalized : Vector2.zero;
+            if (dir == Vector2.zero) dir = Rotate(Vector2.right, 360f * i / count + 15);
             Bullet.Launch(prefab, p + dir * .32f, dir, Vector2.zero, stats, critical, this,
-                shards ? ShotKind.Shard : ShotKind.Lava, origin);
+                shards ? ShotKind.Shard : ShotKind.Lava, origin, homingTarget: target);
         }
     }
 
-    public void Ignite(Vector2 p, float radius, int seconds, float fraction, bool spread = false, bool eruption = false)
+    public void Ignite(Vector2 p, float radius, int seconds, float fraction) =>
+        Ignite(p, radius, seconds, fraction, null);
+
+    private void Ignite(Vector2 p, float radius, int seconds, float fraction, ZoneHits hits, bool spread = false, bool eruption = false)
     {
-        Manager.StartCoroutine(FireZone(p, radius, seconds, Damage * fraction * Build.FireDamage, spread, eruption));
+        Manager.StartCoroutine(FireZone(p, radius, seconds, Damage * fraction * Build.FireDamage, spread, eruption, hits));
     }
 
-    private IEnumerator FireZone(Vector2 p, float radius, int seconds, float damage, bool spread, bool eruption)
+    private IEnumerator FireZone(Vector2 p, float radius, int seconds, float damage, bool spread, bool eruption, ZoneHits hits)
     {
         for (int i = 0; i < seconds * 2 && Active; i++)
         {
             CannonballEffects.Current?.FirePool(p, radius);
             foreach (var target in Nearby(p, radius))
             {
-                if (spread && Build.Wildfire && !spreadFire)
+                if (hits != null && !hits.Allow(target)) continue;
+                if (spread && Build.Wildfire && !volley.spreadFire)
                 {
-                    spreadFire = true;
+                    volley.spreadFire = true;
                     var other = Nearest(Position(target), 4, target);
                     if (other != null && AllowSecondary(other)) Ignite(Position(other), 1, 2, .1f);
                 }

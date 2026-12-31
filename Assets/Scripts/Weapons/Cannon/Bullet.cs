@@ -22,6 +22,7 @@ public class Bullet : MonoBehaviour
     private bool needle;
     private ShotKind kind;
     private bool rail;
+    private IFlatDamageTarget homingTarget;
     private List<RaycastHit2D> crossings;
     private ContactFilter2D enemies;
     private readonly HashSet<IFlatDamageTarget> hit = new();
@@ -30,7 +31,7 @@ public class Bullet : MonoBehaviour
     public static void Launch(GameObject prefab, Vector3 origin, Vector2 direction, Vector2 inheritedVelocity,
         CannonStats stats, bool critical, CannonAttack attack = null,
         ShotKind kind = ShotKind.Main, IFlatDamageTarget originTarget = null,
-        BroadsideVolley volley = null, float power = 1, float turn = 0, bool heavy = false)
+        BroadsideVolley volley = null, float power = 1, float turn = 0, bool heavy = false, IFlatDamageTarget homingTarget = null)
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         var pool = WaveManager.Instance?.Horde;
@@ -46,6 +47,7 @@ public class Bullet : MonoBehaviour
             animator.SetFloat("isCritical", critical ? 1f : 0f);
         if (!shot.TryGetComponent(out Bullet bullet)) return;
         bullet.rail = rail;
+        bullet.homingTarget = homingTarget;
         if (rail)
         {
             bullet.crossings ??= new List<RaycastHit2D>(8);
@@ -121,6 +123,7 @@ public class Bullet : MonoBehaviour
         if (pool == null) { Destroy(gameObject); return; }
         CancelInvoke();
         hit.Clear();
+        homingTarget = null;
         attack = null;
         volley = null;
         body.angularVelocity = 0;
@@ -135,7 +138,17 @@ public class Bullet : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (spent || !rail || !attack.Active) return;
+        if (spent) return;
+        if (homingTarget is Component target && target && homingTarget.Alive && attack.Active)
+        {
+            Vector2 delta = (Vector2)target.transform.position - body.position;
+            if (delta.sqrMagnitude > .0001f)
+            {
+                body.linearVelocity = delta.normalized * body.linearVelocity.magnitude;
+                body.rotation = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            }
+        }
+        if (!rail || !attack.Active) return;
         // Sweep between physics steps so the faster shot cannot skip thin targets.
         Vector2 direction = body.linearVelocity.normalized;
         int count = body.Cast(direction, enemies, crossings, body.linearVelocity.magnitude * Time.fixedDeltaTime);
@@ -159,7 +172,7 @@ public class Bullet : MonoBehaviour
         if (!primary && !attack.AllowSecondary(target)) return;
         ++pierceCount;
         int limit = isCriticalHit ? maxPierceCountCritical : maxPierceCount;
-        float amount = damage;
+        float amount = primary ? damage * build.PierceMultiplier(pierceCount - 1) : damage;
         spent = !primary || build.StopsAfter(pierceCount, limit);
         if (amount > 0) EnemyImpact.Apply(collision, collision, point, body.linearVelocity, spent);
         var actor = (Component)target;

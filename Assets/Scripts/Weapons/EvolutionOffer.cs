@@ -17,18 +17,18 @@ public sealed class EvolutionOffer
     private static readonly Choice[][] HandCannon =
     {
         new Choice[] {
-            new("Explosive Shot", "Cannonballs explode on impact.", 0),
-            new("Rapid Fire", "Hold the fire button to keep shooting.", 1),
-            new("Piercing Shot", "Each shot pierces three targets.", 2)
+            new("Explosive Shot", "Impacts deal 50% splash damage.", 0),
+            new("Rapid Fire", "Hold to fire 25% faster.", 1),
+            new("Piercing Shot", "+3 pierce. +10% damage per pass, up to 40%.", 2)
         },
         new Choice[] {
-            new("Incendiary", "Impacts leave burning embers for 3 seconds.", 3),
-            new("Fragmentation", "The first impact scatters four shards.", 4),
-            new("Implosion", "Impacts pull nearby enemies inward.", 5)
+            new("Incendiary", "Burns for 3s. Two stacks per shot.", 3),
+            new("Fragmentation", "Four shards. Two seek nearby targets.", 4),
+            new("Implosion", "Pulls enemies in. Center deals 25% damage.", 5)
         },
         new Choice[] {
-            new("Meteor Cannon", "Every fifth shot calls down a meteor.", 6),
-            new("Volcanic Cannon", "Impacts leave a pool of lava.", 7),
+            new("Meteor Cannon", "Every fifth shot drops a 450% damage meteor.", 6),
+            new("Volcanic Cannon", "Lava lasts 4s. Two stacks per shot.", 7),
             new("Apocalypse", "Direct kills trigger an explosion.", 8)
         }
     };

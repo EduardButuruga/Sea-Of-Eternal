@@ -28,12 +28,14 @@ public readonly struct CannonBuild
     public bool Minigun => Rapid && Has(Ammo.LuckyBullet);
     public float PrimarySpeed(float speed) => RailShot ? speed * 2.5f : speed;
     public float Damage(float damage) => Minigun ? damage * .5f : RailShot ? damage + 5 : damage;
-    public float FireRateMultiplier => Minigun ? 3.5f : 1f;
+    public float FireRateMultiplier => Minigun ? 3.5f : Rapid ? 1.25f : 1f;
     public float Interval(float interval) => interval / FireRateMultiplier;
     public float LavaTickMultiplier => Eruption ? .19f : .22f;
     public float ProjectileScale => Minigun ? .5f : 1;
     public float ShardMultiplier => FragmentationCombo ? .3f : .45f;
-    public bool StopsAfter(int hits, int normalLimit) => !RailShot && hits >= (Piercing ? 3 : normalLimit);
+    public bool StopsAfter(int hits, int normalLimit) => !RailShot && hits >= normalLimit + (Piercing ? 3 : 0);
+    public float PierceMultiplier(int previousHits) => Piercing ? 1f + .1f * UnityEngine.Mathf.Clamp(previousHits, 0, 4) : 1f;
+    public bool BleedsOnHit => (Explosive || Apocalypse) && Has(Ammo.BloodPowder);
     public bool RailShot => Piercing && Has(Ammo.CursedAmmo);
     public bool Wildfire => Incendiary && Has(Ammo.BurningOil);
     public bool FragmentationCombo => Fragmentation && Has(Ammo.Splitter);
