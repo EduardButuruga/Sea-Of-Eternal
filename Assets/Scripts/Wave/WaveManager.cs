@@ -229,6 +229,7 @@ public class WaveManager : MonoBehaviour
             }
 
             CombatActive = false;
+            CannonballEffects.Current?.ClearWhirlpools();
             PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelCombat();
             Barrels.Clear();
             Run.Supplies.EndWave();
@@ -411,6 +412,7 @@ public class WaveManager : MonoBehaviour
         evolutionHud = null;
         ClearWaterChest();
         CombatActive = false;
+        CannonballEffects.Current?.ClearWhirlpools();
         if (PlayerHealth.Instance) PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelAll();
         Preparation.Reset();
         CloseHorde();

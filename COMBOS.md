@@ -53,10 +53,10 @@ Obiectele 76–90 sunt active pentru Musketeers din etapa 27. Rețetele M01–M1
 |---|---|---|---|---|
 | H01 | 5 | **Explosive Shot** — Proiectilul explodează la impact. | 91 Gunpowder | **Blast Wave** — Marginea exploziei împinge inamicii mici. |
 | H02 | 5 | **Rapid Fire** — Ține apăsat pentru foc continuu. | 96 Lucky Bullet | **Hot Streak** — Când apare un proiectil suplimentar, următorul foc ignoră reîncărcarea, cel mult o dată la 2 s. |
-| H03 | 5 | **Piercing Shot** — Proiectilul străpunge 3 ținte. | 97 Cursed Ammo | **Rail Shot** — A treia țintă primește o lovitură critică garantată. |
+| H03 | 5 | **Piercing Shot** — Proiectilul străpunge 3 ținte. | 97 Cursed Ammo | **Rail Shot** — Ghiulelele cu vârf ascuțit au viteză dublă și străpung oricâte ținte în timpul zborului. Șansa de critic rămâne cea a tunului. |
 | H04 | 15 | **Incendiary** — Impactul lasă jar timp de 3 s. | 92 Burning Oil | **Wildfire** — Prima țintă incendiată transmite focul unui vecin. |
 | H05 | 15 | **Fragmentation** — Primul impact produce 4 schije. | 93 Splitter | **Ricochet** — Schijele ricoșează o dată spre altă țintă. |
-| H06 | 15 | **Implosion** — Impactul atrage inamicii din jur. | 94 Magnetic Core | **Gravity Well** — Zona mai atrage o dată după 0,5 s. |
+| H06 | 15 | **Implosion** — Impactul atrage inamicii din jur. | 94 Magnetic Core | **Vortex** — Fiecare impact creează un vârtej de rază 4 timp de 3 s. Atrage inamicii obișnuiți și provoacă 15% din dauna tunului la fiecare 0,5 s, inclusiv boșilor. |
 | H07 | 25 | **Meteor Cannon** — Fiecare al cincilea foc invocă un meteor. | 16 Heavy Shot | **Aftershock** — Meteorul produce o undă întârziată la 40% din daune. |
 | H08 | 25 | **Volcanic Cannon** — Impactul creează o zonă de lavă. | 22 Hot Chamber | **Eruption** — La expirare lava aruncă 3 proiectile. |
 | H09 | 25 | **Apocalypse** — Eliminările directe declanșează explozii. | 95 Blood Powder | **Powder Trail** — Explozia unei ținte care sângerează lasă o linie de foc spre cel mai apropiat adversar. |

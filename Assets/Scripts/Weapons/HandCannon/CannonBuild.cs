@@ -23,13 +23,15 @@ public readonly struct CannonBuild
     public float Radius => Has(Ammo.Gunpowder) ? 1.3f : 1;
     public float FireDamage => Has(Ammo.BurningOil) ? 1.25f : 1;
     public int Shards => Fragmentation ? (Ricochet ? 6 : 4) : 0;
-    public float Pull => GravityWell ? 1.4f : 1;
+    public float Pull => Vortex ? 1.4f : 1;
     public bool BlastWave => Explosive && Has(Ammo.Gunpowder);
     public bool HotStreak => Rapid && Has(Ammo.LuckyBullet);
+    public float PrimarySpeed(float speed) => RailShot ? speed * 2 : speed;
+    public bool StopsAfter(int hits, int normalLimit) => !RailShot && hits >= (Piercing ? 3 : normalLimit);
     public bool RailShot => Piercing && Has(Ammo.CursedAmmo);
     public bool Wildfire => Incendiary && Has(Ammo.BurningOil);
     public bool Ricochet => Fragmentation && Has(Ammo.Splitter);
-    public bool GravityWell => Implosion && Has(Ammo.MagneticCore);
+    public bool Vortex => Implosion && Has(Ammo.MagneticCore);
     public bool Aftershock => Meteor && Has(Ammo.HeavyShot);
     public bool Eruption => Volcanic && Has(Ammo.HotChamber);
     public bool PowderTrail => Apocalypse && Has(Ammo.BloodPowder);

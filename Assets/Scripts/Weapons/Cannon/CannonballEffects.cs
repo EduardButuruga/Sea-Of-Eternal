@@ -8,9 +8,9 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[18];
-    private ParticleSystem sparks, shock, lava;
-    private Sprite sphere;
+    private readonly Material[] materials = new Material[22];
+    private ParticleSystem sparks, shock, lava, whirlpools, waveFront;
+    private Sprite sphere, extendedShot;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
     private ParticleSystem driftwood, churn, blood, spray;
     private ParticleSystem playerSmoke, playerFlash, playerFragments;
@@ -24,6 +24,9 @@ public sealed class CannonballEffects : MonoBehaviour
         var white = Texture2D.whiteTexture;
         sphere = Sprite.Create(white,new Rect(0,0,white.width,white.height),
             Vector2.one*.5f,white.width/1.16f,0,SpriteMeshType.FullRect);
+        // Extra space behind the projectile for the moving flame, without scaling its collider.
+        extendedShot = Sprite.Create(white, sphere.rect, new Vector2(.75f,.5f),
+            sphere.pixelsPerUnit / 4, 0, SpriteMeshType.FullRect);
         for (int i=0; i<materials.Length; i++)
         {
             materials[i] = new Material(i == 5 || i == 6 ? powderShader : shotShader);
@@ -45,6 +48,16 @@ public sealed class CannonballEffects : MonoBehaviour
         sparks = Emitter("Cannon embers",15,19,0,false);
         shock = Emitter("Blast front",16,16,0,true);
         lava = Emitter("Burning sea",17,-1,0,false);
+        whirlpools = Emitter("Vortex",18,-1,0,false);
+        waveFront = Emitter("Blast Wave",19,15,0,true);
+        var growth = whirlpools.sizeOverLifetime;
+        growth.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(
+            new Keyframe(0,.15f), new Keyframe(.08f,1), new Keyframe(.9f,1), new Keyframe(1,.1f)));
+        var fade = whirlpools.colorOverLifetime;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white,0), new GradientColorKey(Color.white,1) },
+            new[] { new GradientAlphaKey(1,0), new GradientAlphaKey(1,.84f), new GradientAlphaKey(0,1) });
+        fade.color = gradient;
         var size = lava.sizeOverLifetime;
         size.enabled = false;
     }
@@ -167,6 +180,24 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
+    public void Whirlpool(Vector2 center, float radius, float duration) =>
+        Particle(whirlpools, center, Vector2.zero, 2 * radius, duration, Color.white);
+
+    public void ClearWhirlpools() => whirlpools.Clear();
+
+    public void BlastWave(Vector2 point, float radius)
+    {
+        Particle(waveFront, point, Vector2.zero, radius * 2.25f, .58f, Color.white);
+        Particle(rings, point, Vector2.zero, radius * 2.65f, .87f, Color.white);
+        for (int i = 0; i < 32; i++)
+        {
+            float angle = i * Mathf.PI / 16;
+            Vector2 ray = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            Particle(froth, point + ray * radius * .28f, ray * radius * random.NextFloat(1.2f, 1.8f),
+                random.NextFloat(.22f,.54f), random.NextFloat(.35f,.62f), Color.white);
+        }
+    }
+
     public void LegendSparks(Vector2 point, Color tint, bool reveal)
     {
         int count = reveal ? 64 : 24;
@@ -233,10 +264,10 @@ public sealed class CannonballEffects : MonoBehaviour
                 Vector2.up * random.NextFloat(1,3), random.NextFloat(.16f,.46f), random.NextFloat(.42f,.78f), new Color(1,.36f,.02f));
     }
 
-    public void RenderShot(SpriteRenderer shot, bool critical)
+    public void RenderShot(SpriteRenderer shot, bool critical, bool rail)
     {
-        shot.sprite = sphere;
-        shot.sharedMaterial = materials[critical ? 1 : 0];
+        shot.sprite = critical || rail ? extendedShot : sphere;
+        shot.sharedMaterial = materials[(rail ? 20 : 0) + (critical ? 1 : 0)];
     }
 
     public void RenderEnemyShot(SpriteRenderer shot)
@@ -422,6 +453,7 @@ public sealed class CannonballEffects : MonoBehaviour
 
     private void OnDestroy()
     {
+        Destroy(extendedShot);
         Destroy(sphere);
         foreach (var material in materials) Destroy(material);
     }

@@ -21,7 +21,9 @@ public class Bullet : MonoBehaviour
     private float turn;
     private bool needle;
     private ShotKind kind;
-    private float criticalDamage;
+    private bool rail;
+    private List<RaycastHit2D> crossings;
+    private ContactFilter2D enemies;
     private readonly HashSet<IFlatDamageTarget> hit = new();
 
     // Both player cannons share a projectile. Only the hand cannon inherits boat velocity.
@@ -35,11 +37,21 @@ public class Bullet : MonoBehaviour
         bool reused = false;
         var rotation = Quaternion.Euler(0, 0, angle);
         var shot = pool != null ? pool.Rent(prefab, origin, rotation, out reused) : Instantiate(prefab, origin, rotation);
+        var build = attack?.Build ?? default;
+        bool rail = kind == ShotKind.Main && build.RailShot;
+        float speed = kind == ShotKind.Main ? build.PrimarySpeed(stats.Speed) : stats.Speed * 1.6f;
         if (shot.TryGetComponent(out Rigidbody2D rb))
-            rb.linearVelocity = direction * stats.Speed * (kind == ShotKind.Main ? 1 : 1.6f) + inheritedVelocity;
+            rb.linearVelocity = direction * speed + inheritedVelocity;
         if (!reused && shot.TryGetComponent(out Animator animator))
             animator.SetFloat("isCritical", critical ? 1f : 0f);
         if (!shot.TryGetComponent(out Bullet bullet)) return;
+        bullet.rail = rail;
+        if (rail)
+        {
+            bullet.crossings ??= new List<RaycastHit2D>(8);
+            bullet.enemies.SetLayerMask(LayerMask.GetMask("Enemy"));
+            bullet.enemies.useTriggers = true;
+        }
         bullet.pool = pool;
         bullet.sourcePrefab = prefab;
         if (reused)
@@ -47,7 +59,7 @@ public class Bullet : MonoBehaviour
             bullet.spent = false;
             bullet.pierceCount = 0;
             bullet.Invoke(nameof(SplashDown), bullet.life);
-            if (CannonballEffects.Current) CannonballEffects.Current.RenderShot(shot.GetComponent<SpriteRenderer>(), critical);
+            if (CannonballEffects.Current) CannonballEffects.Current.RenderShot(shot.GetComponent<SpriteRenderer>(), critical, rail);
         }
         bullet.attack = attack;
         bullet.volley = volley;
@@ -58,7 +70,6 @@ public class Bullet : MonoBehaviour
         bullet.needle = volley != null && originTarget != null;
         if (bullet.needle) shot.transform.localScale *= .62f;
         bullet.kind = kind;
-        bullet.criticalDamage = stats.HitDamage(true);
         bullet.SetDamage(power * stats.HitDamage(critical) * (kind == ShotKind.Main ? 1 : .45f), critical);
         if (originTarget != null) bullet.hit.Add(originTarget);
         if (kind != ShotKind.Main)
@@ -71,7 +82,9 @@ public class Bullet : MonoBehaviour
 
     private void TurnInward()
     {
-        if (body && !spent) body.linearVelocity = Quaternion.Euler(0, 0, turn) * body.linearVelocity;
+        if (!body || spent) return;
+        body.linearVelocity = Quaternion.Euler(0, 0, turn) * body.linearVelocity;
+        transform.right = body.linearVelocity;
     }
 
     private void Awake()
@@ -85,7 +98,7 @@ public class Bullet : MonoBehaviour
         if (!CannonballEffects.Current) return;
         // SetDamage runs immediately after spawning, before the first rendered frame.
         if (TryGetComponent(out Animator animationPlayer)) animationPlayer.enabled = false;
-        CannonballEffects.Current.RenderShot(GetComponent<SpriteRenderer>(), isCriticalHit);
+        CannonballEffects.Current.RenderShot(GetComponent<SpriteRenderer>(), isCriticalHit, rail);
     }
 
     private void SplashDown()
@@ -117,7 +130,22 @@ public class Bullet : MonoBehaviour
         this.isCriticalHit = isCriticalHit;
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void FixedUpdate()
+    {
+        if (spent || !rail || !attack.Active) return;
+        // Sweep between physics steps so the faster shot cannot skip thin targets.
+        Vector2 direction = body.linearVelocity.normalized;
+        int count = body.Cast(direction, enemies, crossings, body.linearVelocity.magnitude * Time.fixedDeltaTime);
+        for (int i = 0; i < count; i++)
+        {
+            var crossing = crossings[i];
+            if (crossing.collider) Hit(crossing.collider, body.position + direction * crossing.distance);
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision) => Hit(collision, transform.position);
+
+    private void Hit(Collider2D collision, Vector2 point)
     {
         if (spent || collision.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
         if (attack != null && !attack.Active || volley != null && !volley.Active) return;
@@ -127,17 +155,15 @@ public class Bullet : MonoBehaviour
         bool primary = kind == ShotKind.Main;
         if (!primary && !attack.AllowSecondary(target)) return;
         ++pierceCount;
-        int limit = build.Piercing ? 3 : isCriticalHit ? maxPierceCountCritical : maxPierceCount;
+        int limit = isCriticalHit ? maxPierceCountCritical : maxPierceCount;
         bool rebound = kind == ShotKind.Shard && build.Ricochet && pierceCount == 1;
-        bool rail = primary && build.RailShot && pierceCount == 3;
-        float amount = rail ? criticalDamage : damage;
-        spent = primary ? pierceCount >= limit : !rebound;
-        Vector2 point = transform.position;
+        float amount = damage;
+        spent = primary ? build.StopsAfter(pierceCount, limit) : !rebound;
         if (amount > 0) EnemyImpact.Apply(collision, collision, point, body.linearVelocity, spent);
         var actor = (Component)target;
         if (actor.TryGetComponent(out BroadsideStatus status) && status.Marked) amount *= 1.2f;
         volley?.Hit(target, origin, needle);
-        target.StrikeFrom(volley != null ? WeaponKind.DoubleCannon : WeaponKind.HandCannon, amount, rail || isCriticalHit);
+        target.StrikeFrom(volley != null ? WeaponKind.DoubleCannon : WeaponKind.HandCannon, amount, isCriticalHit);
         if (primary)
             attack?.Impact(point, target, pierceCount == 1, !target.Alive, amount);
         else if (kind == ShotKind.Shard)

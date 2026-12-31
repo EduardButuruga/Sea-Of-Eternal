@@ -28,9 +28,84 @@ Shader "Sea/RoundShot"
                 o.color = v.color;
                 return o;
             }
+            half4 playerShot(float2 uv, bool rail, bool burning)
+            {
+                float2 p = (burning || rail) ? uv*4 - float2(2,0) : uv;
+                float r = length(p);
+                float edge = rail ? max(abs(p.y) - .56 * saturate((1.94-p.x)/2.05), -p.x-1.42) : r-1;
+                if (rail && p.x >= 1.94) edge = 1;
+                if (edge > 0)
+                {
+                    if (!burning || p.x > 1.35 || abs(p.y)>1.9) return 0;
+                    float t = _Time.y;
+                    float tail = saturate(-p.x*.18);
+                    float2 flow = p*float2(.85,1.9) + float2(t*9,0);
+                    float n = seaNoise(flow) * .68 + seaNoise(flow*2.35) * .32;
+                    float curl = (seaNoise(float2(p.x*1.7+t*11,t*3))-.5)*tail*1.8;
+                    float heat = 1.15 - length(float2(p.x*.2+.22, (p.y+curl)*.72)) + (n-.5)*.88;
+                    heat *= 1-smoothstep(.35,1.35,p.x);
+                    float3 fire = lerp(float3(1,.08,.008),float3(1,.59,.02),smoothstep(.19,.62,heat));
+                    fire = lerp(fire,float3(1,1,.65),smoothstep(.6,.95,heat));
+                    return half4(fire, smoothstep(.08,.33,heat)*(1-smoothstep(5,6,-p.x)));
+                }
+                float grain = seaNoise(p * 21);
+                float3 iron;
+                if (rail)
+                {
+                    float ridge = saturate(1-abs(p.y)*10);
+                    iron = lerp(float3(.04,.06,.085),float3(.42,.52,.62),step(0,p.y));
+                    iron += .53*ridge + .24*step(.96,p.x);
+                    if (abs(p.x+.98)<.15) iron = float3(.97,.64,.19);
+                }
+                else
+                {
+                    float3 normal = float3(p, sqrt(saturate(1-r*r)));
+                    float highlight = saturate(dot(normal,normalize(float3(-.44,.55,.72))));
+                    iron = float3(.019,.024,.033) + float3(.18,.21,.24)*pow(highlight,4);
+                    iron += float3(.68,.72,.74)*pow(highlight,48);
+                    iron += float3(.2,.26,.3)*smoothstep(.75,.95,r)*saturate(-p.y+.15);
+                    iron *= 1-smoothstep(.94,1,r);
+                }
+                iron += (grain-.5)*.065;
+                if (burning) iron += float3(1,.36,.025)*smoothstep(-.32,0,edge);
+                return half4(iron,1);
+            }
+
+            half4 waterEffect(float2 uv, bool blast, float alpha)
+            {
+                float2 p = (floor(uv*86)+.5)/86;
+                float d = length(p);
+                if (d>=1) return 0;
+                float a = atan2(p.y,p.x);
+                float t = _Time.y;
+                float noise = seaNoise(p*16+t*2);
+                if (blast)
+                {
+                    float front = d + .044*(noise-.5) + .015*sin(23*a+8*t);
+                    float crest = 1-smoothstep(.006,.046,abs(front-.88));
+                    float inner = 1-smoothstep(.01,.13,abs(front-.78));
+                    float spokes = pow(saturate(cos(31*a+noise*4)),6)*smoothstep(.2,.8,d);
+                    float3 color = lerp(float3(1,.27,.025),float3(1,.97,.72),crest);
+                    return half4(color,alpha*saturate(crest+inner*.63+spokes*.55));
+                }
+                float swirl = a + 5.7*d + t*2.9;
+                float2 flow = float2(cos(swirl),sin(swirl))*d;
+                float foam = seaNoise(flow*8)*.58 + seaNoise(flow*19)*.42;
+                float bands = sin(swirl*5 + foam*3);
+                float rim = d + .06*bands + .075*(noise-.5);
+                float lines = smoothstep(.56,.96,bands)*smoothstep(.12,.48,d);
+                float3 water = lerp(float3(.012,.025,.095),float3(.01,.47,.59),d);
+                water += float3(.07,.34,.38)*lines;
+                water = lerp(water,float3(.73,1,1),smoothstep(.68,.9,foam+.24*lines)*smoothstep(.1,.45,d));
+                water *= .48+.52*smoothstep(.06,.32,d+.035*bands);
+                return half4(water,alpha*(1-smoothstep(.76,.97,rim))*(.92-.3*d+.26*lines));
+            }
             half4 frag(Varyings i) : SV_Target
             {
                 float2 p = i.uv;
+                if (_Kind > 19.5) return playerShot(p,true,_Kind > 20.5);
+                if (_Kind > 17.5) return waterEffect(p,_Kind > 18.5,i.color.a);
+                if (_Kind >= 0 && _Kind < 1.5) return playerShot(p,false,_Kind > .5);
                 float r = length(p);
                 if (_Kind > 14.5)
                 {
@@ -60,18 +135,15 @@ Shader "Sea/RoundShot"
                 if (_Kind < 1.5)
                 {
                     // Enemy sprites have extra transparent padding. Keep the original radius.
-                    bool hostile = _Kind < -.5;
-                    if (hostile) p *= 2.25;
+                    p *= 2.25;
                     float2 cell = floor(p * 8) + .5;
                     float d = dot(cell, cell);
                     if (d > 64) return 0;
 
                     // Ink silhouette around a bright one-pixel band, all inside the shot.
                     float3 ink = float3(.027,.039,.082);
-                    float3 rim = hostile ? float3(1,.125,.065) :
-                        (_Kind > .5 ? float3(1,.62,.09) : float3(.49,.91,1));
-                    float3 shine = hostile ? float3(1,.63,.36) :
-                        (_Kind > .5 ? float3(1,.94,.56) : float3(.94,1,1));
+                    float3 rim = float3(1,.125,.065);
+                    float3 shine = float3(1,.63,.36);
                     float facing = cell.y - cell.x;
                     float3 metal = ink;
                     if (d < 49)
@@ -85,7 +157,7 @@ Shader "Sea/RoundShot"
                                 (light > 1 ? float3(.19,.28,.41) :
                                 (light > -3 ? float3(.093,.14,.24) : ink));
                             if (d > 16 && cell.y < -1) metal = rim * .55;
-                            if (_Kind > .5 || hostile) metal += rim * .16;
+                            metal += rim * .16;
 
                             // Stepped specular crescent and a single reflected spark.
                             if (abs(cell.x + 2) <= 1 && abs(cell.y - 2) <= 1)
@@ -94,7 +166,7 @@ Shader "Sea/RoundShot"
                             if (cell.x == 2.5 && cell.y == -2.5) metal = shine;
                         }
                     }
-                    return half4(metal, hostile ? i.color.a : 1);
+                    return half4(metal, i.color.a);
                 }
                 if (_Kind < 2.5)
                 {

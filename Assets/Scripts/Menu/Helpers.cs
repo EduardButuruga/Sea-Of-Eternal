@@ -21,8 +21,8 @@ public class Helpers : MonoBehaviour
         var rect = (RectTransform)item.transform;
         rect.SetParent(hud, false);
         rect.SetAsFirstSibling();
-        rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
-        rect.anchoredPosition = new Vector2(-72, 76);
+        rect.anchorMin = rect.anchorMax = Vector2.zero;
+        rect.anchoredPosition = new Vector2(72, 76);
         rect.sizeDelta = new Vector2(80, 80);
         var icon = item.GetComponent<Image>();
         icon.sprite = infoIcon;

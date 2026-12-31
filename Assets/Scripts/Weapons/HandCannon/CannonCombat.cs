@@ -113,7 +113,15 @@ public sealed class CannonAttack
         if (Build.Explosive) Blast(p, 2.4f, damage * .65f, victim, Build.BlastWave);
         if (Build.Incendiary) Ignite(p, 1.8f, 3, .15f, true);
         if (Build.Fragmentation && first) Scatter(p, Build.Shards, victim, true);
-        if (Build.Implosion) Manager.StartCoroutine(Gravity(p));
+        if (Build.Vortex)
+        {
+            if (Manager.CombatActive) Manager.StartCoroutine(Vortex(p));
+        }
+        else if (Build.Implosion)
+        {
+            CannonballEffects.Current?.Burst(p, 4, true);
+            foreach (var target in Nearby(p, 4)) Displace(target, p, -1.45f);
+        }
         if (Build.Volcanic || (Build.Apocalypse && killed))
             LegendaryEffects.Strike(WeaponKind.HandCannon, p);
         if (Build.Volcanic) Ignite(p, 2.4f, 4, .22f, false, Build.Eruption);
@@ -137,6 +145,7 @@ public sealed class CannonAttack
     {
         radius *= Build.Radius;
         CannonballEffects.Current?.Burst(p, radius, false);
+        if (push) CannonballEffects.Current?.BlastWave(p, radius);
         foreach (var target in Nearby(p, radius))
         {
             if (target == except) continue;
@@ -156,14 +165,36 @@ public sealed class CannonAttack
         rb.position += delta.normalized * (amount < 0 ? -distance : distance);
     }
 
-    private IEnumerator Gravity(Vector2 p)
+    private IEnumerator Vortex(Vector2 center)
     {
-        int pulses = Build.GravityWell ? 2 : 1;
-        for (int i = 0; i < pulses && Active; i++)
+        const float radius = 4f, interval = .5f;
+        const int ticks = 6;
+        CannonballEffects.Current?.Whirlpool(center, radius, ticks * interval);
+        var colliders = new List<Collider2D>(32);
+        var seen = new HashSet<IFlatDamageTarget>();
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(LayerMask.GetMask("Enemy"));
+        filter.useTriggers = Physics2D.queriesHitTriggers;
+        var step = new WaitForFixedUpdate();
+        int applied = 0;
+        float elapsed = 0;
+        while (applied < ticks)
         {
-            CannonballEffects.Current?.Burst(p, 4, true);
-            foreach (var target in Nearby(p, 4)) Displace(target, p, -1.45f * Build.Pull);
-            yield return new WaitForSeconds(.5f);
+            yield return step;
+            if (!Active || !Manager.CombatActive) yield break;
+            elapsed += Time.fixedDeltaTime;
+            bool hit = elapsed + .0001f >= (applied + 1) * interval;
+            if (hit) applied++;
+            Physics2D.OverlapCircle(center, radius, filter, colliders);
+            seen.Clear();
+            foreach (var collider in colliders)
+            {
+                if (!collider) continue;
+                var target = collider.GetComponentInParent<IFlatDamageTarget>();
+                if (target == null || !target.Alive || !seen.Add(target)) continue;
+                Displace(target, center, -3f * Build.Pull * Time.fixedDeltaTime);
+                if (hit) target.StrikeFrom(WeaponKind.HandCannon, stats.Damage * .15f);
+            }
         }
     }
 

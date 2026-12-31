@@ -108,16 +108,25 @@ public class VoyageMarketTests
             Assert.AreEqual(branch == 0, build.BlastWave);
             Assert.AreEqual(branch == 1, build.HotStreak);
             Assert.AreEqual(branch == 2, build.RailShot);
+            Assert.AreEqual(branch == 2 ? 20 : 10, build.PrimarySpeed(10));
+            Assert.AreEqual(branch != 2, build.StopsAfter(400, 1));
+            if (branch == 2)
+            {
+                var piercing = new CannonBuild(state, Ammo.None);
+                Assert.False(piercing.StopsAfter(2, 1));
+                Assert.True(piercing.StopsAfter(3, 1));
+                Assert.AreEqual(10, piercing.PrimarySpeed(10));
+            }
             Assert.AreEqual(specialization == 0, build.Wildfire);
             Assert.AreEqual(specialization == 1, build.Ricochet);
-            Assert.AreEqual(specialization == 2, build.GravityWell);
+            Assert.AreEqual(specialization == 2, build.Vortex);
             Assert.AreEqual(legendary == 0, build.Aftershock);
             Assert.AreEqual(legendary == 1, build.Eruption);
             Assert.AreEqual(legendary == 2, build.PowderTrail);
             Assert.AreEqual(specialization == 1, build.FirestormShards);
             var bare = new CannonBuild(state, Ammo.None);
             Assert.False(bare.BlastWave || bare.HotStreak || bare.RailShot || bare.Wildfire ||
-                bare.Ricochet || bare.GravityWell || bare.Aftershock || bare.Eruption || bare.PowderTrail || bare.FirestormShards);
+                bare.Ricochet || bare.Vortex || bare.Aftershock || bare.Eruption || bare.PowderTrail || bare.FirestormShards);
             Assert.AreEqual(specialization == 1 ? 4 : 0, bare.Shards);
             Assert.AreEqual(specialization == 1 ? 6 : 0, build.Shards);
         }
