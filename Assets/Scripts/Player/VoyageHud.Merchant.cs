@@ -29,6 +29,8 @@ public sealed partial class VoyageHud
     private CanvasGroup shopGroup;
     private RectTransform chestRow;
     private Image chestTab;
+    private UnityEngine.UI.Button equipButton;
+    private Text equipLabel;
     private readonly VoyageChest[] chests = { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
     private readonly Image[] chestSlots = new Image[4];
 
@@ -205,6 +207,17 @@ public sealed partial class VoyageHud
             tradeButtons[i] = button.GetComponent<UnityEngine.UI.Button>();
             tradeLabels[i] = ShopLabel(button.transform, "Trade", 0, 0, 184, 49, 29, Brass);
         }
+        var equip = WoodButton(root, "Fit gear", 159, -329, 212, 73);
+        equipLabel = ShopLabel(equip.transform, "Equip", 0, 0, 182, 49, 30, Brass);
+        Bind(equip, () =>
+        {
+            var manager = WaveManager.Instance;
+            if (!selling || !manager || !manager.Preparation.Shopping || manager.Run?.Market != market) return;
+            if (!market.TryEquip(pageStart + selectedItem, player.playerStats)) return;
+            VoyageSounds.Current?.Purchase();
+            SelectItem(selectedItem);
+        });
+        equipButton = equip.GetComponent<UnityEngine.UI.Button>();
         chestTab = WoodButton(root, "Chests", 159, -329, 212, 73);
         ShopLabel(chestTab.transform, "Chests", 0, 0, 170, 49, 32, Brass);
         Bind(chestTab, () => { browsingChests = true; SelectItem(0); VoyageSounds.Current?.MenuClick(); });
@@ -301,6 +314,7 @@ public sealed partial class VoyageHud
         hint.gameObject.SetActive(hunting);
         supplyRow.gameObject.SetActive(supplying);
         foreach (var button in tradeButtons) button.gameObject.SetActive(!hunting && !supplying && !browsingChests);
+        equipButton.gameObject.SetActive(selling);
         chestTab.gameObject.SetActive(!hunting && !supplying && !selling && !browsingChests);
         chestRow.gameObject.SetActive(browsingChests);
         itemIcon.rectTransform.sizeDelta = new Vector2(134, browsingChests ? 101 : 134);
@@ -329,11 +343,11 @@ public sealed partial class VoyageHud
         }
         if (!hunting)
         {
-            shopTitle.text = selling ? "Sell cargo" : "Pirate Merchant";
+            shopTitle.text = selling ? "Equipment" : "Pirate Merchant";
             shopWave.text = selling
-                ? $"Half price   •   Page {pageStart / VoyageMarket.Slots + 1} of {(market.OwnedCount - 1) / VoyageMarket.Slots + 1}"
+                ? $"One fit per slot   •   Page {pageStart / VoyageMarket.Slots + 1} of {(market.OwnedCount - 1) / VoyageMarket.Slots + 1}"
                 : $"Wave {market.Wave}   •   Countdown paused";
-            tradeLabels[0].text = selling ? "Back to shop" : $"Sell ({market.OwnedCount})";
+            tradeLabels[0].text = selling ? "Back to shop" : $"Gear ({market.OwnedCount})";
             tradeLabels[1].text = selling ? "Previous" : $"Reroll   {market.RerollCost} Gold";
             tradeLabels[2].text = selling ? "Next" : market.Reserved == index ? "Release" :
                 market.Wave == WaveManager.Instance.waves.Count ? "Hold" : $"Hold for wave {market.Wave + 1}";
@@ -354,7 +368,7 @@ public sealed partial class VoyageHud
             names[i].text = hunting ? scroll.Name : item.Name;
             prices[i].text = hunting
                 ? (scroll == market.Contract ? "Accepted" : $"+{scroll.Reward} Souls")
-                : selling ? $"+{item.Price / 2} Gold" : market.Sold(i) ? "Sold"
+                : selling ? (market.EquippedIndex(item.Slot) == pageStart + i ? "Equipped  •  " : "") + item.Slot : market.Sold(i) ? "Sold"
                 : market.Reserved == i ? $"Held   •   {item.Price} Gold" : $"{item.Price} Gold";
             var icon = symbols[i];
             if (!hunting && item.Group == GearGroup.Musketeers)
@@ -392,15 +406,20 @@ public sealed partial class VoyageHud
         else if (selling)
         {
             var item = market.Owned(pageStart + index);
-            itemType.text = "REMOVE UPGRADE";
-            itemInfo.text = item.Description;
+            int current = market.EquippedIndex(item.Slot);
+            bool active = current == pageStart + index;
+            string status = active ? "Equipped" : current < 0 ? "Empty" : "Replaces " + market.Owned(current).Name;
+            itemType.text = $"{item.Slot}   /   {status}";
+            itemInfo.text = $"{item.Description}\nFit bonus   •   {item.Fitting.label}";
+            equipButton.interactable = !active;
+            equipLabel.text = active ? "Equipped" : current < 0 ? "Equip" : "Replace";
             action.interactable = true;
             actionLabel.text = $"Sell for {item.Price / 2}";
         }
         else
         {
             var item = market.Item(index);
-            itemType.text = item.Category.ToUpperInvariant();
+            itemType.text = $"{item.Category.ToUpperInvariant()}   /   {item.Slot}";
             itemInfo.text = item.Description;
             bool available = !market.Sold(index) && item.CanApply(player.playerStats);
             action.interactable = available && gold.Balance >= item.Price;

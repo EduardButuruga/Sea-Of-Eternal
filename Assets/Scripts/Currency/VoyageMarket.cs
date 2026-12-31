@@ -8,6 +8,23 @@ public sealed class VoyageMarket
     private readonly bool[] sold = new bool[Slots];
     private readonly List<(MerchantItem item, StatBonus[] bonuses)> cargo = new();
     private readonly HashSet<MerchantItem> purchasedUnique = new();
+    private readonly Dictionary<GearSlot, (int index, StatBonus bonus)> equipped = new();
+    public int EquippedIndex(GearSlot slot) => equipped.TryGetValue(slot, out var entry) ? entry.index : -1;
+
+    public bool TryEquip(int index, PlayerStats stats)
+    {
+        if (!stats || !stats.InVoyage || index < 0 || index >= cargo.Count) return false;
+        var item = Owned(index);
+        if (equipped.TryGetValue(item.Slot, out var previous))
+        {
+            if (previous.index == index) return false;
+            stats.RemoveBonus(previous.bonus);
+        }
+        var fit = item.Fitting;
+        equipped[item.Slot] = (index, stats.AddBonus(fit.stat, fit.amount, BonusSource.Equipment));
+        return true;
+    }
+
     public int OwnedCount => cargo.Count;
     public Ammo Ammunition { get; private set; }
     private readonly WeaponEvolution evolution;
@@ -117,6 +134,16 @@ public sealed class VoyageMarket
         if (!stats.InVoyage || index < 0 || index >= cargo.Count) return false;
         var purchase = cargo[index];
         if (!gold.TryRefund(purchase.item.Price / 2)) return false;
+        foreach (GearSlot slot in System.Enum.GetValues(typeof(GearSlot)))
+        {
+            if (!equipped.TryGetValue(slot, out var fit)) continue;
+            if (fit.index == index)
+            {
+                stats.RemoveBonus(fit.bonus);
+                equipped.Remove(slot);
+            }
+            else if (fit.index > index) equipped[slot] = (fit.index - 1, fit.bonus);
+        }
         cargo.RemoveAt(index);
         Ammunition = Ammo.None;
         foreach (var entry in cargo) Ammunition |= entry.item.Modifier;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum BonusSource { Voyage, Equipment, Temporary, Card }
+public enum BonusSource { Voyage, Equipment, Temporary, Card, Relic }
 
 public enum ShipStat
 {

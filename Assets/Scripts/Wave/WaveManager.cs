@@ -69,6 +69,7 @@ public class WaveManager : MonoBehaviour
             Market = new VoyageMarket(Evolution);
             Cannon = new CannonCombat(this);
         }
+        public VoyageRelics Relics { get; } = new();
         public WeaponEvolution Evolution { get; } = new();
         public VoyageSupplies Supplies { get; } = new();
         public VoyageGold Gold { get; } = new();
@@ -252,7 +253,17 @@ public class WaveManager : MonoBehaviour
             var stats = PlayerHealth.Instance.playerStats;
             var selection = stats.GetComponent<PlayerXp>().rewardSelection;
             var weapons = selection.weaponUnlocks;
-            if (waveConfig.bossPrefab)
+            if (currentWave + 1 is 10 or 20)
+            {
+                while (Time.timeScale == 0f) yield return null;
+                if (PlayerHealth.Instance.healthBar.TryGetComponent(out evolutionHud) && evolutionHud.isActiveAndEnabled)
+                {
+                    evolutionHud.ShowRelics(Run, currentWave + 1);
+                    while (evolutionHud && evolutionHud.ChoosingEvolution) yield return null;
+                }
+                evolutionHud = null;
+            }
+            else if (waveConfig.bossPrefab)
             {
                 // A harpoon delivery or the pause menu may already own the screen.
                 while (Time.timeScale == 0f) yield return null;

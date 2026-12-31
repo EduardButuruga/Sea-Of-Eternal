@@ -213,6 +213,10 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [VoyageMarket](Assets/Scripts/Currency/VoyageMarket.cs) aparține expediției și păstrează ofertele la redeschidere. Cele trei poziții sunt dedicate navei, unei arme disponibile și unui obiect din oricare grup eligibil. Valul și Luck cresc șansa de a păstra obiectul mai scump dintre două extrageri. Confirmarea scade aurul din `Run.Gold` o singură dată pe ofertă. Reroll înlocuiește inclusiv pozițiile vândute și costă 10, 15, 20… aur în același val. O singură rezervare gratuită protejează poziția la reroll și se consumă la cumpărare, eliberare sau după generarea următorului magazin. Înainte de valul 30 protejează doar la reroll. Contractele nu se schimbă. Catalogul din [MerchantItem](Assets/Scripts/Currency/MerchantItem.cs) și [ITEME.txt](ITEME.txt) trebuie actualizat împreună.
 
+[VoyageRelics](Assets/Scripts/Wave/VoyageRelics.cs) amestecă șase relicve la plecare. După valurile 10 și 20, WaveManager prezintă câte trei în [panoul de alegere](Assets/Scripts/Player/VoyageHud.Evolution.cs), înainte de pornirea cronometrului pentru magazin. Confirmarea acordă un singur bonus Relic și blochează repetarea alegerii. Revenirea în port elimină ambele efecte.
+
+În Gear, TryEquip asociază fiecărei categorii indicele achiziției și referința bonusului suplimentar. Înlocuirea păstrează efectele de bază și combinațiile obiectelor deținute. TrySell actualizează indicii după vânzare și elimină bonusul de echipare dacă piesa era activă. Valorile și categoriile apar în [catalog](ITEME.txt).
+
 Procentele devin bonusuri fixe calculate la achiziție. Inventarul păstrează referințele la bonusurile fiecărei achiziții. Vânzarea elimină doar acele bonusuri, restituie jumătate din prețul întreg, rotunjită în jos, și nu modifică totalul câștigat. Vânzarea nu face din nou disponibil un obiect unic. Multiplicatorul global afectează ambele tunuri și butoaiele. Glass Ship înmulțește daunele provocate și daunele primite după armură cu șase. Verifică [testele magazinului](Assets/Editor/VoyageMarketTests.cs) după orice modificare.
 
 ### Bounty Hunters

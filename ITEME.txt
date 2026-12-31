@@ -1,6 +1,15 @@
 SEA OF ETERNAL  |  Catalogul comerciantului
 97 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
 
+ECHIPAMENT  |  Gear
+Cumpărarea activează efectul de bază și combinațiile. Equip adaugă un bonus pentru o piesă din fiecare categorie.
+Replace schimbă doar bonusul de echipare. La vânzarea piesei echipate se eliberează locul.
+
+Bordaj / Hull (01, 03, 04, 09, 10, 14, 15)   |   sub 70 aur +1 armură   |   de la 70 aur +1 HP/s
+Pânze / Sails (05, 08, 11)   |   sub 50 aur +1 viteză   |   de la 50 aur +0,10 la multiplicatorul XP
+Ancoră / Anchor (06, 07, 13, 61–75)   |   sub 50 aur +1 rază de colectare   |   de la 50 aur +3 noroc
+Muniție / Ammunition (02, 12, 16–60, 76–97)   |   sub 60 aur +0,05 la multiplicatorul de daune   |   de la 60 aur +0,08
+
 Fiecare vizită oferă trei obiecte diferite. Redeschiderea magazinului păstrează oferta.
 Poți cumpăra fiecare ofertă o singură dată. Reroll generează oferte noi pentru toate pozițiile nerezervate.
 Primul reroll din fiecare val costă 10 aur, apoi prețul crește cu câte 5. Rezervarea unui singur obiect este gratuită și expiră la sosirea următoarei oferte dintre valuri.

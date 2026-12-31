@@ -21,6 +21,79 @@ public class VoyageMarketTests
     public void Stop() => Object.DestroyImmediate(stats.gameObject);
 
     [Test]
+    public void RelicsAreDistinctAndAwardedOncePerMilestone()
+    {
+        var relics = new VoyageRelics();
+        Assert.IsEmpty(relics.Offer(5));
+        Assert.False(relics.TryChoose(11, 0, stats));
+        var first = relics.Offer(10);
+        CollectionAssert.AreEqual(first, relics.Offer(10));
+        Assert.AreEqual(3, first.Count);
+        Assert.False(relics.TryChoose(10, -1, stats));
+        Assert.False(relics.TryChoose(10, 3, stats));
+        Assert.True(relics.TryChoose(10, 1, stats));
+        Assert.IsEmpty(relics.Offer(10));
+        Assert.False(relics.TryChoose(10, 0, stats));
+        var second = relics.Offer(20);
+        Assert.AreEqual(6, first.Concat(second).Select(r => r.Name).Distinct().Count());
+        Assert.True(relics.TryChoose(20, 2, stats));
+        CollectionAssert.AreEqual(new[] {first[1], second[2]}, relics.Owned);
+        Assert.False(relics.TryChoose(20, 2, stats));
+        Assert.False(relics.TryChoose(30, 0, stats));
+        stats.CopyStatsFromPermanent();
+        Assert.AreEqual(stats.permanentStats.luck, stats.luck);
+        Assert.AreEqual(stats.permanentStats.lifeRegen, stats.lifeRegen);
+        Assert.AreEqual(stats.permanentStats.dmgMultiplier, stats.dmgMultiplier);
+        Assert.AreEqual(stats.permanentStats.armor, stats.armor);
+        Assert.AreEqual(stats.permanentStats.xpMultiplier, stats.xpMultiplier);
+        Assert.AreEqual(stats.permanentStats.pickupRadius, stats.pickupRadius);
+        Assert.False(new VoyageRelics().TryChoose(10, 1, stats));
+    }
+
+    [Test]
+    public void FittingSwapsOnlyItsBonusAndTracksSalesAcrossSlots()
+    {
+        var market = new VoyageMarket();
+        var gold = new VoyageGold();
+        gold.TryCredit(2000);
+        var stock = (MerchantItem[])typeof(VoyageMarket).GetField("stock",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(market);
+        int wave = 2;
+        foreach (int id in new[] {1, 14, 5, 6, 76})
+        {
+            market.Prepare(wave++, false, stats, unlocks);
+            stock[0] = MerchantItem.Catalog[id - 1];
+            Assert.True(market.TryBuy(0, stats, gold));
+        }
+        int hp = stats.maxHealth;
+        float armor = stats.armor, regen = stats.lifeRegen, damage = stats.dmgMultiplier;
+        Assert.False(market.TryEquip(5, stats));
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.True(market.TryEquip(0, stats));
+            Assert.False(market.TryEquip(0, stats));
+            Assert.AreEqual(armor + 1, stats.armor);
+            Assert.AreEqual(regen, stats.lifeRegen);
+            Assert.True(market.TryEquip(1, stats));
+            Assert.AreEqual(armor, stats.armor);
+            Assert.AreEqual(regen + 1, stats.lifeRegen);
+            Assert.AreEqual(hp, stats.maxHealth);
+        }
+        for (int i = 2; i < 5; i++) Assert.True(market.TryEquip(i, stats));
+        Assert.AreEqual(4, MerchantItem.Catalog.Select(item => item.Slot).Distinct().Count());
+        Assert.True(market.TrySell(0, stats, gold));
+        Assert.AreEqual(0, market.EquippedIndex(GearSlot.Hull));
+        Assert.AreEqual(3, market.EquippedIndex(GearSlot.Ammunition));
+        Assert.AreEqual(Ammo.LongRifle, market.Ammunition);
+        Assert.True(market.TrySell(0, stats, gold));
+        Assert.AreEqual(-1, market.EquippedIndex(GearSlot.Hull));
+        Assert.AreEqual(regen, stats.lifeRegen);
+        Assert.True(market.TrySell(2, stats, gold));
+        Assert.AreEqual(Ammo.None, market.Ammunition);
+        Assert.AreEqual(damage, stats.dmgMultiplier, .001f);
+    }
+
+    [Test]
     public void AllCannonPathsGainAndLoseOnlyTheirCompatibleCombos()
     {
         var all = MerchantItem.Catalog.Aggregate(Ammo.None, (flags, item) => flags | item.Modifier);

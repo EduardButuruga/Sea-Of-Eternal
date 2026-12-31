@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 28/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează relicvele și echipamentele în etapa 29. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 29/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează combinațiile între arme și prezentarea Legendary în etapa 30. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -97,7 +97,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 - [x] **26. Harpoon.** Click dreapta prioritizează cuferele și comorile țintite. În luptă, harponul străpunge inamicii chiar înainte de prima evoluție. Cele 27 de trasee includ atragere, electricitate, imobilizare și [A01–A10](COMBOS.md).
 - [x] **27. Musketeers.** A cincea armă se deblochează în port pentru 45 Souls. Focurile pornesc automat din puncte diferite ale punții, fără personaje vizibile. După fiecare serie urmează reîncărcarea. Salvările păstrează proprietatea și echiparea. Patru cărți și [15 obiecte](ITEME.txt) modifică statisticile în expediție.
 - [x] **28. Evoluțiile Musketeers.** Selectorul oferă toate cele cinci arme echipate. Muschetarii au nouă evoluții și [zece combinații](COMBOS.md) disponibile și în F2. Maximum trei trăgători spectrali și o navă fantomă pot fi activi simultan. Focurile spectrale nu invocă aliați.
-- [ ] **29. Relicve și echipamente.** După valurile 10 și 20 oferă câte o relicvă din trei pasive distincte, fără duplicate. Două relicve pe expediție. Organizează echipamentele pe bordaj, pânze, ancore și muniție. Păstrează efectele cumpărăturilor existente și verifică înlocuirea echipamentului fără dublarea bonusurilor.
+- [x] **29. Relicve și echipamente.** După valurile 10 și 20 alegi câte o [relicvă](Assets/Scripts/Wave/VoyageRelics.cs) din trei opțiuni distincte. În Gear poți echipa câte un obiect pentru bordaj, pânze, ancoră și muniție. Schimbarea înlocuiește doar [bonusul de echipare](ITEME.txt).
 - [ ] **30. Combinații între arme și prezentarea Legendary.** Implementează X01–X07 din [COMBOS.md](COMBOS.md) cu o singură armă evoluată. Adaugă transformarea vizuală și sunetul fiecărei opțiuni Legendary. Verifică declanșările simultane, eliminarea itemelor și limitele reacțiilor în lanț.
 
 ## Faza 7 — Contracte și provocări pentru noile arme

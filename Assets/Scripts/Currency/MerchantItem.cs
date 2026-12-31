@@ -1,5 +1,6 @@
 using UnityEngine;
 
+public enum GearSlot { Hull, Sails, Anchor, Ammunition }
 public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon, Musketeers }
 
 [System.Flags]
@@ -34,6 +35,32 @@ public sealed class MerchantItem
     public readonly int Price;
     public readonly string Description;
     public readonly Ammo Modifier;
+    public GearSlot Slot => Group switch
+    {
+        GearGroup.Harpoon => GearSlot.Anchor,
+        GearGroup.Ship => effects[0].stat switch
+        {
+            ShipStat.MoveSpeed or ShipStat.XpMultiplier => GearSlot.Sails,
+            ShipStat.PickupRadius or ShipStat.Luck => GearSlot.Anchor,
+            ShipStat.DmgMultiplier when !Unique => GearSlot.Ammunition,
+            _ => GearSlot.Hull
+        },
+        _ => GearSlot.Ammunition
+    };
+
+    // Fitting is optional. Purchase effects and combo flags remain attached to cargo.
+    public (ShipStat stat, float amount, string label) Fitting => Slot switch
+    {
+        GearSlot.Hull when Price >= 70 => (ShipStat.LifeRegen, 1, "+1 HP/s"),
+        GearSlot.Hull => (ShipStat.Armor, 1, "+1 armor"),
+        GearSlot.Sails when Price >= 50 => (ShipStat.XpMultiplier, .1f, "+0.10 XP multiplier"),
+        GearSlot.Sails => (ShipStat.MoveSpeed, 1, "+1 speed"),
+        GearSlot.Anchor when Price >= 50 => (ShipStat.Luck, 3, "+3 luck"),
+        GearSlot.Anchor => (ShipStat.PickupRadius, 1, "+1 pickup radius"),
+        GearSlot.Ammunition when Price >= 60 => (ShipStat.DmgMultiplier, .08f, "+0.08 damage multiplier"),
+        _ => (ShipStat.DmgMultiplier, .05f, "+0.05 damage multiplier")
+    };
+
     public bool IsAmmo => effects.Length == 0;
     public bool Unique => effects.Length > 1 && effects[1].stat == ShipStat.DamageTaken;
     private readonly (ShipStat stat, int amount)[] effects;

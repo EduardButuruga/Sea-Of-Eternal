@@ -109,6 +109,65 @@ public sealed partial class VoyageHud
         VoyageSounds.Current?.CardLift();
     }
 
+    public void ShowRelics(WaveManager.VoyageTotals voyage, int wave)
+    {
+        var options = voyage.Relics.Offer(wave);
+        if (ChoosingEvolution || options.Count != 3) return;
+        evolutionSpeed = Time.timeScale;
+        Time.timeScale = 0;
+        var canvas = player.levelText.canvas.rootCanvas.transform;
+        var shade = Block(canvas, "Relic choice", 0, 0, 0, 0, new Color32(5, 14, 33, 215));
+        shade.raycastTarget = true;
+        var panel = evolutionPanel = shade.rectTransform;
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
+        ShopLabel(panel, $"WAVE {wave} CLEARED    /    RELIC {wave / 10} OF 2", 0, 360, 960, 50, 32, Brass);
+        ShopLabel(panel, "Choose a relic", 0, 277, 1100, 105, 82, Cream);
+        var owned = voyage.Relics.Owned;
+        ShopLabel(panel, owned.Count == 0 ? "Keep its power until the end of this voyage" :
+            "First relic    /    " + owned[0].Name, 0, 193, 1110, 52, 33, Brass);
+        var confirm = WoodButton(panel, "Claim relic", 0, -315, 510, 90);
+        var caption = ShopLabel(confirm.transform, "Select a relic", 0, 0, 456, 58, 35, Brass);
+        int selected = -1;
+        Bind(confirm, () =>
+        {
+            if (panel != evolutionPanel || WaveManager.Instance?.Run != voyage ||
+                !voyage.Relics.TryChoose(wave, selected, player.playerStats)) return;
+            VoyageSounds.Current?.Purchase();
+            CloseEvolution();
+        });
+        var button = confirm.GetComponent<Button>();
+        button.interactable = false;
+        var cards = new Image[3];
+        var atlas = Resources.Load<Texture2D>("Merchant/Evolution");
+        for (int i = 0; i < cards.Length; i++)
+        {
+            int index = i;
+            var relic = options[i];
+            var card = cards[i] = Paper(panel, (i - 1) * 425, -48, 398, 378);
+            card.name = "Relic option " + (i + 1);
+            var icon = Block(card.transform, "Relic", 0, 86, 138, 138, new Color(.71f, 1, .95f));
+            icon.texture = atlas;
+            icon.uvRect = new Rect(relic.Icon / 9f, 0, 1f / 9, 1);
+            ShopLabel(card.transform, relic.Name, 0, -18, 355, 60, 41, Rust);
+            Block(card.transform, "Rule", 0, -55, 246, 4, Rust);
+            ShopLabel(card.transform, relic.Description, 0, -106, 325, 94, 28, Ink);
+            Bind(card, () =>
+            {
+                selected = index;
+                button.interactable = true;
+                caption.text = "Claim " + relic.Name;
+                for (int n = 0; n < cards.Length; n++)
+                {
+                    cards[n].color = n == index ? Color.white : new Color(.68f, .68f, .66f);
+                    cards[n].rectTransform.anchoredPosition = new Vector2((n - 1) * 425, n == index ? -27 : -48);
+                }
+                VoyageSounds.Current?.CardLift();
+            });
+        }
+        VoyageSounds.Current?.CardLift();
+    }
+
     public void CloseEvolution()
     {
         if (!evolutionPanel) return;
