@@ -28,7 +28,9 @@ public readonly struct CannonBuild
     public bool Minigun => Rapid && Has(Ammo.LuckyBullet);
     public float PrimarySpeed(float speed) => RailShot ? speed * 2.5f : speed;
     public float Damage(float damage) => Minigun ? damage * .5f : RailShot ? damage + 5 : damage;
-    public float Interval(float interval) => Minigun ? interval * .25f : interval;
+    public float FireRateMultiplier => Minigun ? 3.5f : 1f;
+    public float Interval(float interval) => interval / FireRateMultiplier;
+    public float LavaTickMultiplier => Eruption ? .19f : .22f;
     public float ProjectileScale => Minigun ? .5f : 1;
     public float ShardMultiplier => FragmentationCombo ? .3f : .45f;
     public bool StopsAfter(int hits, int normalLimit) => !RailShot && hits >= (Piercing ? 3 : normalLimit);

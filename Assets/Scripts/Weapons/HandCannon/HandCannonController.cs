@@ -77,7 +77,7 @@ public class CannonController : MonoBehaviour
         if (!build.Minigun || nextFire < Time.time - Time.deltaTime) nextFire = Time.time;
         nextFire += interval;
         waitingForAnimation = !build.Minigun;
-        animator.speed = build.Minigun ? 4 : 1;
+        animator.speed = build.FireRateMultiplier;
         animator.SetTrigger("Shoot");
         if (build.Minigun) LaunchShot();
         return true;

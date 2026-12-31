@@ -108,7 +108,7 @@ public class VoyageMarketTests
             Assert.AreEqual(branch == 0, build.BlastWave);
             Assert.AreEqual(branch == 1, build.Minigun);
             Assert.AreEqual(branch == 1 ? 10 : branch == 2 ? 25 : 20, build.Damage(20));
-            Assert.AreEqual(branch == 1 ? .25f : 1f, build.Interval(1));
+            Assert.AreEqual(branch == 1 ? 1f / 3.5f : 1f, build.Interval(1));
             Assert.AreEqual(branch == 1 ? .5f : 1f, build.ProjectileScale);
             Assert.AreEqual(specialization == 1 ? .3f : .45f, build.ShardMultiplier);
             Assert.AreEqual(branch == 2, build.RailShot);
@@ -126,6 +126,8 @@ public class VoyageMarketTests
             Assert.AreEqual(specialization == 2, build.Vortex);
             Assert.AreEqual(legendary == 0, build.Aftershock);
             Assert.AreEqual(legendary == 1, build.Eruption);
+            Assert.AreEqual(legendary == 1 ? .19f : .22f, build.LavaTickMultiplier);
+            Assert.AreEqual(.22f, new CannonBuild(state, Ammo.None).LavaTickMultiplier);
             Assert.AreEqual(legendary == 2, build.PowderTrail);
             Assert.AreEqual(specialization == 1, build.FirestormShards);
             var bare = new CannonBuild(state, Ammo.None);

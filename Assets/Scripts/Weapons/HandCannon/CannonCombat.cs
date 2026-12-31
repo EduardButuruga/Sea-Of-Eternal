@@ -113,7 +113,7 @@ public sealed class CannonAttack
         }
         if (Build.Volcanic || (Build.Apocalypse && killed))
             LegendaryEffects.Strike(WeaponKind.HandCannon, p);
-        if (Build.Volcanic) Ignite(p, 2.4f, 4, .22f, false, Build.Eruption);
+        if (Build.Volcanic) Ignite(p, 2.4f, 4, Build.LavaTickMultiplier, false, Build.Eruption);
         if (Build.Apocalypse && killed)
         {
             Blast(p, 3, damage, victim, false);
