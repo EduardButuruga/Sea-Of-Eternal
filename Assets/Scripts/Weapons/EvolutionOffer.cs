@@ -71,6 +71,25 @@ public sealed class EvolutionOffer
         }
     };
 
+    private static readonly Choice[][] Harpoon =
+    {
+        new Choice[] {
+            new("The Reaper", "Pull a small enemy toward the ship.", 2),
+            new("Thunder Chain", "Shock the target and a nearby enemy.", 6),
+            new("Kraken", "Cast three hooks at nearby enemies.", 4)
+        },
+        new Choice[] {
+            new("Ramming Line", "Drag enemies through their allies.", 0),
+            new("Arc Relay", "Lightning jumps to five enemies.", 1),
+            new("Anchor Lock", "Pin hooked enemies for 2 seconds.", 5)
+        },
+        new Choice[] {
+            new("Executioner", "Execute normal enemies below 25% HP.", 3),
+            new("Poseidon's Wrath", "Call a lightning storm on impact.", 8),
+            new("Kraken's Grasp", "Summon tentacles to crush enemies.", 7)
+        }
+    };
+
     public WeaponKind Weapon { get; }
     public string WeaponName { get; }
     public int Wave { get; }
@@ -91,7 +110,7 @@ public sealed class EvolutionOffer
     // Only weapons with a complete three-tier catalog may occupy the primary slot.
     public static EvolutionOffer[] Available(WeaponEvolution state, int wave, WeaponUnlocks unlocks, checkboxCtrl equipment)
     {
-        var offers = new System.Collections.Generic.List<EvolutionOffer>(3);
+        var offers = new System.Collections.Generic.List<EvolutionOffer>(4);
         if (state.CanChoose(WeaponKind.HandCannon, wave) &&
             CardDatabase.Equipped(CardCategory.HandCannon, unlocks, equipment))
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.HandCannon, "Hand Cannon", HandCannon));
@@ -101,6 +120,9 @@ public sealed class EvolutionOffer
         if (state.CanChoose(WeaponKind.Barrels, wave) &&
             CardDatabase.Equipped(CardCategory.Barrel, unlocks, equipment))
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.Barrels, "Barrels", Barrels));
+        // Harpoon has no separate equipment toggle.
+        if (state.CanChoose(WeaponKind.Harpoon, wave) && unlocks && unlocks.isHarpoonUnlocked)
+            offers.Add(new EvolutionOffer(state, wave, WeaponKind.Harpoon, "Harpoon", Harpoon));
         return offers.ToArray();
     }
 }

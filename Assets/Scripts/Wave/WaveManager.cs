@@ -75,6 +75,7 @@ public class WaveManager : MonoBehaviour
         public int Experience, Cards, HealthLost;
     }
 
+    public bool CombatActive { get; private set; }
     public BarrelField Barrels { get; private set; }
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
@@ -124,6 +125,7 @@ public class WaveManager : MonoBehaviour
     {
         if (Run != null || currentWave >= waves.Count) return;
         Run = new VoyageTotals();
+        CombatActive = true;
         Barrels = new GameObject("Barrel field").AddComponent<BarrelField>();
         StartCoroutine(SpawnWaves());
     }
@@ -213,6 +215,8 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
+            CombatActive = false;
+            PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelCombat();
             Barrels.Clear();
             Run.Supplies.EndWave();
             int beforeReward = Run.Souls.Earned;
@@ -256,6 +260,7 @@ public class WaveManager : MonoBehaviour
             }
             currentWave++;
             Barrels.enabled = true;
+            CombatActive = true;
             Run.Supplies.StartWave(stats);
             UpdateWaveText();
         }
@@ -348,6 +353,8 @@ public class WaveManager : MonoBehaviour
         if (evolutionHud) evolutionHud.CloseEvolution();
         evolutionHud = null;
         ClearWaterChest();
+        CombatActive = false;
+        if (PlayerHealth.Instance) PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelAll();
         Preparation.Reset();
         if (Barrels)
         {

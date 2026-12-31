@@ -1,178 +1,165 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class HarpoonController : MonoBehaviour
 {
-    public GameObject harpoon; // Referința la harpon
-    public Transform boat; // Referința la barcă
-    public float detectionRadius = 0.5f;
-    public LayerMask treasureLayer; // Layer-ul pentru cufăr
-
-    private bool isLaunched = false;
-    private bool isReturning = false;
-    private Transform targetTreasure;
-    private Vector3 launchDirection;
-    private FloatingChest cardTarget;
-    private LineRenderer lineRenderer; // Referință la LineRenderer
-    private DistanceJoint2D distanceJoint; // Referință la DistanceJoint2D
+    public GameObject harpoon;
+    public Transform boat;
+    public float detectionRadius = .5f;
+    public LayerMask treasureLayer;
     public PlayerStats playerStats;
+
+    private FloatingChest cardTarget;
+    private TreasureController treasure;
+    private LineRenderer rope;
+    private bool returning;
+    private GameObject combat;
+    private HarpoonAttack flight;
+    private float nextHeal;
+    public bool Busy => flight || harpoon.activeSelf;
 
     void Start()
     {
-        if (playerStats == null)
-        {
-            playerStats = FindAnyObjectByType<PlayerStats>();
-        }
+        if (!playerStats) playerStats = FindAnyObjectByType<PlayerStats>();
         harpoon.SetActive(false);
-        lineRenderer = harpoon.GetComponent<LineRenderer>();
-        distanceJoint = harpoon.GetComponent<DistanceJoint2D>();
-        distanceJoint.enabled = false; // Dezactivează joint-ul inițial
-        lineRenderer.enabled = false; // Dezactivează LineRenderer inițial
-
-        // Setează Layer-ul și Order-ul pentru LineRenderer
-        lineRenderer.sortingLayerName = "Foreground"; // Asigură-te că acest strat există
-        lineRenderer.sortingOrder = 5; // O valoare mai mare pentru a fi desenat deasupra altor obiecte
+        rope = harpoon.GetComponent<LineRenderer>();
+        harpoon.GetComponent<DistanceJoint2D>().enabled = false;
+        rope.enabled = false;
+        rope.sortingLayerName = "Foreground";
+        rope.sortingOrder = 5;
     }
 
     void Update()
     {
         if (WeaponCommands.Paused) return;
-        var stats = new HarpoonStats(playerStats);
-        // Verifică dacă harponul este dezactivat înainte de a permite o nouă lansare
-        if (WeaponCommands.Pressed(WeaponKind.Harpoon) && !isLaunched && !harpoon.activeSelf)
-        {
+        if (!Busy && WeaponCommands.Pressed(WeaponKind.Harpoon))
             TryLaunchAt(Camera.main.ScreenToWorldPoint(Input.mousePosition));
-        }
+        if (!harpoon.activeSelf) return;
+        if (!cardTarget && !treasure) { CancelLoot(); return; }
 
-        if (isLaunched && cardTarget)
+        var stats = new HarpoonStats(playerStats);
+        Vector2 destination = returning ? boat.position : cardTarget ? cardTarget.transform.position : treasure.transform.position;
+        var tip = harpoon.transform;
+        var point = Vector2.MoveTowards(tip.position, destination,
+            (returning ? stats.ReturnSpeed : stats.LaunchSpeed) * Time.deltaTime);
+        tip.position = point;
+        Vector2 offset = point - (Vector2)boat.position;
+        if (offset.sqrMagnitude > .001f) tip.right = offset;
+        rope.SetPosition(0, point);
+        rope.SetPosition(1, boat.position);
+        if (!returning && offset.magnitude > stats.Reach + detectionRadius) { CancelLoot(); return; }
+        if (Vector2.Distance(point, destination) > (returning ? .05f : detectionRadius)) return;
+        if (!returning)
         {
-            var destination = cardTarget.transform.position;
-            harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, destination,
-                stats.LaunchSpeed * Time.deltaTime);
-            UpdateLineRenderer();
-            if (Vector2.Distance(harpoon.transform.position, destination) <= detectionRadius)
-            {
-                cardTarget.Follow(harpoon.transform);
-                StartReturning();
-            }
+            if (cardTarget) cardTarget.Follow(tip);
+            else treasure.AttachToHarpoon(tip);
+            returning = true;
+            return;
         }
-        else if (isLaunched)
-        {
-            harpoon.transform.position += launchDirection * stats.LaunchSpeed * Time.deltaTime;
-
-            // Actualizează linia sforii
-            UpdateLineRenderer();
-
-            // Detectarea coliziunii cu OverlapCircle
-            Collider2D detectedTreasure = Physics2D.OverlapCircle(harpoon.transform.position, detectionRadius, treasureLayer);
-            if (detectedTreasure != null)
-            {
-                Debug.Log("Harpoon hit a treasure!"); // Debug message specific
-
-                targetTreasure = detectedTreasure.transform;
-                detectedTreasure.GetComponent<TreasureController>().AttachToHarpoon(harpoon.transform);
-                StartReturning();
-            }
-
-            // Verifică dacă distanța maximă relativă la barcă a fost atinsă
-            if (Vector3.Distance(boat.position, harpoon.transform.position) >= stats.Reach)
-            {
-                StartReturning();
-            }
-        }
-
-        if (isReturning)
-        {
-            Vector3 returnPosition = boat.position;
-            harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, returnPosition, stats.ReturnSpeed * Time.deltaTime);
-
-            // Actualizează linia sforii
-            UpdateLineRenderer();
-
-            // Actualizează rotația harponului cu spatele la barcă
-            Vector3 directionToBoat = boat.position - harpoon.transform.position;
-            float angle = Mathf.Atan2(directionToBoat.y, directionToBoat.x) * Mathf.Rad2Deg;
-            harpoon.transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle + 180));
-
-            if (harpoon.transform.position == returnPosition)
-            {
-                isReturning = false;
-                harpoon.SetActive(false);
-                lineRenderer.enabled = false; // Dezactivează LineRenderer când harponul este inactiv
-                distanceJoint.enabled = false; // Dezactivează DistanceJoint2D când harponul este inactiv
-                if (cardTarget)
-                {
-                    if (!WaveManager.Instance.Retrieve(cardTarget)) CancelChest();
-                }
-                if (targetTreasure != null)
-                {
-                    targetTreasure.GetComponent<TreasureController>().DetachFromHarpoon(); // Dezactivează urmărirea harponului
-                    targetTreasure = null;
-                }
-            }
-        }
+        if (cardTarget) WaveManager.Instance.Retrieve(cardTarget);
+        if (treasure) { treasure.Deliver(); treasure = null; }
+        CancelLoot();
     }
 
     public void CancelChest()
     {
-        if (!cardTarget) return;
-        cardTarget.Follow(null);
-        cardTarget.Targeted = false;
-        cardTarget = null;
-        isLaunched = isReturning = false;
-        lineRenderer.enabled = false;
-        harpoon.SetActive(false);
+        if (cardTarget) CancelLoot();
     }
 
-    private void OnDisable() => CancelChest();
+    private void CancelLoot()
+    {
+        if (cardTarget)
+        {
+            cardTarget.Follow(null);
+            cardTarget.Targeted = false;
+        }
+        if (treasure && returning) treasure.DetachFromHarpoon();
+        cardTarget = null;
+        treasure = null;
+        returning = false;
+        if (rope) rope.enabled = false;
+        if (harpoon) harpoon.SetActive(false);
+    }
+
+    public void CancelCombat()
+    {
+        if (combat)
+        {
+            combat.SetActive(false);
+            Destroy(combat);
+            combat = null;
+        }
+        flight = null;
+    }
+
+    public void CancelAll()
+    {
+        CancelCombat();
+        CancelLoot();
+        nextHeal = 0;
+    }
+
+    private void OnDisable() => CancelAll();
 
     public bool TryLaunchAt(Vector2 point)
     {
-        if (!isActiveAndEnabled || Time.timeScale <= 0 || isLaunched || isReturning || harpoon.activeSelf)
-            return false;
-        var chest = WaveManager.Instance?.WaterChest;
+        var manager = WaveManager.Instance;
+        if (!isActiveAndEnabled || !rope || WeaponCommands.Paused || Busy || manager?.Run == null) return false;
+        Vector2 start = boat.position;
+        float reach = new HarpoonStats(playerStats).Reach;
+        var chest = manager.WaterChest;
         if (chest && Vector2.Distance(point, chest.transform.position) <= 1.35f)
         {
-            if (Vector2.Distance(boat.position, chest.transform.position) > new HarpoonStats(playerStats).Reach) return false;
-            point = chest.transform.position;
-            if (point == (Vector2)boat.position) return false;
+            if (Vector2.Distance(start, chest.transform.position) > reach) return false;
             cardTarget = chest;
             chest.Targeted = true;
         }
-        launchDirection = (point - (Vector2)boat.position).normalized;
-        if (launchDirection == Vector3.zero) return false;
+        else
+        {
+            float best = float.MaxValue;
+            foreach (var hit in Physics2D.OverlapCircleAll(point, detectionRadius, treasureLayer))
+            {
+                var loot = hit.GetComponentInParent<TreasureController>();
+                if (!loot) continue;
+                float distance = Vector2.Distance(point, loot.transform.position);
+                if (distance < best) { treasure = loot; best = distance; }
+            }
+            if (treasure && Vector2.Distance(start, treasure.transform.position) > reach)
+            {
+                treasure = null;
+                return false;
+            }
+        }
 
-        harpoon.transform.position = boat.position; // Lansează harponul din poziția bărcii
+        if (cardTarget || treasure)
+        {
+            harpoon.transform.position = start;
+            harpoon.SetActive(true);
+            rope.enabled = true;
+            rope.positionCount = 2;
+            rope.SetPosition(0, start);
+            rope.SetPosition(1, start);
+            return true;
+        }
 
-        // Setează rotația harponului în direcția de lansare
-        float angle = Mathf.Atan2(launchDirection.y, launchDirection.x) * Mathf.Rad2Deg;
-        harpoon.transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
-
-        harpoon.SetActive(true);
-        isLaunched = true;
-        isReturning = false;
-
-        // Activează DistanceJoint2D și LineRenderer
-        distanceJoint.enabled = !cardTarget;
-        distanceJoint.connectedBody = boat.GetComponent<Rigidbody2D>();
-
-        lineRenderer.enabled = true;
-        lineRenderer.positionCount = 2; // Setează numărul de puncte la 2
-        UpdateLineRenderer(); // Actualizează linia sforii imediat după lansare
+        if (point == start || !manager.CombatActive) return false;
+        if (!combat) combat = new GameObject("Harpoon casts");
+        var cast = new GameObject("Cast");
+        cast.transform.SetParent(combat.transform);
+        flight = cast.AddComponent<HarpoonAttack>();
+        flight.Launch(this, point, new HarpoonBuild(manager.Run.Evolution, manager.Run.Market.Ammunition));
         return true;
     }
 
-    void StartReturning()
+    internal void Returned(HarpoonAttack cast)
     {
-        isLaunched = false;
-        isReturning = true;
+        if (flight == cast) flight = null;
     }
 
-    void UpdateLineRenderer()
+    internal void Heal()
     {
-        if (lineRenderer.enabled)
-        {
-            lineRenderer.SetPosition(0, harpoon.transform.position);
-            lineRenderer.SetPosition(1, boat.position);
-        }
+        if (Time.time < nextHeal || playerStats.currentHealth <= 0) return;
+        nextHeal = Time.time + 2;
+        playerStats.currentHealth = Mathf.Min(playerStats.maxHealth, playerStats.currentHealth + 2);
+        PlayerHealth.Instance.healthBar.SetHealth(playerStats.currentHealth);
     }
 }

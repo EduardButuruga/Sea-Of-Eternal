@@ -76,7 +76,8 @@ public sealed partial class VoyageHud
                 titles[i].text = option.Name;
                 descriptions[i].text = option.Description;
                 symbols[i].color = offer.Weapon == WeaponKind.DoubleCannon ? new Color(.56f, .9f, 1) :
-                    offer.Weapon == WeaponKind.Barrels ? new Color(1, .73f, .42f) : Color.white;
+                    offer.Weapon == WeaponKind.Barrels ? new Color(1, .73f, .42f) :
+                    offer.Weapon == WeaponKind.Harpoon ? new Color(.54f, 1, .81f) : Color.white;
                 symbols[i].uvRect = new Rect(option.Icon / 9f, 0, 1f / 9, 1);
             }
             SelectOption(-1);

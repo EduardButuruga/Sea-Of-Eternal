@@ -11,6 +11,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
 
     public float currentHealth;
     private float Health;
+    public bool CanExecute => !isDead && currentHealth > 0 && currentHealth < Health * .25f;
     private bool isDead;
     public GameObject coinPrefab;
     public int minCoins = 1; // Numărul minim de monede droppate

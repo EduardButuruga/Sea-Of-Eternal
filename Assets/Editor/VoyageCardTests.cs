@@ -62,6 +62,42 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void HarpoonIsAvailableWhenUnlockedAndSupportsEveryPath()
+    {
+        unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = unlocks.isBarrelUnlocked = true;
+        Assert.AreEqual(3, EvolutionOffer.Available(new WeaponEvolution(), 5, unlocks, equipped).Length);
+        unlocks.isHarpoonUnlocked = true;
+        var items = MerchantItem.Catalog.Aggregate(Ammo.None, (sum, item) => sum | item.Modifier);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int digits = path;
+            foreach (int wave in new[] {5, 15, 25})
+            {
+                var offers = EvolutionOffer.Available(state, wave, unlocks, equipped);
+                Assert.AreEqual(wave == 5 ? 4 : 1, offers.Length);
+                var offer = offers.Single(x => x.Weapon == WeaponKind.Harpoon);
+                Assert.AreEqual(3, offer.Choices.Select(x => x.Name).Distinct().Count());
+                Assert.IsTrue(state.TryChoose(offer.Weapon, wave, digits % 3));
+                digits /= 3;
+            }
+            var b = new HarpoonBuild(state, items);
+            Assert.AreEqual(path % 3 == 0, b.Boarding);
+            Assert.AreEqual(path % 3 == 1, b.LiveWire && b.Net);
+            Assert.AreEqual(path % 3 == 2, b.Tangle);
+            Assert.AreEqual(path / 3 % 3 == 0, b.Sweep);
+            Assert.AreEqual(path / 3 % 3 == 1, b.LongArc);
+            Assert.AreEqual(path / 3 % 3 == 2, b.Rebound);
+            Assert.AreEqual(path / 9 == 0, b.LifeLine);
+            Assert.AreEqual(path / 9 == 1, b.StormEye);
+            Assert.AreEqual(path / 9 == 2, b.DeepGrip);
+            Assert.False(new HarpoonBuild(state, items & ~Ammo.SteelCable).Net);
+            Assert.False(new HarpoonBuild(state, items & ~Ammo.CopperSpool).Net);
+            Assert.LessOrEqual(b.Jumps, 7);
+        }
+    }
+
+    [Test]
     public void BarrelPrefabAndAllEvolutionPathsArePlayable()
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Weapons/Barrel/Barrel.prefab");

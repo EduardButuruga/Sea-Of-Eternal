@@ -3,7 +3,7 @@ using UnityEngine;
 public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon }
 
 [System.Flags]
-public enum Ammo
+public enum Ammo : long
 {
     None = 0, HeavyShot = 1, HotChamber = 2, Gunpowder = 4, BurningOil = 8,
     Splitter = 16, MagneticCore = 32, BloodPowder = 64, LuckyBullet = 128, CursedAmmo = 256,
@@ -12,7 +12,10 @@ public enum Ammo
     PortsideBattery = 1 << 17, LeviathanSalvo = 1 << 18,
     WideCask = 1 << 19, FireOil = 1 << 20, PitchSeal = 1 << 21, QuickRack = 1 << 22,
     EmberDrum = 1 << 23, DeepCharge = 1 << 24, DoomsdayKeg = 1 << 25, VolcanicResin = 1 << 26,
-    RedTide = 1 << 27, ShortWick = 1 << 28, BlastRings = 1 << 29
+    RedTide = 1 << 27, ShortWick = 1 << 28, BlastRings = 1 << 29,
+    GrapplingClaw = 1L << 30, CopperSpool = 1L << 31, TwinPulley = 1L << 32, SteelCable = 1L << 33,
+    LongLine = 1L << 34, ReturnSpring = 1L << 35, WhalersGear = 1L << 36, PoseidonsFork = 1L << 37,
+    AbyssalLine = 1L << 38
 }
 
 public sealed class MerchantItem
@@ -201,19 +204,19 @@ public sealed class MerchantItem
         // Harpoon
         new(GearGroup.Harpoon, "Spring Bolt", 24, ShipStat.LaunchSpeed, 20),
         new(GearGroup.Harpoon, "Reel Grease", 25, ShipStat.ReturnSpeed, 20),
-        new(GearGroup.Harpoon, "Long Line", 25, ShipStat.MaxDistance, 20),
+        new(GearGroup.Harpoon, "Long Line", 25, ShipStat.MaxDistance, 20, modifier: Ammo.LongLine),
         new(GearGroup.Harpoon, "Whalebone Shaft", 35, ShipStat.LaunchSpeed, 15, ShipStat.MaxDistance, 10),
-        new(GearGroup.Harpoon, "Twin Pulley", 36, ShipStat.ReturnSpeed, 15, ShipStat.MaxDistance, 10),
-        new(GearGroup.Harpoon, "Steel Cable", 40, ShipStat.LaunchSpeed, 15, ShipStat.ReturnSpeed, 15),
+        new(GearGroup.Harpoon, "Twin Pulley", 36, ShipStat.ReturnSpeed, 15, ShipStat.MaxDistance, 10, modifier: Ammo.TwinPulley),
+        new(GearGroup.Harpoon, "Steel Cable", 40, ShipStat.LaunchSpeed, 15, ShipStat.ReturnSpeed, 15, modifier: Ammo.SteelCable),
         new(GearGroup.Harpoon, "Flying Hook", 42, ShipStat.LaunchSpeed, 35),
-        new(GearGroup.Harpoon, "Return Spring", 42, ShipStat.ReturnSpeed, 35),
+        new(GearGroup.Harpoon, "Return Spring", 42, ShipStat.ReturnSpeed, 35, modifier: Ammo.ReturnSpring),
         new(GearGroup.Harpoon, "Silk Rope", 45, ShipStat.MaxDistance, 35),
-        new(GearGroup.Harpoon, "Grappling Claw", 52, ShipStat.LaunchSpeed, 25, ShipStat.MaxDistance, 15),
+        new(GearGroup.Harpoon, "Grappling Claw", 52, ShipStat.LaunchSpeed, 25, ShipStat.MaxDistance, 15, modifier: Ammo.GrapplingClaw),
         new(GearGroup.Harpoon, "Salvager's Winch", 54, ShipStat.ReturnSpeed, 25, ShipStat.MaxDistance, 15),
-        new(GearGroup.Harpoon, "Copper Spool", 60, ShipStat.LaunchSpeed, 25, ShipStat.ReturnSpeed, 25),
-        new(GearGroup.Harpoon, "Abyssal Line", 69, ShipStat.MaxDistance, 40, ShipStat.ReturnSpeed, 20),
-        new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25),
-        new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25),
+        new(GearGroup.Harpoon, "Copper Spool", 60, ShipStat.LaunchSpeed, 25, ShipStat.ReturnSpeed, 25, modifier: Ammo.CopperSpool),
+        new(GearGroup.Harpoon, "Abyssal Line", 69, ShipStat.MaxDistance, 40, ShipStat.ReturnSpeed, 20, modifier: Ammo.AbyssalLine),
+        new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25, modifier: Ammo.WhalersGear),
+        new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25, modifier: Ammo.PoseidonsFork),
         // IDs 91–97. IDs 76–90 are reserved for Musketeers.
         new(Ammo.Gunpowder, "Gunpowder", 45, "+30% explosion radius"),
         new(Ammo.BurningOil, "Burning Oil", 50, "+25% fire damage"),

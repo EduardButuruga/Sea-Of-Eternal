@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10 și B01–B10 sunt active. Celelalte 27 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10 și A01–A10 sunt active. Celelalte 17 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
 ## Cum se citește catalogul
 
@@ -91,6 +91,8 @@ Valorile inițiale sunt pentru testare. Minefield detectează ținte la 1,65 uni
 | B10 | Secret | **Cluster Keg** | 48 Short Wick + 53 Blast Rings | **Ring of Mines** — Minele mici se așază pe circumferință și detonează succesiv. |
 
 ## Harpoon
+
+Harponul de bază provoacă 18 daune înmulțite cu bonusul general al navei. La dus, fiecare inamic traversat este lovit o singură dată pe lansare, inclusiv cu trei cârlige. Rebound adaugă la întoarcere o lovitură de 65%. Electric Net, descărcările și ciocnirile sunt efecte separate. Cuferele, comorile și monedele țintite se recuperează gratuit cu un singur cârlig, fără efecte de luptă.
 
 | ID | După valul | Evoluție și efect de bază | Iteme necesare | Combo și efect suplimentar |
 |---|---|---|---|---|

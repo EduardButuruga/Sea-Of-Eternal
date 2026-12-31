@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TreasureController : MonoBehaviour
 {
     private Transform harpoon;
+    private bool collected;
     public GameObject moneyPrefab; // Prefab pentru bani
     public int moneyAmount = 10; // Cantitatea de bani generată la explozie
     public float explosionRadius = 2f; // Raza exploziei
@@ -43,13 +44,18 @@ public class TreasureController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (harpoon != null && collision.CompareTag("Player"))
-        {
-            Debug.Log("Treasure collided with player!"); // Debug message
+        if (collision.CompareTag("Player")) Deliver();
+    }
 
-            // Cufărul explodează și generează bani
+    public void Deliver()
+    {
+        if (!harpoon || collected) return;
+        collected = true;
+        DetachFromHarpoon();
+        if (TryGetComponent(out Coin coin)) coin.Collect();
+        else
+        {
             Explode();
-            // Distruge cufărul după explozie
             Destroy(gameObject);
         }
     }

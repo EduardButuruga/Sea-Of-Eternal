@@ -11,7 +11,7 @@ public sealed class BroadsideStatus : MonoBehaviour
     public bool Marked => Time.time < markUntil;
 
     public static float Movement(Component actor) =>
-        BarrelField.Speed(actor) * (actor.TryGetComponent(out BroadsideStatus status) ?
+        HarpoonStatus.Speed(actor) * BarrelField.Speed(actor) * (actor.TryGetComponent(out BroadsideStatus status) ?
             status.Frozen ? 0 : Time.time < status.slowUntil ? .55f : 1 : 1);
 
     public void Apply(BroadsideVolley volley, IFlatDamageTarget target, bool mark)

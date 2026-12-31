@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 25/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează Harpoon în etapa 26. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 26/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează Musketeers în etapa 27. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -87,14 +87,14 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 ## Faza 5 — Prima armă evoluată, de la începutul expediției până la bossul final
 
 - [x] **21. Structura comună a celor cinci arme.** [Evoluția](Assets/Scripts/Weapons/WeaponEvolution.cs) aparține expediției. Cele patru arme folosesc statisticile curente și comenzile existente. Tunurile folosesc aceeași lansare de proiectile. [Testele](Assets/Editor/WeaponStructureTests.cs) verifică bonusurile și restaurarea în port. Musketeers rămâne rezervată.
-- [x] **22. Alegerile după boss.** [Ecranul de evoluții](Assets/Scripts/Player/VoyageHud.Evolution.cs) permite alegerea armei principale și a primei abilități după valul 5, apoi a specializării și a evoluției Legendary după 15 și 25. [Ofertele](Assets/Scripts/Weapons/EvolutionOffer.cs) includ Hand Cannon, Double Cannon și Barrels când sunt echipate. Confirmarea este unică. Fără candidați, se trece direct la magazin.
+- [x] **22. Alegerile după boss.** [Ecranul de evoluții](Assets/Scripts/Player/VoyageHud.Evolution.cs) permite alegerea armei principale și a primei abilități după valul 5, apoi a specializării și a evoluției Legendary după 15 și 25. [Ofertele](Assets/Scripts/Weapons/EvolutionOffer.cs) includ Hand Cannon, Double Cannon și Barrels când sunt echipate și Harpoon când este deblocat. Confirmarea este unică. Fără candidați, se trece direct la magazin.
 - [x] **23. Hand Cannon și primele combinații.** Cele nouă evoluții din [catalog](COMBOS.md) se combină în 27 de trasee. Muniția 91–97 intră în rotație în funcție de echipament. Combinațiile H01–H10, inclusiv schijele incendiare, țin cont de evoluții, cumpărări și vânzări.
 - [x] **24. Double Cannon.** Tunurile laterale trag automat pe ambele borduri. Cele 27 de trasee combină salve, evantaie, urmărire, îngheț și cele trei evoluții Legendary. Echipamentul activează [D01–D10](COMBOS.md).
 - [x] **25. Barrels.** Minefield, Napalm și Plague deschid 27 de trasee de evoluție și [10 combinații](COMBOS.md). Zonele, minele și efectele temporare se curăță la finalul valului.
 
 ## Faza 6 — Toate cele cinci arme și combinațiile dintre ele
 
-- [ ] **26. Harpoon.** Adaugă atragere, electricitate, imobilizare și A01–A10. Click dreapta prioritizează cuferele și comorile țintite. Verifică recuperarea gratuită cu fiecare evoluție, rezistența boșilor și anularea la finalul expediției.
+- [x] **26. Harpoon.** Click dreapta prioritizează cuferele și comorile țintite. În luptă, harponul străpunge inamicii chiar înainte de prima evoluție. Cele 27 de trasee includ atragere, electricitate, imobilizare și [A01–A10](COMBOS.md).
 - [ ] **27. Musketeers.** Introdu a cincea și ultima armă, cu echipaj vizibil, țintire automată și reîncărcare. Integrează deblocarea în port, echiparea, salvările vechi, cărțile și cele 15 iteme propuse, 76–90. Verifică funcționarea ca armă secundară înainte de evoluții.
 - [ ] **28. Evoluțiile Musketeers.** Adaugă lunetiști, salve și echipaj spectral, apoi M01–M10. Limitează numărul aliaților și împiedică fantomele să invoce alte fantome. Verifică toate cele cinci arme în selectorul de la valul 5.
 - [ ] **29. Relicve și echipamente.** După valurile 10 și 20 oferă câte o relicvă din trei pasive distincte, fără duplicate. Două relicve pe expediție. Organizează echipamentele pe bordaj, pânze, ancore și muniție. Păstrează efectele cumpărăturilor existente și verifică înlocuirea echipamentului fără dublarea bonusurilor.
