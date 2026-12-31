@@ -110,8 +110,8 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 8 — Informații, echilibrare și validare
 
-- [x] **36. HUD și magazin.** Panoul din dreapta arată progresul, soldul Souls și relicvele. Ofertele indică activarea sau pierderea unei combinații directe. Descoperirea secretă apare temporar pe ecran.
-- [x] **37. Inventarul expediției.** [Jurnalul](Assets/Scripts/Player/VoyageHud.Log.cs) se deschide cu Tab sau prin panoul navei. Cele șapte file includ echipamentul, cărțile, contractele, statisticile și combinațiile descoperite, inclusiv cele dezactivate prin vânzare.
+- [x] **36. HUD și magazin.** Ofertele indică activarea sau pierderea unei combinații directe. Descoperirea secretă apare temporar pe ecran.
+- [x] **37. Inventarul expediției.** [Jurnalul](Assets/Scripts/Player/VoyageHud.Log.cs) se deschide cu Tab și arată progresul, Souls câștigate și relicvele. Cele șapte file includ echipamentul, cărțile, contractele, statisticile și combinațiile descoperite, inclusiv cele dezactivate prin vânzare.
 - [x] **38. Echilibrarea celor 30 de valuri.** Simularea compară 135 de trasee în opt scenarii. Magazinul favorizează componentele lipsă înainte de valurile 12 și 28. Am ajustat prețul Glass Ship și costul reîmprospătărilor repetate.
 - [x] **39. Raport final.** La victorie și la scufundare, Ship log păstrează [istoricul expediției](Assets/Scripts/Wave/VoyageLog.cs) și daunele efective pe arme. Verificat inclusiv înaintea primului boss.
 - [x] **40. Validare.** [Testele de rețete și evoluții](Assets/Editor/VoyageLogTests.cs) acoperă cele 50 de rețete și o singură Legendary pe fiecare traseu. Probele Play Mode au acoperit salvări vechi și noi, niveluri fără selecții, hoarde, revenirea în port și bossul final cu fiecare armă în expediții consecutive scurtate.

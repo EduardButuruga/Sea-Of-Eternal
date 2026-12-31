@@ -263,6 +263,7 @@ public sealed partial class VoyageHud : MonoBehaviour
         noticeGroup.alpha = Mathf.Clamp01(.4f + age * 6) * Mathf.SmoothStep(1, 0, (age - 1.85f) / .55f);
     }
 
+    private RectTransform mapPanel;
     private VoyageMap chart;
     private Text damageRate, enemiesLeft;
     private float nextMapUpdate;
@@ -273,27 +274,33 @@ public sealed partial class VoyageHud : MonoBehaviour
         bool show = waves && waves.Run != null && waves.CombatActive && !book && Time.timeScale > 0;
         if (!show)
         {
-            if (chart && chart.gameObject.activeSelf) chart.gameObject.SetActive(false);
+            if (mapPanel && mapPanel.gameObject.activeSelf) mapPanel.gameObject.SetActive(false);
             return;
         }
-        if (!chart)
+        if (!mapPanel)
         {
             var canvas = player.levelText.canvas.rootCanvas.transform;
+            mapPanel = Paper(canvas, -134, 168, 242, 310).rectTransform;
+            mapPanel.name = "Combat map";
+            mapPanel.anchorMin = mapPanel.anchorMax = new Vector2(1, 0);
+            mapPanel.SetAsLastSibling();
             chart = new GameObject("Minimap", typeof(RectTransform), typeof(VoyageMap)).GetComponent<VoyageMap>();
             chart.raycastTarget = false;
             var rect = chart.rectTransform;
-            rect.SetParent(canvas, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
-            Place(rect, -174, 166, 280, 280);
-            var panel = WoodButton(rect, "Combat stats", 0, 196, 306, 104);
-            panel.raycastTarget = false;
-            ShopLabel(panel.transform, "DPS", -53, 18, 148, 35, 29, Brass);
-            ShopLabel(panel.transform, "Enemies left", -53, -17, 148, 35, 28, Cream);
-            damageRate = ShopLabel(panel.transform, "0", 76, 18, 102, 35, 31, Brass);
-            enemiesLeft = ShopLabel(panel.transform, "0", 76, -17, 102, 35, 31, Cream);
+            Center(rect, mapPanel);
+            Place(rect, 0, 36, 280, 280);
+            rect.localScale = Vector3.one * .7f;
+
+            var divider = new Color32(121, 71, 37, 160);
+            Block(mapPanel, "Rule", 0, -70, 194, 2, divider);
+            Block(mapPanel, "Divider", -10, -104, 2, 48, divider);
+            ShopLabel(mapPanel, "DPS", -55, -89, 84, 26, 22, Ink);
+            ShopLabel(mapPanel, "Enemies left", 45, -89, 104, 26, 22, Ink);
+            damageRate = Caption(mapPanel, "Damage per second", -55, -118, 84, 32, 28);
+            enemiesLeft = Caption(mapPanel, "Remaining enemies", 45, -118, 104, 32, 28);
         }
-        if (chart.gameObject.activeSelf && Time.time < nextMapUpdate) return;
-        chart.gameObject.SetActive(true);
+        if (mapPanel.gameObject.activeSelf && Time.time < nextMapUpdate) return;
+        mapPanel.gameObject.SetActive(true);
         nextMapUpdate = Time.time + .1f;
         enemiesLeft.text = chart.Refresh(waves, player.transform.position).ToString();
         damageRate.text = waves.Run.Log.Dps(Time.time).ToString("N0");
@@ -301,7 +308,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDisable()
     {
-        if (chart) chart.gameObject.SetActive(false);
+        if (mapPanel) mapPanel.gameObject.SetActive(false);
         CloseLog();
         CloseComboMenu();
         CloseEvolution();
@@ -484,6 +491,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (mapPanel) Destroy(mapPanel.gameObject);
         if (secretLine) Destroy(secretLine.gameObject);
         if (player) player.LevelGained -= ShowBonuses;
         if (notice) Destroy(notice.gameObject);

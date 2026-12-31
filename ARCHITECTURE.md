@@ -254,11 +254,11 @@ WaveManager verifică numele și componenta de viață în bountyEnemies și cau
 
 ## Jurnalul expediției
 
-[VoyageLog](Assets/Scripts/Wave/VoyageLog.cs) aparține unei singure expediții. Urmărește alegerile, rețetele descoperite, cărțile, contractele și daunele. StrikeFrom înregistrează doar viața pierdută efectiv de țintă. [VoyageHud.Log](Assets/Scripts/Player/VoyageHud.Log.cs) deschide jurnalul la Tab sau click pe panou și restabilește viteza anterioară la închidere. Ship log din raport citește copia făcută înainte de resetarea bonusurilor. [Testele](Assets/Editor/VoyageLogTests.cs) compară catalogul cu regulile celor cinci arme.
+[VoyageLog](Assets/Scripts/Wave/VoyageLog.cs) aparține unei singure expediții. Urmărește alegerile, rețetele descoperite, cărțile, contractele și daunele. StrikeFrom înregistrează doar viața pierdută efectiv de țintă. [VoyageHud.Log](Assets/Scripts/Player/VoyageHud.Log.cs) deschide jurnalul cu Tab și restabilește viteza anterioară la închidere. Ship log din raport citește copia făcută înainte de resetarea bonusurilor. [Testele](Assets/Editor/VoyageLogTests.cs) compară catalogul cu regulile celor cinci arme.
 
 ### Miniharta și statisticile de luptă
 
-[VoyageMap](Assets/Scripts/Player/VoyageMap.cs) desenează o singură plasă uGUI, ancorată de [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) în dreapta jos în timpul luptei. Nordul rămâne sus. Nava apare în centru, inamicii sunt roșii, bossul este un romb cu margine aurie, iar cufărul plutitor este auriu. Pozițiile folosesc 4,5 unități de interfață pe unitate din lume. Contactele îndepărtate rămân pe margine.
+[VoyageMap](Assets/Scripts/Player/VoyageMap.cs) desenează o singură plasă uGUI, ancorată de [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) în dreapta jos în timpul luptei. Nordul rămâne sus. Nava apare în centru, inamicii sunt roșii, bossul este un romb cu margine aurie, iar cufărul plutitor este auriu. Busola de 280 de unități se afișează la 70% pe același pergament ca bara de viață, cu DPS și Enemies left dedesubt. Proiecția folosește 4,5 unități locale pe unitate din lume înainte de scalare. Contactele îndepărtate rămân pe margine.
 
 La fiecare 0,1 secunde de joc, Enemies left însumează țintele vii din lista valului și inamicii pe care [WaveManager](Assets/Scripts/Wave/WaveManager.cs) urmează să îi genereze, inclusiv grupurile de contract și bossul. Obiectele Treasure sunt excluse. DPS însumează viața efectiv pierdută de ținte din toate armele în ultimele cinci secunde de joc și împarte la cinci. Pauza îngheață fereastra. La o nouă expediție, istoricul pornește de la zero.
 

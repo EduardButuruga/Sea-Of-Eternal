@@ -4,20 +4,13 @@ using UnityEngine.UI;
 
 public sealed partial class VoyageHud
 {
-    private Image logButton;
-    private Text primaryLine, nextLine, relicLine, secretLine;
+    private Text secretLine;
     private RectTransform book;
-    private float bookSpeed, nextRead, secretUntil;
+    private float bookSpeed, secretUntil;
     private WaveManager.VoyageTotals displayed;
     private string seenSecret;
     private List<string>[] reportPages;
     private static readonly string[] Sections = { "Voyage", "Weapons", "Gear", "Cards", "Combos", "Hunts", "Damage" };
-
-    private static string Relics(WaveManager.VoyageTotals run)
-    {
-        var owned = run.Relics.Owned;
-        return owned.Count == 0 ? "No relics" : owned.Count == 1 ? owned[0].Name : owned[0].Name + "  +  " + owned[1].Name;
-    }
 
     private void UpdateLog()
     {
@@ -29,20 +22,14 @@ public sealed partial class VoyageHud
             return;
         }
         bool show = run != null && Time.timeScale > 0 && !manager.Preparation.Shopping;
-        if (logButton) logButton.gameObject.SetActive(show);
         if (!show)
         {
             if (secretLine) secretLine.gameObject.SetActive(false);
             if (run == null) displayed = null;
             return;
         }
-        if (!logButton)
+        if (!secretLine)
         {
-            logButton = WoodButton(coinFrame.transform, "Ship log", -83, -154, 368, 120);
-            primaryLine = ShopLabel(logButton.transform, "", 0, 30, 330, 34, 27, Brass);
-            nextLine = ShopLabel(logButton.transform, "", 0, 0, 330, 30, 24, Cream);
-            relicLine = ShopLabel(logButton.transform, "", 0, -30, 330, 32, 24, Cream);
-            Bind(logButton, OpenLog);
             secretLine = Caption(player.levelText.canvas.rootCanvas.transform, "Secret discovery", 0, -290, 920, 60, 36, true);
             secretLine.color = Brass;
             secretLine.gameObject.SetActive(false);
@@ -51,7 +38,7 @@ public sealed partial class VoyageHud
         {
             displayed = run;
             seenSecret = null;
-            nextRead = secretUntil = 0;
+            secretUntil = 0;
         }
         if (Input.GetKeyDown(KeyCode.Tab)) { OpenLog(); return; }
         if (run.Log.Secret != seenSecret)
@@ -61,14 +48,6 @@ public sealed partial class VoyageHud
             secretUntil = Time.time + 3;
         }
         secretLine.gameObject.SetActive(Time.time < secretUntil);
-        if (Time.unscaledTime < nextRead) return;
-        nextRead = Time.unscaledTime + .25f;
-        int n = manager.currentWave + (manager.Preparation.Active ? 2 : 1);
-        string next = n <= 5 ? "Branch 5" : n <= 10 ? "Relic 10" : n <= 15 ? "Specialization 15" :
-            n <= 20 ? "Relic 20" : n <= 25 ? "Legendary 25" : "Final boss 30";
-        primaryLine.text = $"{run.Log.Primary}   /   {run.Log.Tier}";
-        nextLine.text = $"{run.Souls.Earned} Souls    •    {next}";
-        relicLine.text = Relics(run) + "   [Tab]";
     }
 
     private List<string>[] Snapshot(WaveManager.VoyageTotals run)
