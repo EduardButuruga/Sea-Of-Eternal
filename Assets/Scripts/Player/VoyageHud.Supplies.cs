@@ -19,7 +19,7 @@ public sealed partial class VoyageHud
             var product = VoyageSupplies.Catalog[i];
             var card = WoodButton(supplyRow, "Supply " + i, (i - 1.5f) * 302, -166, 285, 221);
             Bind(card, () => { SelectItem(index); VoyageSounds.Current?.MenuClick(); });
-            SpriteIcon(card.transform, goods, product.icon, 0, 42, 94);
+            SetItemIcon(Block(card.transform, "Supply", 0, 42, 94, 94, Color.white), SupplyStart + i);
             ShopLabel(card.transform, product.name, 0, -26, 241, 46, 36, Cream);
             supplyPrices[i] = ShopLabel(card.transform, "Cost", 0, -69, 241, 42, 30, Brass);
         }
@@ -39,9 +39,7 @@ public sealed partial class VoyageHud
             price.text = run.Supplies.Purchased((Supply)i) ? (i == 0 ? "Repaired" : "Ready")
                 : $"{VoyageSupplies.Catalog[i].cost} Gold";
         }
-        itemIcon.texture = goods;
-        itemIcon.uvRect = new Rect(product.icon / 6f, 0, 1f / 6f, 1);
-        itemIcon.color = Color.white;
+        SetItemIcon(itemIcon, SupplyStart + (int)supply);
         itemTitle.text = product.name;
         itemType.text = supply == Supply.Repair ? "INSTANT" : $"WAVE {market.Wave}   •   {product.seconds} SECONDS";
         itemInfo.text = supply switch
@@ -68,7 +66,7 @@ public sealed partial class VoyageHud
             if (!timers[i])
             {
                 var panel = WoodButton(transform, "Timed supply", 0, 0, 124, 62);
-                SpriteIcon(panel.transform, goods, VoyageSupplies.Catalog[i].icon, -27, 0, 36);
+                SetItemIcon(Block(panel.transform, "Supply", -27, 0, 36, 36, Color.white), SupplyStart + i);
                 timers[i] = ShopLabel(panel.transform, "Time", 20, 0, 57, 38, 27, Brass);
             }
             var root = (RectTransform)timers[i].transform.parent;

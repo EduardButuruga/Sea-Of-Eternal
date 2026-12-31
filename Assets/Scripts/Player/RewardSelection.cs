@@ -26,6 +26,7 @@ public class RewardSelection : MonoBehaviour
     private float previousSpeed;
     private WaveManager.VoyageTotals voyage;
     private VoyageChest activeChest;
+    public int ChestPaid { get; private set; }
     private bool salvaged;
     private GameObject opening;
     private bool resolving;
@@ -75,10 +76,12 @@ public class RewardSelection : MonoBehaviour
         if (offered != null || !playerStats.InVoyage || WaveManager.Instance?.Run == null) return false;
         bool purchase = chest != null && !fromWater;
         var manager = WaveManager.Instance;
-        if (purchase && (!manager.Preparation.Shopping || manager.Run.Gold.Balance < chest.Price)) return false;
+        int price = purchase ? chest.PriceAt(manager.Run.Market.Wave) : 0;
+        if (purchase && (!manager.Preparation.Shopping || manager.Run.Gold.Balance < price)) return false;
         var choices = Draw(chest);
         if (choices.Count == 0) return false;
-        if (purchase && !manager.Run.Gold.TrySpend(chest.Price)) return false;
+        if (purchase && !manager.Run.Gold.TrySpend(price)) return false;
+        ChestPaid = price;
         offered = choices;
         activeChest = chest;
         salvaged = fromWater;
@@ -167,7 +170,7 @@ public class RewardSelection : MonoBehaviour
             if (choices.Count > 0) ShowCards(choices);
             else
             {
-                if (activeChest != null && !salvaged) voyage.Gold.TryRefund(activeChest.Price);
+                if (activeChest != null && !salvaged) voyage.Gold.TryRefund(ChestPaid);
                 CloseSelection();
             }
             return;
@@ -243,6 +246,7 @@ public class RewardSelection : MonoBehaviour
         opening = null;
         offered = null;
         activeChest = null;
+        ChestPaid = 0;
         voyage = null;
         currentChosenCard = null;
         cardChosen = false;

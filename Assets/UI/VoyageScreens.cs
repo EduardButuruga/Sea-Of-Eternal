@@ -203,7 +203,7 @@ public sealed class VoyageScreens
             chestIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             heading.text = $"{chest.Name} Chest";
             offerDetails.text = $"Choose one   /   {chest.Minimum} or better";
-            chestValue.text = salvaged ? "Salvaged\nFree" : $"Paid\n{chest.Price} Gold";
+            chestValue.text = salvaged ? "Salvaged\nFree" : $"Paid\n{rewards.ChestPaid} Gold";
         }
         else
         {

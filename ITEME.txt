@@ -1,6 +1,16 @@
 SEA OF ETERNAL  |  Catalogul comerciantului
 97 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
 
+CUFERE CU CĂRȚI DE STATISTICI  |  Preț în aur pentru valul următor
+Valuri     Wood     Iron     Gold     Legendary
+ 2–5         60      140      300        600
+ 6–10        70      165      360        730
+11–15        80      190      420        860
+16–20        90      215      480        990
+21–25       100      240      540       1120
+26–30       110      265      600       1250
+Pragurile minime rămân Common, Rare, Epic și Legendary. Cuferele recuperate din apă sunt gratuite.
+
 ECHIPAMENT  |  Gear
 Cumpărarea activează efectul de bază și combinațiile. Equip adaugă un bonus pentru o piesă din fiecare categorie.
 Replace schimbă doar bonusul de echipare. La vânzarea piesei echipate se eliberează locul.

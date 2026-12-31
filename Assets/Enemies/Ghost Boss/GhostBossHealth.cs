@@ -106,7 +106,7 @@ public class GhostBossHealth : MonoBehaviour, IFlatDamageTarget
         }
 
         Coin.DropFromEnemy(coinPrefab, transform.position, dropRadius, minCoins, maxCoins,
-            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f);
+            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f, boss: true);
 
         if (TryGetComponent(out ShipMotion ship)) ship.Sink();
         Destroy(gameObject);

@@ -12,7 +12,18 @@ public sealed partial class VoyageHud
     private readonly RawImage[] symbols = new RawImage[VoyageMarket.Slots];
     private RectTransform shop;
     private RawImage portrait, itemIcon, currency;
-    private Texture2D goods;
+    private Texture2D goods, itemAtlas;
+    // ItemIcons.png is a 13 x 9 grid, ordered left to right from the top.
+    private const int ContractStart = 97, SupplyStart = 107, RelicStart = 111;
+    private static int ItemIndex(MerchantItem item) => System.Array.IndexOf(MerchantItem.Catalog, item);
+
+    private void SetItemIcon(RawImage image, int index)
+    {
+        if (!itemAtlas) itemAtlas = Resources.Load<Texture2D>("Merchant/ItemIcons");
+        image.texture = itemAtlas;
+        image.uvRect = new Rect(index % 13 / 13f, (8 - index / 13) / 9f, 1f / 13, 1f / 9);
+        image.color = Color.white;
+    }
     private Text shopTitle, shopGold, shopWave, itemTitle, itemType, itemInfo, actionLabel, hint;
     private UnityEngine.UI.Button action;
     private readonly UnityEngine.UI.Button[] tradeButtons = new UnityEngine.UI.Button[3];
@@ -36,6 +47,7 @@ public sealed partial class VoyageHud
     private UnityEngine.UI.Button equipButton;
     private Text equipLabel;
     private readonly VoyageChest[] chests = { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
+    private readonly Text[] chestPrices = new Text[4];
     private readonly Image[] chestSlots = new Image[4];
 
     private void AttachVisitor(int index)
@@ -272,7 +284,7 @@ public sealed partial class VoyageHud
             icon.texture = atlas;
             icon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             ShopLabel(slot.transform, chest.Name, 0, -26, 241, 46, 36, Cream);
-            ShopLabel(slot.transform, $"{chest.Price} Gold", 0, -69, 241, 42, 30, Brass);
+            chestPrices[i] = ShopLabel(slot.transform, "Price", 0, -69, 241, 42, 30, Brass);
         }
         BuildSupplies(root);
         var leave = WoodButton(root, "Leave shop", 431, -329, 309, 73);
@@ -357,18 +369,23 @@ public sealed partial class VoyageHud
         if (browsingChests)
         {
             foreach (var card in cards) card.gameObject.SetActive(false);
-            for (int i = 0; i < chestSlots.Length; i++) chestSlots[i].color = i == index ? Brass : Color.white;
+            for (int i = 0; i < chestSlots.Length; i++)
+            {
+                chestSlots[i].color = i == index ? Brass : Color.white;
+                chestPrices[i].text = $"{chests[i].PriceAt(market.Wave)} Gold";
+            }
             var chest = chests[index];
             shopTitle.text = "Treasure chests";
             itemIcon.texture = Resources.Load<Texture2D>("Merchant/Chests");
             itemIcon.uvRect = new Rect(chest.Icon * .25f, 0, .25f, 1);
             itemIcon.color = Color.white;
-            itemType.text = "STAT CARD";
+            itemType.text = $"STAT CARD   /   WAVE {market.Wave}";
             itemTitle.text = chest.Name + " Chest";
             itemInfo.text = $"Every card is {chest.Minimum} or better.";
             bool available = player.rewardSelection.HasChoices(chest);
-            action.interactable = available && gold.Balance >= chest.Price;
-            actionLabel.text = !available ? "No cards" : action.interactable ? $"Buy for {chest.Price}" : "Not enough gold";
+            int cost = chest.PriceAt(market.Wave);
+            action.interactable = available && gold.Balance >= cost;
+            actionLabel.text = !available ? "No cards" : action.interactable ? $"Buy for {cost}" : "Not enough gold";
             return;
         }
         if (supplying)
@@ -412,23 +429,9 @@ public sealed partial class VoyageHud
                 var combo = WaveManager.Instance.Run.Log.Preview(after);
                 if (combo.Length > 0) prices[i].text = combo + (selling ? "" : $"   •   {item.Price} Gold");
             }
-            var icon = symbols[i];
-            if (!hunting && item.Group == GearGroup.Musketeers)
-            {
-                icon.texture = MusketeerArt.Soldier.texture;
-                icon.uvRect = new Rect(0, 0, 1, 1);
-            }
-            else if (hunting || item.Group == GearGroup.Ship)
-            {
-                icon.texture = goods;
-                icon.uvRect = new Rect((hunting ? 5 : 3) / 6f, 0, 1f / 6, 1);
-            }
-            else
-            {
-                icon.texture = pixelIcons;
-                icon.uvRect = new Rect(((int)item.Group + 2) / 7f, 0, 1f / 7, 1);
-            }
-            icon.color = hunting ? new[] { Color.white, new Color(.75f,1,1), new Color(1,.75f,.6f) }[i] : Color.white;
+            SetItemIcon(symbols[i], hunting
+                ? ContractStart + System.Array.IndexOf(BountyScroll.All, scroll)
+                : ItemIndex(item));
         }
 
         itemIcon.texture = symbols[index].texture;

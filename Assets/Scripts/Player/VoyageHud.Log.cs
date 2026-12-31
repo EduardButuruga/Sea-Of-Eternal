@@ -9,7 +9,18 @@ public sealed partial class VoyageHud
     private float bookSpeed, secretUntil;
     private WaveManager.VoyageTotals displayed;
     private string seenSecret;
-    private List<string>[] reportPages;
+    private sealed class LogPage : List<string>
+    {
+        public readonly Dictionary<int, int> Icons = new();
+
+        public void AddWithIcon(int icon, string text)
+        {
+            Icons.Add(Count, icon);
+            Add(text);
+        }
+    }
+
+    private LogPage[] reportPages;
     private static readonly string[] Sections = { "Voyage", "Weapons", "Gear", "Cards", "Combos", "Hunts", "Damage" };
 
     private void UpdateLog()
@@ -50,9 +61,9 @@ public sealed partial class VoyageHud
         secretLine.gameObject.SetActive(Time.time < secretUntil);
     }
 
-    private List<string>[] Snapshot(WaveManager.VoyageTotals run)
+    private LogPage[] Snapshot(WaveManager.VoyageTotals run)
     {
-        var pages = new List<string>[Sections.Length];
+        var pages = new LogPage[Sections.Length];
         for (int i = 0; i < pages.Length; i++) pages[i] = new();
         var p = player.playerStats;
         var log = run.Log;
@@ -64,7 +75,7 @@ public sealed partial class VoyageHud
         pages[0].Add($"Gold earned {run.Gold.Earned}   •   Unspent {run.Gold.Balance}   •   Souls {run.Souls.Earned}");
         pages[0].Add($"Hull {p.currentHealth}/{p.maxHealth}    Armor {p.armor:0.#}    Regen {p.lifeRegen:0.#}/s    Speed {p.moveSpeed:0.##}");
         pages[0].Add($"Damage x{p.dmgMultiplier:0.##}    Taken x{p.DamageTakenMultiplier:0.##}    XP x{p.xpMultiplier:0.##}    Luck {p.luck:0.#}");
-        foreach (var relic in run.Relics.Owned) pages[0].Add(relic.Name + "    /    " + relic.Description);
+        foreach (var relic in run.Relics.Owned) pages[0].AddWithIcon(RelicStart + relic.Icon, relic.Name + "    /    " + relic.Description);
         if (run.Relics.Owned.Count == 0) pages[0].Add("Relics are awarded after waves 10 and 20.");
         foreach (var option in equipped)
         {
@@ -97,10 +108,15 @@ public sealed partial class VoyageHud
         foreach (GearSlot slot in System.Enum.GetValues(typeof(GearSlot)))
         {
             int index = market.EquippedIndex(slot);
-            pages[2].Add(slot + "    /    " + (index < 0 ? "Empty" : market.Owned(index).Name + "    " + market.Owned(index).Fitting.label));
+            if (index < 0) pages[2].Add(slot + "    /    Empty");
+            else
+            {
+                var gear = market.Owned(index);
+                pages[2].AddWithIcon(ItemIndex(gear), slot + "    /    " + gear.Name + "    " + gear.Fitting.label);
+            }
         }
         for (int i = 0; i < market.OwnedCount; i++)
-            pages[2].Add(market.Owned(i).Name + "    /    " + market.Owned(i).Description);
+            pages[2].AddWithIcon(ItemIndex(market.Owned(i)), market.Owned(i).Name + "    /    " + market.Owned(i).Description);
         pages[3].AddRange(log.Cards);
         foreach (var recipe in log.Discovered())
         {
@@ -144,7 +160,7 @@ public sealed partial class VoyageHud
         Bind(full, () => ShowLog(reportPages, true));
     }
 
-    private void ShowLog(List<string>[] pages, bool report)
+    private void ShowLog(LogPage[] pages, bool report)
     {
         if (book || pages == null) return;
         bookSpeed = Time.timeScale;
@@ -163,6 +179,7 @@ public sealed partial class VoyageHud
         ShopLabel(root, report ? "Voyage report" : "Captain's log", 0, 312, 850, 90, 68, Rust);
         var tabs = new Image[Sections.Length];
         var rows = new Text[7];
+        var glyphs = new RawImage[rows.Length];
         int section = 0, start = 0;
         Text footer = ShopLabel(root, "", 0, -306, 490, 48, 29, Ink);
         var prev = WoodButton(root, "Previous page", -413, -304, 210, 69);
@@ -179,6 +196,10 @@ public sealed partial class VoyageHud
             for (int i = 0; i < rows.Length; i++)
             {
                 int index = start + i;
+                bool withIcon = list.Icons.TryGetValue(index, out int icon);
+                glyphs[i].gameObject.SetActive(withIcon);
+                if (withIcon) SetItemIcon(glyphs[i], icon);
+                Place(rows[i].rectTransform, withIcon ? 30 : 0, 131 - i * 58, withIcon ? 1052 : 1112, 54);
                 rows[i].text = index < list.Count ? list[index] : index == 0 ?
                     (section == 3 ? "No cards collected yet" : "No combos discovered yet") : "";
             }
@@ -199,6 +220,7 @@ public sealed partial class VoyageHud
         {
             float y = 131 - i * 58;
             if (i % 2 == 0) Block(root, "Stripe", 0, y, 1168, 57, new Color(.26f,.12f,.03f,.08f));
+            glyphs[i] = Block(root, "Item", -530, y, 52, 52, Color.white);
             rows[i] = ShopLabel(root, "Entry", 0, y, 1112, 54, 32, i == 0 ? Rust : Ink);
             rows[i].alignment = TextAnchor.MiddleLeft;
         }

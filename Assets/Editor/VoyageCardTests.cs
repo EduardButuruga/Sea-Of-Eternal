@@ -327,10 +327,46 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void ItemAtlasHasOneDistinctIllustrationForEverySlot()
+    {
+        var atlas = Resources.Load<Texture2D>("Merchant/ItemIcons");
+        Assert.NotNull(atlas);
+        Assert.AreEqual(FilterMode.Point, atlas.filterMode);
+        Assert.AreEqual(13 * 40, atlas.width);
+        Assert.AreEqual(9 * 40, atlas.height);
+        Assert.AreEqual(97, MerchantItem.Catalog.Length);
+        Assert.AreEqual(10, BountyScroll.All.Length);
+        Assert.AreEqual(4, VoyageSupplies.Catalog.Length);
+        var relics = new VoyageRelics();
+        CollectionAssert.AreEquivalent(Enumerable.Range(0, 6),
+            relics.Offer(10).Concat(relics.Offer(20)).Select(r => r.Icon));
+        var pixels = new Texture2D(2, 2);
+        try
+        {
+            Assert.True(pixels.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(atlas))));
+            var images = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < 117; i++)
+            {
+                var cell = pixels.GetPixels(i % 13 * 40, (8 - i / 13) * 40, 40, 40);
+                Assert.True(cell.Any(c => c.a > 0) && cell.Any(c => c.a == 0));
+                Assert.True(images.Add(string.Join("", cell.Select(c => ColorUtility.ToHtmlStringRGBA(c)))), $"Duplicate icon {i}");
+            }
+        }
+        finally { Object.DestroyImmediate(pixels); }
+    }
+
+    [Test]
     public void ChestPricesAndRarityFloorsIncreaseTogether()
     {
         var tiers = new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
-        CollectionAssert.AreEqual(new[] { 30, 60, 100, 160 }, tiers.Select(t => t.Price));
+        CollectionAssert.AreEqual(new[] { 60, 140, 300, 600 }, tiers.Select(t => t.PriceAt(2)));
+        CollectionAssert.AreEqual(new[] { 110, 265, 600, 1250 }, tiers.Select(t => t.PriceAt(30)));
+        for (int wave = 2; wave <= 30; wave++)
+        {
+            foreach (var tier in tiers)
+                Assert.AreEqual(wave % 5 == 1, tier.PriceAt(wave) > tier.PriceAt(wave - 1));
+            Assert.True(tiers[1].PriceAt(wave) - tiers[0].PriceAt(wave) < tiers[2].PriceAt(wave) - tiers[1].PriceAt(wave));
+        }
         CollectionAssert.AreEqual(System.Enum.GetValues(typeof(CardRarity)), tiers.Select(t => t.Minimum));
         Assert.AreEqual(4, tiers.Select(t => t.Icon).Distinct().Count());
         Assert.NotNull(Resources.Load<Texture2D>("Merchant/Chests"));

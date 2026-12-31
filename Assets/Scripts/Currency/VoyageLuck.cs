@@ -12,13 +12,19 @@ public static class VoyageLuck
     public static float GoldMultiplier(float luck) =>
         1f + Influence(luck) * (luck < 0 ? .25f : .5f);
 
-    public static int GoldDrop(int amount, float luck, float roll)
+    private static readonly float[] GoldRates = { .25f, .15f, .10f, .08f, .07f, .05f };
+
+    public static int GoldDrop(int amount, float luck, float roll, int wave, bool boss = false, bool bounty = false)
     {
         if (amount <= 0) return 0;
-        float scaled = amount * GoldMultiplier(luck);
+        float chance = boss ? 1f : .35f;
+        if (!boss && roll >= chance) return 0;
+        int tier = Mathf.Clamp((wave - 1) / 5, 0, GoldRates.Length - 1);
+        float rate = boss ? .5f : bounty ? .05f : GoldRates[tier];
+        // Reuse the conditional roll for unbiased rounding, including rewards below one gold.
+        float scaled = amount * rate * GoldMultiplier(luck) / chance;
         int whole = Mathf.FloorToInt(scaled);
-        // Stochastic rounding lets small drops benefit from a few points of luck.
-        return Mathf.Max(1, whole + (roll < scaled - whole ? 1 : 0));
+        return whole + (roll / chance < scaled - whole ? 1 : 0);
     }
 
     // Relative weights in CardRarity order, before eligibility and duplicate filtering.

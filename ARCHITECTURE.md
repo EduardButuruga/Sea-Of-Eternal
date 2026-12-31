@@ -169,7 +169,11 @@ La plecare, [WaveManager](Assets/Scripts/Wave/WaveManager.cs) creează un [Voyag
 
 Ordinea este Common / Rare / Epic / Legendary. Pentru un cufăr Iron fără opțiuni Epic la Luck 0, probabilitatea de Rare devine 78 / 82, indiferent câte variante Legendary există.
 
-La eliminarea unui inamic sau boss, `Coin.DropFromEnemy` extrage suma din intervalul prefabului și aplică modificatorul de aur de la −25% la +50%. Partea fracționară reprezintă șansa de a primi încă o monedă. O recompensă pozitivă rămâne de cel puțin 1 aur. Peste 12 monede, bonusul care ar depăși numărul inițial de obiecte se distribuie în valoarea monedelor existente. Luck la colectare nu mai schimbă suma. Comorile recuperate cu harponul, Souls și revânzările nu folosesc modificatorul.
+La eliminarea unui inamic, [Coin](Assets/Scripts/Currency/Coin.cs) extrage suma din intervalul prefabului. [VoyageLuck](Assets/Scripts/Currency/VoyageLuck.cs) limitează șansa de recompensă la 35% și permite zero aur. Valoarea medie înainte de Luck este 25%, 15%, 10%, 8%, 7% și 5% din suma inițială în cele șase grupe consecutive de câte cinci valuri. Inamicii din contracte folosesc 5% de la început. Boșii dau mereu aur, în medie 50% din suma inițială. Luck modifică aceste medii cu −25% până la +50%. Rotunjirea aleatoare păstrează media inclusiv la sume sub o monedă. Souls și revânzările sunt independente.
+
+La Luck 0, pentru grupurile și boșii configurați în SampleScene, fără contracte sau întăriri, media cumulată este 314 aur după valul 5, 661 după 10, 923 după 15, 1.429 după 20, 1.646 după 25 și 2.172 după 30. Calculul presupune colectare integrală. Ultima vizită la magazin are loc după valul 29, când media este de 1.959 aur.
+
+[Atlasul obiectelor](Assets/UI/Resources/Merchant/ItemIcons.png) are 13 coloane și 9 rânduri de câte 40 × 40 px, citite de sus în jos și de la stânga la dreapta. Pozițiile 1–97 respectă ordinea din [catalog](ITEME.txt), 98–107 ordinea contractelor, 108–111 ordinea proviziilor și 112–117 indicii relicvelor înainte de amestecare. Păstrează corespondența la reordonare. Prețurile cuferelor din catalog depind de valul următor. Suma achitată rămâne fixă la afișarea cărților și la rambursare.
 
 La victorie, [PlayerHealth](Assets/Scripts/Player/PlayerHealth.cs) colectează monedele rămase înainte de raport. La scufundare, cele neridicate dispar fără recompensă. [VoyageScreens](Assets/UI/VoyageScreens.cs) citește totalul câștigat și aurul necheltuit la semnalul `VoyageEnded`. Abia după raport, `FinishVoyage` închide soldul și eliberează `Run`. Verifică ambele rezultate, plecarea următoare și salvarea pe mare. [Testele Edit Mode](Assets/Editor/VoyageGoldTests.cs) acoperă plățile, limitele și colectările întârziate.
 
@@ -262,7 +266,7 @@ WaveManager verifică numele și componenta de viață în bountyEnemies și cau
 
 La fiecare 0,1 secunde de joc, Enemies left însumează țintele vii din lista valului și inamicii pe care [WaveManager](Assets/Scripts/Wave/WaveManager.cs) urmează să îi genereze, inclusiv grupurile de contract și bossul. Obiectele Treasure sunt excluse. DPS însumează viața efectiv pierdută de ținte din toate armele în ultimele cinci secunde de joc și împarte la cinci. Pauza îngheață fereastra. La o nouă expediție, istoricul pornește de la zero.
 
-### Estimări pentru etapele 38–40
+### Estimări pentru etapele 38–40 (istoric, înainte de reducerea aurului)
 
 Am simulat cele 30 de valuri cu toate armele disponibile pe 135 de trasee pentru fiecare scenariu. Tabelul arată medii pe traseu, cu excepția coloanelor de supraviețuire și oferte. În ultima coloană am numărat componentele directe oferite cel puțin o dată pentru alegerile finale, inclusiv înaintea alegerii. Sunt 405 posibilități pe scenariu.
 

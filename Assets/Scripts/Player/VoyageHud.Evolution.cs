@@ -142,16 +142,14 @@ public sealed partial class VoyageHud
         var button = confirm.GetComponent<Button>();
         button.interactable = false;
         var cards = new Image[3];
-        var atlas = Resources.Load<Texture2D>("Merchant/Evolution");
         for (int i = 0; i < cards.Length; i++)
         {
             int index = i;
             var relic = options[i];
             var card = cards[i] = Paper(panel, (i - 1) * 425, -48, 398, 378);
             card.name = "Relic option " + (i + 1);
-            var icon = Block(card.transform, "Relic", 0, 86, 138, 138, new Color(.71f, 1, .95f));
-            icon.texture = atlas;
-            icon.uvRect = new Rect(relic.Icon / 9f, 0, 1f / 9, 1);
+            var icon = Block(card.transform, "Relic", 0, 86, 138, 138, Color.white);
+            SetItemIcon(icon, RelicStart + relic.Icon);
             ShopLabel(card.transform, relic.Name, 0, -18, 355, 60, 41, Rust);
             Block(card.transform, "Rule", 0, -55, 246, 4, Rust);
             ShopLabel(card.transform, relic.Description, 0, -106, 325, 94, 28, Ink);

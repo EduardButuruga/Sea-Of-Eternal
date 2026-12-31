@@ -113,7 +113,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
         }
 
         Coin.DropFromEnemy(coinPrefab, transform.position, dropRadius, minCoins, maxCoins,
-            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f);
+            playerXp && playerXp.playerStats ? playerXp.playerStats.luck : 0f, bounty: horde != null);
         if (!pooledPrefab) Destroy(gameObject, sinking ? 0 : .5f);
         else
         {

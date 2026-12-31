@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class Coin : MonoBehaviour
 {
@@ -9,10 +9,13 @@ public class Coin : MonoBehaviour
     private VoyageGold gold;
     private int value = 1;
 
-    public static void DropFromEnemy(GameObject prefab, Vector2 center, float radius, int min, int max, float luck)
+    public static void DropFromEnemy(GameObject prefab, Vector2 center, float radius, int min, int max, float luck,
+        bool boss = false, bool bounty = false)
     {
         int amount = Random.Range(min, max + 1);
-        int total = VoyageLuck.GoldDrop(amount, luck, luck == 0 ? 0f : Random.value);
+        int wave = (WaveManager.Instance?.currentWave ?? 0) + 1;
+        int total = VoyageLuck.GoldDrop(amount, luck, Random.value, wave, boss, bounty);
+        if (total == 0) return;
         // Large drops carry the bonus on existing coins instead of adding more rigidbodies.
         int count = Mathf.Min(total, Mathf.Max(amount, 12));
         for (int i = 0; i < count; i++)

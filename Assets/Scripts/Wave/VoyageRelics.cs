@@ -21,12 +21,12 @@ public sealed class VoyageRelics
 
     private readonly Relic[] deck =
     {
-        new("Kraken Fang", "+0.25 to the damage multiplier of all weapons.", 2, ShipStat.DmgMultiplier, .25f),
-        new("Coral Crown", "Regenerate 1 HP every second.", 7, ShipStat.LifeRegen, 1),
-        new("Iron Scale", "Gain 3 armor against incoming attacks.", 5, ShipStat.Armor, 3),
-        new("Golden Eye", "Gain 10 luck for loot and merchant offers.", 0, ShipStat.Luck, 10),
-        new("Tide Stone", "Collect drops from 3 units farther away.", 6, ShipStat.PickupRadius, 3),
-        new("Star Chart", "+0.35 to the experience multiplier.", 8, ShipStat.XpMultiplier, .35f)
+        new("Kraken Fang", "+0.25 to the damage multiplier of all weapons.", 0, ShipStat.DmgMultiplier, .25f),
+        new("Coral Crown", "Regenerate 1 HP every second.", 1, ShipStat.LifeRegen, 1),
+        new("Iron Scale", "Gain 3 armor against incoming attacks.", 2, ShipStat.Armor, 3),
+        new("Golden Eye", "Gain 10 luck for loot and merchant offers.", 3, ShipStat.Luck, 10),
+        new("Tide Stone", "Collect drops from 3 units farther away.", 4, ShipStat.PickupRadius, 3),
+        new("Star Chart", "+0.35 to the experience multiplier.", 5, ShipStat.XpMultiplier, .35f)
     };
     private readonly List<Relic> owned = new(2);
     public IReadOnlyList<Relic> Owned => owned.AsReadOnly();

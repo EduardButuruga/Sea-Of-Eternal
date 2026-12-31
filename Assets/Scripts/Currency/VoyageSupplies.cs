@@ -7,12 +7,12 @@ public sealed class VoyageSupplies
     public const int RepairPercent = 30;
     public const int HealingPerSecond = 2;
     public const int FuryPercent = 50;
-    public static readonly (string name, int icon, int cost, int seconds)[] Catalog =
+    public static readonly (string name, int cost, int seconds)[] Catalog =
     {
-        ("Hull repair", 1, 15, 0),
-        ("Regeneration", 2, 20, 10),
-        ("Fury", 4, 25, 12),
-        ("Shield", 3, 30, 6)
+        ("Hull repair", 15, 0),
+        ("Regeneration", 20, 10),
+        ("Fury", 25, 12),
+        ("Shield", 30, 6)
     };
 
     private readonly bool[] purchased = new bool[Catalog.Length];
