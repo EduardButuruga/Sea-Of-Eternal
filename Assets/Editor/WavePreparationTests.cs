@@ -2,6 +2,22 @@ using NUnit.Framework;
 
 public class WavePreparationTests
 {
+    [Test]
+    public void OpeningDifficultyRampsToNormalAtWaveFive()
+    {
+        var previous = WaveManager.OpeningDifficulty(1);
+        for (int wave = 2; wave <= 5; wave++)
+        {
+            var next = WaveManager.OpeningDifficulty(wave);
+            Assert.Greater(next.healthCap, previous.healthCap);
+            Assert.GreaterOrEqual(next.damageCap, previous.damageCap);
+            Assert.Less(next.spawnDelay, previous.spawnDelay);
+            previous = next;
+        }
+        for (int wave = 5; wave <= 30; wave++)
+            Assert.AreEqual((float.PositiveInfinity, int.MaxValue, 0f), WaveManager.OpeningDifficulty(wave));
+    }
+
     [TestCase(MerchantShip.Role.Merchant, .766f)]
     [TestCase(MerchantShip.Role.Supplies, .766f)]
     [TestCase(MerchantShip.Role.Hunters, .234f)]

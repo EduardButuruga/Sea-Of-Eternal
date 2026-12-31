@@ -23,6 +23,19 @@ public class WaveManager : MonoBehaviour
         public float timeBetweenEnemies = 0.1f;
     }
 
+    // Keep the full enemy roster and its rewards while easing the first encounters.
+    public static (float healthCap, int damageCap, float spawnDelay) OpeningDifficulty(int wave) => wave switch
+    {
+        1 => (8f, 1, .52f),
+        2 => (10f, 1, .45f),
+        3 => (15f, 1, .38f),
+        4 => (20f, 2, .34f),
+        _ => (float.PositiveInfinity, int.MaxValue, 0f)
+    };
+
+    internal (float healthCap, int damageCap, float spawnDelay) Difficulty =>
+        OpeningDifficulty(Horde == null ? currentWave + 1 : 0);
+
     public static WaveManager Instance { get; private set; }
 
     public List<WaveConfig> waves;
@@ -194,7 +207,7 @@ public class WaveManager : MonoBehaviour
             Horde = contract == null ? null : new HordePool(contract);
             foreach (var group in waveConfig.enemyConfigs)
             {
-                var delay = new WaitForSeconds(waveConfig.timeBetweenEnemies);
+                var delay = new WaitForSeconds(Mathf.Max(waveConfig.timeBetweenEnemies, Difficulty.spawnDelay));
                 for (int i = 0; i < group.count; i++)
                 {
                     if (group.bounty && i > 0 && i % contract.Limit == 0)

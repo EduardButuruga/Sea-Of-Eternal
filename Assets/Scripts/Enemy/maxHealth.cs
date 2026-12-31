@@ -44,7 +44,8 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
         waveManager = GameObject.FindWithTag("WaveManager").GetComponent<WaveManager>();
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
         if (horde != null) return;
-        Health = baseHealth * Mathf.Pow(healthGrowing, waveManager.currentWave-1);
+        float scaledHealth = baseHealth * Mathf.Pow(healthGrowing, waveManager.currentWave - 1);
+        Health = Mathf.Min(scaledHealth, waveManager.Difficulty.healthCap);
         currentHealth = Health;
     }
 

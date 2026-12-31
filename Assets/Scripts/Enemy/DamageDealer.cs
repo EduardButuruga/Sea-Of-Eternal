@@ -22,6 +22,7 @@ public class DamageDealer : MonoBehaviour
         if (scaleWithWave && waveManager.currentWave > 1)
             damage = damage * waveManager.currentWave;
         if (maximumDamage > 0) damage = Mathf.Min(damage, maximumDamage);
+        damage = Mathf.Min(damage, waveManager.Difficulty.damageCap);
         // Dacă referința nu este setată în Inspector, încearcă să o găsești automat
         if (playerHealth == null)
         {

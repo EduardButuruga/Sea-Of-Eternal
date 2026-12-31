@@ -207,6 +207,8 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 ## Pregătirea dintre valuri
 
+În valurile obișnuite 1–4, `WaveManager.OpeningDifficulty` păstrează efectivele și recompensele. Viața inamicilor este plafonată la 8, 10, 15 și 20 HP, iar daunele de contact la 1, 1, 1 și 2 HP. Intervalul minim între apariții este 0,52 s, 0,45 s, 0,38 s și 0,34 s. Contractele active și valurile începând cu 5 folosesc valorile normale.
+
 [WaveManager](Assets/Scripts/Wave/WaveManager.cs) păstrează anunțul de trei secunde la plecare. După eliminarea ultimului inamic din valurile 1–29 acordă recompensa și pornește [WavePreparation](Assets/Scripts/Wave/WavePreparation.cs). Nava poate continua să se deplaseze și să colecteze monede. Sosirea durează două secunde din cele șase de pregătire. Expirarea timpului sau „Start now” pornește plecarea de două secunde. Numărul valului se schimbă abia după ieșirea navelor din cadru. După valul 30 urmează direct victoria.
 
 [VoyageHud](Assets/Scripts/Player/VoyageHud.cs) afișează recompensa primită pentru terminarea valului, timpul rămas și avertismentul pentru un boss. Pauza ascunde panoul și oprește numărătoarea. Cât timp magazinul este deschis, contorul rămâne fix și `TryStartNow()` refuză pornirea. Încheierea expediției resetează pregătirea.
