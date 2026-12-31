@@ -21,12 +21,93 @@ public class VoyageMarketTests
     public void Stop() => Object.DestroyImmediate(stats.gameObject);
 
     [Test]
-    public void CatalogHasFifteenItemsPerGroupAndEveryBonusResets()
+    public void AllCannonPathsGainAndLoseOnlyTheirCompatibleCombos()
+    {
+        var all = MerchantItem.Catalog.Aggregate(Ammo.None, (flags, item) => flags | item.Modifier);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int branch = path % 3, specialization = path / 3 % 3, legendary = path / 9;
+            Assert.True(state.TryChoose(WeaponKind.HandCannon, 5, branch));
+            Assert.True(state.TryChoose(WeaponKind.HandCannon, 15, specialization));
+            Assert.True(state.TryChoose(WeaponKind.HandCannon, 25, legendary));
+            var build = new CannonBuild(state, all);
+            Assert.AreEqual(branch == 0, build.BlastWave);
+            Assert.AreEqual(branch == 1, build.HotStreak);
+            Assert.AreEqual(branch == 2, build.RailShot);
+            Assert.AreEqual(specialization == 0, build.Wildfire);
+            Assert.AreEqual(specialization == 1, build.Ricochet);
+            Assert.AreEqual(specialization == 2, build.GravityWell);
+            Assert.AreEqual(legendary == 0, build.Aftershock);
+            Assert.AreEqual(legendary == 1, build.Eruption);
+            Assert.AreEqual(legendary == 2, build.PowderTrail);
+            Assert.AreEqual(specialization == 1, build.FirestormShards);
+            var bare = new CannonBuild(state, Ammo.None);
+            Assert.False(bare.BlastWave || bare.HotStreak || bare.RailShot || bare.Wildfire ||
+                bare.Ricochet || bare.GravityWell || bare.Aftershock || bare.Eruption || bare.PowderTrail || bare.FirestormShards);
+            Assert.AreEqual(specialization == 1 ? 4 : 0, bare.Shards);
+            Assert.AreEqual(specialization == 1 ? 6 : 0, build.Shards);
+        }
+    }
+
+    [Test]
+    public void FragmentationStockAndSaleRespectTheSecretRecipe()
+    {
+        var state = new WeaponEvolution();
+        var market = new VoyageMarket(state);
+        var gold = new VoyageGold();
+        gold.TryCredit(2000000);
+        Assert.False(CannonBuild.Compatible(Ammo.Splitter, state, false));
+        state.TryChoose(WeaponKind.HandCannon, 5, 0);
+        state.TryChoose(WeaponKind.HandCannon, 15, 1);
+        market.Prepare(16, false, stats, unlocks);
+        for (int roll = 0; roll < 500 && market.OwnedCount < 2; roll++)
+        {
+            for (int slot = 0; slot < VoyageMarket.Slots; slot++)
+                if (market.Item(slot).Modifier is Ammo.Splitter or Ammo.BurningOil)
+                    Assert.True(market.TryBuy(slot, stats, gold));
+            Assert.True(market.TryReroll(stats, unlocks, gold));
+        }
+        Assert.True(new CannonBuild(state, market.Ammunition).FirestormShards);
+        int oil = market.Owned(0).Modifier == Ammo.BurningOil ? 0 : 1;
+        Assert.True(market.TrySell(oil, stats, gold));
+        var sold = new CannonBuild(state, market.Ammunition);
+        Assert.False(sold.FirestormShards);
+        Assert.True(sold.Ricochet);
+        Assert.True(market.TrySell(0, stats, gold));
+        Assert.AreEqual(Ammo.None, market.Ammunition);
+    }
+
+    [Test]
+    public void CursedAmmoAffectsBothCannonsAndHotStreakHasATwoSecondLimit()
+    {
+        foreach (var weapon in new[] { WeaponKind.HandCannon, WeaponKind.DoubleCannon })
+        {
+            var plain = new CannonStats(stats, weapon);
+            var cursed = new CannonStats(stats, weapon, Ammo.CursedAmmo);
+            Assert.AreEqual(plain.Damage * 2, cursed.Damage);
+            Assert.AreEqual(plain.Interval / .7f, cursed.Interval);
+        }
+        var combat = new CannonCombat(null);
+        Assert.True(combat.SkipCooldown(true, 0));
+        Assert.False(combat.SkipCooldown(true, 1.99f));
+        Assert.False(combat.SkipCooldown(false, 2));
+        Assert.True(combat.SkipCooldown(true, 2));
+        for (int i = 1; i <= 11; i++)
+        {
+            Assert.False(combat.CountMeteor(false));
+            Assert.AreEqual(i % 5 == 0, combat.CountMeteor(true));
+        }
+    }
+
+    [Test]
+    public void CatalogHasFifteenItemsPerGroupPlusSevenAmmunitionTypes()
     {
         var items = MerchantItem.Catalog;
-        Assert.AreEqual(75, items.Select(i => i.Name).Distinct().Count());
+        Assert.AreEqual(82, items.Select(i => i.Name).Distinct().Count());
+        Assert.AreEqual(7, items.Where(i => i.IsAmmo).Select(i => i.Modifier).Distinct().Count());
         foreach (GearGroup group in System.Enum.GetValues(typeof(GearGroup)))
-            Assert.AreEqual(15, items.Count(i => i.Group == group));
+            Assert.AreEqual(15, items.Count(i => i.Group == group && !i.IsAmmo));
         foreach (var item in items)
         {
             Assert.True(item.CanApply(stats), item.Name);

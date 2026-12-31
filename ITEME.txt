@@ -1,5 +1,5 @@
 SEA OF ETERNAL  |  Catalogul comerciantului
-75 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
+82 de obiecte pentru expediția curentă  •  Prețurile sunt în aur
 
 Fiecare vizită oferă trei obiecte diferite. Redeschiderea magazinului păstrează oferta.
 Poți cumpăra fiecare ofertă o singură dată. Reroll generează oferte noi pentru toate pozițiile nerezervate.
@@ -106,7 +106,16 @@ HARPON
 74   Echipamentul balenierului / Whaler's Gear   |   72 aur   |   +35% viteză lansare, +25% viteză retragere
 75   Tridentul lui Poseidon / Poseidon's Fork   |   92 aur   |   +30% viteză lansare, +30% viteză retragere, +25% distanță maximă
 
-PERGAMENTE DE MISIUNE  |  Separat de cele 75 de obiecte
+MUNIȚIE  |  Apare pentru echipament compatibil. Un singur exemplar din fiecare.
+91   Pulbere de tun / Gunpowder   |   45 aur   |   +30% rază de explozie
+92   Ulei arzător / Burning Oil   |   50 aur   |   +25% daune de foc
+93   Fragmentator / Splitter   |   60 aur   |   +2 schije la fragmentare
+94   Nucleu magnetic / Magnetic Core   |   55 aur   |   +40% forță de atragere
+95   Pulbere de sânge / Blood Powder   |   65 aur   |   Exploziile aplică sângerare timp de 3 s
+96   Glonț norocos / Lucky Bullet   |   55 aur   |   10% șansă de proiectil suplimentar la focul inițial
+97   Muniție blestemată / Cursed Ammo   |   85 aur   |   +100% daune de proiectil, −30% cadență
+
+PERGAMENTE DE MISIUNE  |  Separat de cele 82 de obiecte
 ──────────────────────────────────────────────────────────────────────────────
 Alegi gratuit un singur pergament pentru următorul val obișnuit. Valurile de boss nu se schimbă.
 Recompensa în Souls se adaugă la câștigurile normale după terminarea valului.

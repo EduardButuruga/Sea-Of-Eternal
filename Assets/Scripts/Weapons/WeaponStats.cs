@@ -6,13 +6,18 @@ public readonly struct CannonStats
     public readonly float Damage, Interval, Speed, CriticalChance, CriticalMultiplier;
     public readonly int ShotsPerSide;
 
-    public CannonStats(ShipStats ship, WeaponKind kind)
+    public CannonStats(ShipStats ship, WeaponKind kind, Ammo ammo = Ammo.None)
     {
         if (kind != WeaponKind.HandCannon && kind != WeaponKind.DoubleCannon)
             throw new ArgumentOutOfRangeException(nameof(kind));
         bool manual = kind == WeaponKind.HandCannon;
         Damage = (manual ? ship.HandCannonDamage : ship.damage) * ship.dmgMultiplier;
         Interval = 1f / (manual ? ship.HandCannonAttackSpeed : ship.attackSpeed);
+        if ((ammo & Ammo.CursedAmmo) != 0)
+        {
+            Damage *= 2;
+            Interval /= .7f;
+        }
         Speed = manual ? ship.HandCannonCannonballSpeed : ship.cannonballSpeed;
         CriticalChance = manual ? ship.HandCannonCriticalStrikeChance : ship.criticalStrikeChance;
         CriticalMultiplier = manual ? ship.HandCannonCriticalDamageMultiplier : ship.criticalDamageMultiplier;

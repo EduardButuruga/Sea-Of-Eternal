@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,19 +13,34 @@ public class Bullet : MonoBehaviour
 
     private Rigidbody2D body;
     private bool spent;
+    private CannonAttack attack;
+    private ShotKind kind;
+    private float criticalDamage;
+    private readonly HashSet<IFlatDamageTarget> hit = new();
 
     // Both player cannons share a projectile. Only the hand cannon inherits boat velocity.
     public static void Launch(GameObject prefab, Vector3 origin, Vector2 direction, Vector2 inheritedVelocity,
-        CannonStats stats, bool critical)
+        CannonStats stats, bool critical, CannonAttack attack = null,
+        ShotKind kind = ShotKind.Main, IFlatDamageTarget originTarget = null)
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         var shot = Instantiate(prefab, origin, Quaternion.Euler(0, 0, angle));
         if (shot.TryGetComponent(out Rigidbody2D rb))
-            rb.linearVelocity = direction * stats.Speed + inheritedVelocity;
+            rb.linearVelocity = direction * stats.Speed * (kind == ShotKind.Main ? 1 : 1.6f) + inheritedVelocity;
         if (shot.TryGetComponent(out Animator animator))
             animator.SetFloat("isCritical", critical ? 1f : 0f);
-        if (shot.TryGetComponent(out Bullet bullet))
-            bullet.SetDamage(stats.HitDamage(critical), critical);
+        if (!shot.TryGetComponent(out Bullet bullet)) return;
+        bullet.attack = attack;
+        bullet.kind = kind;
+        bullet.criticalDamage = stats.HitDamage(true);
+        bullet.SetDamage(stats.HitDamage(critical) * (kind == ShotKind.Main ? 1 : .45f), critical);
+        if (originTarget != null) bullet.hit.Add(originTarget);
+        if (kind != ShotKind.Main)
+        {
+            shot.transform.localScale *= .6f;
+            bullet.CancelInvoke(nameof(SplashDown));
+            bullet.Invoke(nameof(SplashDown), 1.1f);
+        }
     }
 
     private void Awake()
@@ -45,6 +60,8 @@ public class Bullet : MonoBehaviour
     private void SplashDown()
     {
         if (spent) return;
+        if (kind == ShotKind.Shard && attack.Active && attack.Build.FirestormShards)
+            attack.Ignite(transform.position, .85f, 2, .08f);
         spent = true;
         Destroy(gameObject);
         VoyageSounds.Current?.SplashDown(transform.position);
@@ -60,67 +77,39 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (spent) return;
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Enemy"))
+        if (spent || collision.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
+        if (attack != null && !attack.Active) return;
+        var target = collision.GetComponentInParent<IFlatDamageTarget>();
+        if (target == null || !target.Alive || !hit.Add(target)) return;
+        var build = attack?.Build ?? default;
+        bool primary = kind == ShotKind.Main;
+        if (!primary && !attack.AllowSecondary(target)) return;
+        ++pierceCount;
+        int limit = build.Piercing ? 3 : isCriticalHit ? maxPierceCountCritical : maxPierceCount;
+        bool rebound = kind == ShotKind.Shard && build.Ricochet && pierceCount == 1;
+        bool rail = primary && build.RailShot && pierceCount == 3;
+        float amount = rail ? criticalDamage : damage;
+        spent = primary ? pierceCount >= limit : !rebound;
+        Vector2 point = transform.position;
+        if (amount > 0) EnemyImpact.Apply(collision, collision, point, body.linearVelocity, spent);
+        target.TakeDamage(amount, rail || isCriticalHit);
+        if (primary)
+            attack?.Impact(point, target, pierceCount == 1, !target.Alive, amount);
+        else if (kind == ShotKind.Shard)
         {
-            Debug.Log("Bullet hit enemy with damage: " + this.damage); // Debug message
-
-            if (damage > 0)
-                EnemyImpact.Apply(collision, collision, transform.position, body.linearVelocity,
-                    pierceCount + 1 >= (isCriticalHit ? maxPierceCountCritical : maxPierceCount));
-
-            maxHealth enemyHealth = collision.GetComponent<maxHealth>();
-            if (enemyHealth != null)
+            if (build.FirestormShards) attack.Ignite(point, .85f, 2, .08f);
+            if (rebound)
             {
-                enemyHealth.TakeDamage(this.damage, isCriticalHit);
-            }
-            else
-            {
-                BossHealth bossHealth = collision.GetComponent<BossHealth>();
-                if (bossHealth != null)
+                var next = CannonAttack.Nearest(point, 6, target);
+                if (next != null && !hit.Contains(next))
                 {
-                    bossHealth.TakeDamage(this.damage, isCriticalHit);
+                    Vector2 to = (Vector2)((Component)next).transform.position - point;
+                    body.linearVelocity = to.normalized * body.linearVelocity.magnitude;
+                    transform.right = to;
                 }
-                GhostBossHealth GbossHealth = collision.GetComponent<GhostBossHealth>();
-                if (GbossHealth != null)
-                {
-                    GbossHealth.TakeDamage(this.damage, isCriticalHit);
-                }
-                HellBossHealth HbossHealth = collision.GetComponent<HellBossHealth>();
-                if (HbossHealth != null)
-                {
-                    HbossHealth.TakeDamage(this.damage, isCriticalHit);
-                }
-                PiranhaBossHealth PBossHealth = collision.GetComponent<PiranhaBossHealth>();
-                if (PBossHealth != null)
-                {
-                    PBossHealth.TakeDamage(this.damage, isCriticalHit);
-                }
-                SharkBossHealth ShbossHealth = collision.GetComponent<SharkBossHealth>();
-                if (ShbossHealth != null)
-                {
-                    ShbossHealth.TakeDamage(this.damage, isCriticalHit);
-                }
-                OrcaBossHealth ObossHealth = collision.GetComponent<OrcaBossHealth>();
-                {
-                    if(ObossHealth != null)
-                    {
-                        ObossHealth.TakeDamage(this.damage, isCriticalHit);
-                    }
-                }
-            }
-
-            pierceCount++;
-
-            // Determine the max number of enemies the bullet can pierce through
-            int currentMaxPierceCount = isCriticalHit ? maxPierceCountCritical : maxPierceCount;
-
-            // Destroy the bullet if it has reached the max number of pierces
-            if (pierceCount >= currentMaxPierceCount)
-            {
-                spent = true;
-                Destroy(gameObject);
+                else spent = true;
             }
         }
+        if (spent) Destroy(gameObject);
     }
 }

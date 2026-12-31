@@ -2,16 +2,25 @@ using UnityEngine;
 
 public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon }
 
+[System.Flags]
+public enum Ammo
+{
+    None = 0, HeavyShot = 1, HotChamber = 2, Gunpowder = 4, BurningOil = 8,
+    Splitter = 16, MagneticCore = 32, BloodPowder = 64, LuckyBullet = 128, CursedAmmo = 256
+}
+
 public sealed class MerchantItem
 {
     public readonly GearGroup Group;
     public readonly string Name;
     public readonly int Price;
     public readonly string Description;
+    public readonly Ammo Modifier;
+    public bool IsAmmo => effects.Length == 0;
     public bool Unique => effects.Length > 1 && effects[1].stat == ShipStat.DamageTaken;
     private readonly (ShipStat stat, int amount)[] effects;
 
-    public string Category => Group switch
+    public string Category => IsAmmo ? "Ammunition" : Group switch
     {
         GearGroup.HandCannon => "Hand cannon",
         GearGroup.Broadside => "Side cannons",
@@ -19,14 +28,25 @@ public sealed class MerchantItem
     };
 
     private MerchantItem(GearGroup group, string name, int price, ShipStat first, int a,
-        ShipStat second = default, int b = 0, ShipStat third = default, int c = 0)
+        ShipStat second = default, int b = 0, ShipStat third = default, int c = 0, Ammo modifier = Ammo.None)
     {
         Group = group;
         Name = name;
         Price = price;
+        Modifier = modifier;
         effects = c != 0 ? new[] { (first,a), (second,b), (third,c) } :
                   b != 0 ? new[] { (first,a), (second,b) } : new[] { (first,a) };
         Description = string.Join("   /   ", System.Array.ConvertAll(effects, e => Describe(e.stat, e.amount)));
+    }
+
+    private MerchantItem(Ammo modifier, string name, int price, string description)
+    {
+        Group = GearGroup.HandCannon;
+        Modifier = modifier;
+        Name = name;
+        Price = price;
+        Description = description;
+        effects = System.Array.Empty<(ShipStat, int)>();
     }
 
     private static string Describe(ShipStat stat, int value)
@@ -122,13 +142,13 @@ public sealed class MerchantItem
         new(GearGroup.Ship, "Phoenix Figurehead", 120, ShipStat.LifeRegen, 1, ShipStat.MaxHealth, 15),
 
         // HandCannon
-        new(GearGroup.HandCannon, "Heavy Shot", 35, ShipStat.HandCannonDamage, 20),
+        new(GearGroup.HandCannon, "Heavy Shot", 35, ShipStat.HandCannonDamage, 20, modifier: Ammo.HeavyShot),
         new(GearGroup.HandCannon, "Quick Fuse", 40, ShipStat.HandCannonAttackSpeed, 15),
         new(GearGroup.HandCannon, "Polished Bore", 25, ShipStat.HandCannonCannonballSpeed, 25),
         new(GearGroup.HandCannon, "Eagle Eye", 38, ShipStat.HandCannonCriticalStrikeChance, 6),
         new(GearGroup.HandCannon, "Razor Shot", 40, ShipStat.HandCannonCriticalDamageMultiplier, 30),
         new(GearGroup.HandCannon, "Brass Sight", 45, ShipStat.HandCannonCriticalStrikeChance, 4, ShipStat.HandCannonCannonballSpeed, 15),
-        new(GearGroup.HandCannon, "Hot Chamber", 55, ShipStat.HandCannonAttackSpeed, 10, ShipStat.HandCannonDamage, 12),
+        new(GearGroup.HandCannon, "Hot Chamber", 55, ShipStat.HandCannonAttackSpeed, 10, ShipStat.HandCannonDamage, 12, modifier: Ammo.HotChamber),
         new(GearGroup.HandCannon, "Gunner's Gloves", 48, ShipStat.HandCannonAttackSpeed, 12, ShipStat.HandCannonCannonballSpeed, 15),
         new(GearGroup.HandCannon, "Black Powder", 60, ShipStat.HandCannonDamage, 25, ShipStat.HandCannonCannonballSpeed, 10),
         new(GearGroup.HandCannon, "Diamond Core", 65, ShipStat.HandCannonDamage, 15, ShipStat.HandCannonCriticalDamageMultiplier, 35),
@@ -188,5 +208,13 @@ public sealed class MerchantItem
         new(GearGroup.Harpoon, "Abyssal Line", 69, ShipStat.MaxDistance, 40, ShipStat.ReturnSpeed, 20),
         new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25),
         new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25),
+        // IDs 91–97. IDs 76–90 are reserved for Musketeers.
+        new(Ammo.Gunpowder, "Gunpowder", 45, "+30% explosion radius"),
+        new(Ammo.BurningOil, "Burning Oil", 50, "+25% fire damage"),
+        new(Ammo.Splitter, "Splitter", 60, "+2 shards per fragmentation"),
+        new(Ammo.MagneticCore, "Magnetic Core", 55, "+40% pull strength"),
+        new(Ammo.BloodPowder, "Blood Powder", 65, "Explosions cause bleeding for 3s"),
+        new(Ammo.LuckyBullet, "Lucky Bullet", 55, "10% chance to fire an extra shot"),
+        new(Ammo.CursedAmmo, "Cursed Ammo", 85, "+100% projectile damage / -30% fire rate"),
     };
 }

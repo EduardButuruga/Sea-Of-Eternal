@@ -53,6 +53,8 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
             hull.color = new Color(1f, 0.35f, 0.1f, hull.color.a);
     }
 
+    bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
+
     public void TakeDamage(float amount, bool isCriticalHit)
     {
         if (isDead) return;

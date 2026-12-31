@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class BossHealth : MonoBehaviour, IFlatDamageTarget
 {
@@ -37,6 +37,8 @@ public class BossHealth : MonoBehaviour, IFlatDamageTarget
             }
         }
     }
+
+    bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
     public void TakeDamage(float amount, bool isCriticalHit)
     {

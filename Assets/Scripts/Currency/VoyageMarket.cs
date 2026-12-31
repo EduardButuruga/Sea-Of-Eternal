@@ -9,6 +9,9 @@ public sealed class VoyageMarket
     private readonly List<(MerchantItem item, StatBonus[] bonuses)> cargo = new();
     private readonly HashSet<MerchantItem> purchasedUnique = new();
     public int OwnedCount => cargo.Count;
+    public Ammo Ammunition { get; private set; }
+    private readonly WeaponEvolution evolution;
+    public VoyageMarket(WeaponEvolution evolution = null) => this.evolution = evolution;
     public MerchantItem Owned(int index) => cargo[index].item;
     public int Reserved { get; private set; } = -1;
     public int RerollCost { get; private set; } = 10;
@@ -48,6 +51,11 @@ public sealed class VoyageMarket
     private void Restock(PlayerStats stats, WeaponUnlocks weapons)
     {
         var available = new List<MerchantItem>();
+        var rewards = stats.TryGetComponent<PlayerXp>(out var xp) ? xp.rewardSelection : null;
+        bool barrels = rewards ? CardDatabase.Equipped(CardCategory.Barrel, weapons, rewards.checkboxCtrl)
+            : weapons && weapons.isBarrelUnlocked;
+        bool cannons = !rewards || CardDatabase.Equipped(CardCategory.HandCannon, weapons, rewards.checkboxCtrl)
+            || CardDatabase.Equipped(CardCategory.DoubleCannon, weapons, rewards.checkboxCtrl);
         foreach (var item in MerchantItem.Catalog)
         {
             bool unlocked = item.Group switch
@@ -57,6 +65,8 @@ public sealed class VoyageMarket
                 GearGroup.Harpoon => weapons && weapons.isHarpoonUnlocked,
                 _ => true // Every ship starts with the hand cannon.
             };
+            if (item.IsAmmo && ((Ammunition & item.Modifier) != 0 ||
+                !CannonBuild.Compatible(item.Modifier, evolution, barrels, cannons))) continue;
             if (unlocked && !purchasedUnique.Contains(item) && item.CanApply(stats) &&
                 (Reserved < 0 || item != stock[Reserved]))
                 available.Add(item);
@@ -92,6 +102,7 @@ public sealed class VoyageMarket
         if (item.Unique) purchasedUnique.Add(item);
         if (slot == Reserved) Reserved = -1;
         cargo.Add((item, item.Apply(stats)));
+        Ammunition |= item.Modifier;
         return true;
     }
 
@@ -101,6 +112,8 @@ public sealed class VoyageMarket
         var purchase = cargo[index];
         if (!gold.TryRefund(purchase.item.Price / 2)) return false;
         cargo.RemoveAt(index);
+        Ammunition = Ammo.None;
+        foreach (var entry in cargo) Ammunition |= entry.item.Modifier;
         foreach (var bonus in purchase.bonuses) stats.RemoveBonus(bonus);
         return true;
     }

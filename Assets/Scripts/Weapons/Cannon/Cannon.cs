@@ -49,7 +49,7 @@ public class Cannon : MonoBehaviour
             baseAngle = 0;
         }
 
-        var stats = new CannonStats(playerStats, WeaponKind.DoubleCannon);
+        var stats = new CannonStats(playerStats, WeaponKind.DoubleCannon, Ammunition);
         for (int i = 0; i < stats.ShotsPerSide; i++)
         {
             float offset = stats.Spread(i);
@@ -65,7 +65,12 @@ public class Cannon : MonoBehaviour
         spawnPoint.rotation = Quaternion.Euler(0, 0, angle);
         Bullet.Launch(bulletPrefab, spawnPoint.position, spawnPoint.up, Vector2.zero,
             stats, Random.value < stats.CriticalChance);
+        if (CannonCombat.ExtraShot(Ammunition))
+            Bullet.Launch(bulletPrefab, spawnPoint.position, Quaternion.Euler(0, 0, 6) * spawnPoint.up,
+                Vector2.zero, stats, Random.value < stats.CriticalChance);
     }
+
+    private Ammo Ammunition => WaveManager.Instance?.Run?.Market.Ammunition ?? Ammo.None;
 
     private IEnumerator AutoFire()
     {
@@ -73,7 +78,7 @@ public class Cannon : MonoBehaviour
         {
             if (playerController.isActiveAndEnabled && !playerController.isInPort)
                 Fire();
-            yield return new WaitForSeconds(new CannonStats(playerStats, WeaponKind.DoubleCannon).Interval);
+            yield return new WaitForSeconds(new CannonStats(playerStats, WeaponKind.DoubleCannon, Ammunition).Interval);
         }
     }
 

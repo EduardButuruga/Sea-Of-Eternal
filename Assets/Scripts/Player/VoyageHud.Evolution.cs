@@ -27,7 +27,7 @@ public sealed partial class VoyageHud
         var confirm = WoodButton(panel, "Confirm evolution", 0, -302, 470, 86);
         confirm.transform.SetAsLastSibling();
         var confirmText = ShopLabel(confirm.transform, "Confirm", 0, 0, 412, 60, 38, Brass);
-        ShopLabel(panel, "Preview only  /  Combat effects are not active yet", 0, -390, 1070, 46, 27, Cream);
+        ShopLabel(panel, "Choose one ability   /   Lasts for this voyage", 0, -390, 1070, 46, 27, Cream);
 
         var tabs = new Image[offers.Length];
         var slots = new Image[3];

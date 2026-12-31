@@ -1,0 +1,51 @@
+// A snapshot for one attack. Later sales affect new attacks, never an in-flight shot.
+public readonly struct CannonBuild
+{
+    public readonly Ammo Items;
+    public readonly bool Explosive, Rapid, Piercing, Incendiary, Fragmentation, Implosion;
+    public readonly bool Meteor, Volcanic, Apocalypse;
+    public CannonBuild(WeaponEvolution state, Ammo items)
+    {
+        Items = items;
+        bool main = state?.Primary == WeaponKind.HandCannon;
+        Explosive = main && state.Branch == 0;
+        Rapid = main && state.Branch == 1;
+        Piercing = main && state.Branch == 2;
+        Incendiary = main && state.Specialization == 0;
+        Fragmentation = main && state.Specialization == 1;
+        Implosion = main && state.Specialization == 2;
+        Meteor = main && state.Legendary == 0;
+        Volcanic = main && state.Legendary == 1;
+        Apocalypse = main && state.Legendary == 2;
+    }
+
+    public bool Has(Ammo mask) => (Items & mask) == mask;
+    public float Radius => Has(Ammo.Gunpowder) ? 1.3f : 1;
+    public float FireDamage => Has(Ammo.BurningOil) ? 1.25f : 1;
+    public int Shards => Fragmentation ? (Ricochet ? 6 : 4) : 0;
+    public float Pull => GravityWell ? 1.4f : 1;
+    public bool BlastWave => Explosive && Has(Ammo.Gunpowder);
+    public bool HotStreak => Rapid && Has(Ammo.LuckyBullet);
+    public bool RailShot => Piercing && Has(Ammo.CursedAmmo);
+    public bool Wildfire => Incendiary && Has(Ammo.BurningOil);
+    public bool Ricochet => Fragmentation && Has(Ammo.Splitter);
+    public bool GravityWell => Implosion && Has(Ammo.MagneticCore);
+    public bool Aftershock => Meteor && Has(Ammo.HeavyShot);
+    public bool Eruption => Volcanic && Has(Ammo.HotChamber);
+    public bool PowderTrail => Apocalypse && Has(Ammo.BloodPowder);
+    public bool FirestormShards => Fragmentation && Has(Ammo.BurningOil | Ammo.Splitter);
+
+    public static bool Compatible(Ammo item, WeaponEvolution state, bool barrels, bool cannons = true)
+    {
+        var build = new CannonBuild(state, Ammo.None);
+        return item switch
+        {
+            Ammo.Gunpowder or Ammo.BloodPowder => barrels || build.Explosive || build.Meteor || build.Apocalypse,
+            Ammo.BurningOil => build.Incendiary || build.Volcanic || build.Fragmentation || build.Apocalypse,
+            Ammo.CursedAmmo or Ammo.LuckyBullet => cannons,
+            Ammo.MagneticCore => build.Implosion,
+            Ammo.Splitter => build.Fragmentation,
+            _ => true
+        };
+    }
+}

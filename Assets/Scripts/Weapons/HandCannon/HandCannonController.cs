@@ -18,6 +18,7 @@ public class CannonController : MonoBehaviour
     public AudioClip shootSound; // Sunetul de împușcare
 
     private bool canFire = true;
+    private Coroutine cooldown;
     private bool isCriticalHit; // Variabilă pentru a stoca dacă lovitura este critică
 
     private float pivotOffset;
@@ -59,28 +60,38 @@ public class CannonController : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, angle);
         AlignCarriage();
 
-        if (WeaponCommands.Pressed(WeaponKind.HandCannon)) TryFireAt(mousePosition);
+        bool rapid = WaveManager.Instance?.Run?.Cannon.Build.Rapid == true;
+        if (WeaponCommands.Pressed(WeaponKind.HandCannon, rapid)) TryFireAt(mousePosition);
     }
 
     public bool TryFireAt(Vector2 point)
     {
         if (!canFire || !isActiveAndEnabled || WeaponCommands.Paused || playerController.isInPort) return false;
         lastMousePosition = point;
-        var stats = new CannonStats(playerStats, WeaponKind.HandCannon);
+        var stats = new CannonStats(playerStats, WeaponKind.HandCannon,
+            WaveManager.Instance?.Run?.Market.Ammunition ?? Ammo.None);
         isCriticalHit = Random.value < stats.CriticalChance;
         animator.SetTrigger("Shoot");
-        StartCoroutine(Cooldown(stats.Interval));
+        cooldown = StartCoroutine(Cooldown(stats.Interval));
         return true;
     }
 
     // Shoot.anim controls the launch frame. Aim and critical roll belong to the click.
     public void FireCannonball()
     {
+        var run = WaveManager.Instance?.Run;
+        if (run == null || !playerController || playerController.isInPort) return;
         Vector2 direction = (lastMousePosition - cannonTip.position).normalized;
         Fired?.Invoke(direction);
-        Vector2 velocity = playerController ? playerController.GetComponent<Rigidbody2D>().linearVelocity : Vector2.zero;
-        Bullet.Launch(cannonballPrefab, cannonTip.position, direction, velocity,
-            new CannonStats(playerStats, WeaponKind.HandCannon), isCriticalHit);
+        Vector2 velocity = playerController.GetComponent<Rigidbody2D>().linearVelocity;
+        var attack = new CannonAttack(run.Cannon, cannonballPrefab,
+            new CannonStats(playerStats, WeaponKind.HandCannon, run.Market.Ammunition));
+        attack.Launch(cannonTip.position, direction, velocity, isCriticalHit, lastMousePosition);
+        if (attack.FreeReload && !canFire)
+        {
+            StopCoroutine(cooldown);
+            canFire = true;
+        }
         if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
     }
 

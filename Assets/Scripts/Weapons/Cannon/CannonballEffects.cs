@@ -8,7 +8,8 @@ public sealed class CannonballEffects : MonoBehaviour
     [SerializeField] private Shader powderShader;
     public static CannonballEffects Current { get; private set; }
 
-    private readonly Material[] materials = new Material[15];
+    private readonly Material[] materials = new Material[18];
+    private ParticleSystem sparks, shock, lava;
     private Sprite sphere;
     private ParticleSystem rings, drops, fragments, smoke, flash, jets, froth;
     private ParticleSystem driftwood, churn, blood, spray;
@@ -41,6 +42,11 @@ public sealed class CannonballEffects : MonoBehaviour
         churn = Emitter("Wreck Foam",9,14,0,false);
         smoke = Emitter("Impact Smoke",5,17,0,true);
         flash = Emitter("Hull Flash",6,18,0,false);
+        sparks = Emitter("Cannon embers",15,19,0,false);
+        shock = Emitter("Blast front",16,16,0,true);
+        lava = Emitter("Burning sea",17,-1,0,false);
+        var size = lava.sizeOverLifetime;
+        size.enabled = false;
     }
 
     private void OnEnable()
@@ -134,6 +140,47 @@ public sealed class CannonballEffects : MonoBehaviour
                 direction * random.NextFloat(4, 11) + Vector2.up * 1.3f,
                 size, random.NextFloat(.55f, 1.48f), 1);
         }
+    }
+
+    private static void Particle(ParticleSystem system, Vector2 p, Vector2 velocity, float diameter, float life, Color color)
+    {
+        system.Emit(new ParticleSystem.EmitParams {
+            position = p, velocity = velocity, startSize = diameter, startLifetime = life, startColor = color
+        }, 1);
+    }
+
+    public void Burst(Vector2 point, float radius, bool inward)
+    {
+        Color tint = inward ? new Color(.56f,.29f,1) : new Color(1,.38f,.04f);
+        if (!inward)
+        {
+            Particle(shock, point, Vector2.zero, radius * 2.3f, .52f, tint);
+            Particle(sparks, point, Vector2.zero, radius * 1.4f, .29f, tint);
+            VoyageSounds.Current?.HitHull(point);
+        }
+        for (int i = 0; i < 38; i++)
+        {
+            Vector2 ray = (Vector2)random.NextFloat2Direction() * radius * random.NextFloat(.55f,1);
+            float life = random.NextFloat(.24f,.51f);
+            Particle(sparks, inward ? point + ray : point, (inward ? -ray : ray) / life,
+                random.NextFloat(.16f,.48f), life, tint);
+        }
+    }
+
+    public void Embers(Vector2 point, float radius, Color tint)
+    {
+        Particle(sparks, point, Vector2.zero, radius * 1.8f, .22f, tint);
+        for (int i = 0; i < 6; i++)
+            Particle(sparks, point + (Vector2)random.NextFloat2Direction() * radius * .4f,
+                new Vector2(random.NextFloat(-1,1),random.NextFloat(1,3)), .32f, .39f, new Color(1,.24f,.02f));
+    }
+
+    public void FirePool(Vector2 point, float radius)
+    {
+        Particle(lava, point, Vector2.zero, radius * 2, .78f, new Color(1,1,1,.76f));
+        for (int i = 0; i < 16; i++)
+            Particle(sparks, point + (Vector2)random.NextFloat2Direction() * random.NextFloat(0,radius * .82f),
+                Vector2.up * random.NextFloat(1,3), random.NextFloat(.16f,.46f), random.NextFloat(.42f,.78f), new Color(1,.36f,.02f));
     }
 
     public void RenderShot(SpriteRenderer shot, bool critical)

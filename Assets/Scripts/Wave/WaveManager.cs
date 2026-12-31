@@ -61,7 +61,13 @@ public class WaveManager : MonoBehaviour
     {
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
-        public VoyageMarket Market { get; } = new();
+        public VoyageMarket Market { get; }
+        public CannonCombat Cannon { get; }
+        public VoyageTotals()
+        {
+            Market = new VoyageMarket(Evolution);
+            Cannon = new CannonCombat(this);
+        }
         public WeaponEvolution Evolution { get; } = new();
         public VoyageSupplies Supplies { get; } = new();
         public VoyageGold Gold { get; } = new();

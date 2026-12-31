@@ -32,6 +32,25 @@ Shader "Sea/RoundShot"
             {
                 float2 p = i.uv;
                 float r = length(p);
+                if (_Kind > 14.5)
+                {
+                    float2 cell = floor(p * 18) / 18;
+                    float dist = length(cell);
+                    if (_Kind > 16.5)
+                    {
+                        float2 flow = cell * float2(3.2,4.7) - float2(.32,.85) * _Time.y;
+                        float heat = .67 * seaNoise(flow) + .33 * seaNoise(flow * 2.8);
+                        float edge = dist + .56 * (.5 - heat);
+                        float veins = 1 - smoothstep(.012,.065,abs(heat-.54));
+                        float3 lava = lerp(float3(.4,.04,.025), float3(1,.28,.015), heat);
+                        lava = lerp(lava, float3(1,.78,.13), veins);
+                        return half4(lava, i.color.a * (.38 + .47 * veins) * (1-smoothstep(.61,.96,edge)));
+                    }
+                    if (_Kind > 15.5)
+                        return half4(i.color.rgb, i.color.a * saturate(1-abs(dist-.87)*9));
+                    float core = saturate(1 - dist * 1.65);
+                    return half4(lerp(i.color.rgb, float3(1,.98,.78), core), i.color.a * (1-smoothstep(.42,.94,dist)));
+                }
                 if (_Kind < 1.5)
                 {
                     // Enemy sprites have extra transparent padding. Keep the original radius.

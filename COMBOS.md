@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** La etapa 20, rețetele de mai jos sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10 sunt active din etapa 23. Celelalte 47 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
 ## Cum se citește catalogul
 
@@ -10,9 +10,9 @@
 - O lovitură secundară nu reactivează propria rețetă. Excepțiile explicite de propagare au maximum 2 generații și 8 ținte distincte per atac inițial. O singură recompensă per eliminare. Boșii sunt imuni la execuție și deplasare forțată, iar înghețul și imobilizarea devin încetiniri scurte. Harponul folosește un singur cârlig pentru pradă, fără efecte de luptă.
 - Exemplu de expediție întreagă. Alegi Explosive Shot după 5, Fragmentation după 15 și Apocalypse după 25. Dacă ai cumpărat Burning Oil și Splitter, H05 și H10 sunt active deja după 15. Vânzarea Burning Oil oprește H10 și păstrează H05. Poți termina traseul fără să găsești niciunul dintre iteme.
 
-## Iteme propuse pentru magazin
+## Iteme pentru magazin
 
-ID-urile 01–75 provin din [ITEME.txt](ITEME.txt). Cele de mai jos sunt rezervate pentru implementare. Se păstrează cele trei oferte ale comerciantului. Itemele de efect intră în rotație când arma echipată le poate folosi. ID-urile 91–97 sunt generale și pot fi folosite și de arme secundare compatibile.
+ID-urile 01–75 și 91–97 sunt disponibile în [catalogul comerciantului](ITEME.txt). Se păstrează cele trei oferte ale comerciantului. Itemele de efect intră în rotație când arma echipată le poate folosi. ID-urile 91–97 sunt generale și pot fi folosite și de arme secundare compatibile.
 
 | ID | Item | Efect de bază propus |
 |---|---|---|
@@ -39,7 +39,7 @@ ID-urile 01–75 provin din [ITEME.txt](ITEME.txt). Cele de mai jos sunt rezerva
 | 96 | Lucky Bullet | 10% șansă de proiectil suplimentar la focul inițial |
 | 97 | Cursed Ammo | +100% daune de proiectil, −30% cadență |
 
-76–90 aparțin Musketeers (etapa 27). 91–97 intră în etapa 23. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
+76–90 aparțin Musketeers (etapa 27). Muniția 91–97 nu se cumulează în exemplare multiple. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
 
 ## Hand Cannon
 

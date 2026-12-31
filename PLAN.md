@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 22/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează efectele Hand Cannon și primele combinații în etapa 23. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 23/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează Double Cannon în etapa 24. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -87,8 +87,8 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 ## Faza 5 — Prima armă evoluată, de la începutul expediției până la bossul final
 
 - [x] **21. Structura comună a celor cinci arme.** [Evoluția](Assets/Scripts/Weapons/WeaponEvolution.cs) aparține expediției. Cele patru arme folosesc statisticile curente și comenzile existente. Tunurile folosesc aceeași lansare de proiectile. [Testele](Assets/Editor/WeaponStructureTests.cs) verifică bonusurile și restaurarea în port. Musketeers rămâne rezervată.
-- [x] **22. Alegerile după boss.** [Ecranul de evoluții](Assets/Scripts/Player/VoyageHud.Evolution.cs) permite alegerea armei principale și a primei abilități după valul 5, apoi a specializării și a evoluției Legendary după 15 și 25. [Ofertele](Assets/Scripts/Weapons/EvolutionOffer.cs) includ momentan doar Hand Cannon echipat. Confirmarea este unică. Fără candidați, se trece direct la magazin. Efectele de luptă sunt rezervate etapei 23.
-- [ ] **23. Hand Cannon și primele combinații.** Implementează cele nouă opțiuni din [catalog](COMBOS.md), câte trei pe treaptă. Adaugă în magazin itemele 91–97 și verificarea condițiilor la cumpărare, evoluție și vânzare. Testează H01–H09 și secretul H10, inclusiv schijele incendiare. Verifică toate cele 27 de trasee ale tunului.
+- [x] **22. Alegerile după boss.** [Ecranul de evoluții](Assets/Scripts/Player/VoyageHud.Evolution.cs) permite alegerea armei principale și a primei abilități după valul 5, apoi a specializării și a evoluției Legendary după 15 și 25. [Ofertele](Assets/Scripts/Weapons/EvolutionOffer.cs) includ momentan doar Hand Cannon echipat. Confirmarea este unică. Fără candidați, se trece direct la magazin.
+- [x] **23. Hand Cannon și primele combinații.** Cele nouă evoluții din [catalog](COMBOS.md) se combină în 27 de trasee. Muniția 91–97 intră în rotație în funcție de echipament. Combinațiile H01–H10, inclusiv schijele incendiare, țin cont de evoluții, cumpărări și vânzări.
 - [ ] **24. Double Cannon.** Adaugă salve, tragere în evantai și îngheț. Păstrează tragerea automată pe ambele borduri. Implementează D01–D10 și verifică distribuția proiectilelor, durata înghețului și rata de tragere în hoarde.
 - [ ] **25. Barrels.** Adaugă mine, incendii și otravă, apoi B01–B10. Limitează zonele persistente și numărul detonărilor secundare. Verifică expirarea efectelor și curățarea lor între valuri.
 

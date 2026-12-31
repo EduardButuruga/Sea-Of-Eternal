@@ -38,6 +38,8 @@ public class PiranhaBossHealth : MonoBehaviour, IFlatDamageTarget
         }
     }
 
+    bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
+
     public void TakeDamage(float amount, bool isCriticalHit)
     {
         if (isDead) return;

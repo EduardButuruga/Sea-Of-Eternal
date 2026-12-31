@@ -70,7 +70,9 @@ public class ExplosiveBarrel : MonoBehaviour
 
         // Adaugă logica pentru explozie (efecte vizuale, sunete, damage)
         var stats = new BarrelStats(playerStats);
-        Collider2D[] objectsToDestroy = Physics2D.OverlapCircleAll(transform.position, stats.Radius, destroyableLayer);
+        var combat = WaveManager.Instance?.Run?.Cannon;
+        var build = combat?.Build ?? default;
+        Collider2D[] objectsToDestroy = Physics2D.OverlapCircleAll(transform.position, stats.Radius * build.Radius, destroyableLayer);
 
         var damaged = new HashSet<IFlatDamageTarget>();
         foreach (var obj in objectsToDestroy)
@@ -81,6 +83,7 @@ public class ExplosiveBarrel : MonoBehaviour
                 if (playerStats.BarrelDamage > 0 && target is Component enemy)
                     EnemyImpact.Apply(enemy, obj, transform.position, enemy.transform.position - transform.position, true);
                 target.TakeFlatDamage(stats.Damage);
+                if (build.Has(Ammo.BloodPowder)) combat.Bleed(target, stats.Damage * .12f);
             }
         }
 
