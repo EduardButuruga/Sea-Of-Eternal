@@ -18,7 +18,7 @@ public sealed class WeaponEvolution
 
     public bool CanChoose(WeaponKind weapon, int wave)
     {
-        if (weapon is not (WeaponKind.HandCannon or WeaponKind.DoubleCannon or WeaponKind.Barrels or WeaponKind.Harpoon)) return false;
+        if (weapon is not (WeaponKind.HandCannon or WeaponKind.DoubleCannon or WeaponKind.Barrels or WeaponKind.Harpoon or WeaponKind.Musketeers)) return false;
         if (Primary.HasValue && Primary != weapon) return false;
         return wave switch
         {

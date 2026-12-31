@@ -15,7 +15,16 @@ public enum Ammo : long
     RedTide = 1 << 27, ShortWick = 1 << 28, BlastRings = 1 << 29,
     GrapplingClaw = 1L << 30, CopperSpool = 1L << 31, TwinPulley = 1L << 32, SteelCable = 1L << 33,
     LongLine = 1L << 34, ReturnSpring = 1L << 35, WhalersGear = 1L << 36, PoseidonsFork = 1L << 37,
-    AbyssalLine = 1L << 38
+    AbyssalLine = 1L << 38,
+    LongRifle = 1L << 39,
+    PowderPouch = 1L << 40,
+    HauntedCoin = 1L << 41,
+    Spyglass = 1L << 42,
+    DrillManual = 1L << 43,
+    SilverBullets = 1L << 44,
+    RoyalSeal = 1L << 45,
+    WarDrum = 1L << 46,
+    GhostLantern = 1L << 47
 }
 
 public sealed class MerchantItem
@@ -233,15 +242,15 @@ public sealed class MerchantItem
         new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25, modifier: Ammo.WhalersGear),
         new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25, modifier: Ammo.PoseidonsFork),
         // Musketeers, IDs 76–90
-        new(GearGroup.Musketeers, "Long Rifle", 35, ShipStat.MusketRange, 15),
-        new(GearGroup.Musketeers, "Powder Pouch", 36, ShipStat.MusketReload, -10),
-        new(GearGroup.Musketeers, "Haunted Coin", 40, ShipStat.MusketCrit, 5),
-        new(GearGroup.Musketeers, "Spyglass", 32, ShipStat.MusketDetection, 20),
-        new(GearGroup.Musketeers, "Drill Manual", 42, ShipStat.MusketRate, 12),
-        new(GearGroup.Musketeers, "Silver Bullets", 46, ShipStat.MusketDamage, 15),
-        new(GearGroup.Musketeers, "Royal Seal", 48, ShipStat.MusketMultiplier, 25),
-        new(GearGroup.Musketeers, "War Drum", 54, ShipStat.MusketRate, 15),
-        new(GearGroup.Musketeers, "Ghost Lantern", 50, ShipStat.MusketFinish, 20),
+        new(GearGroup.Musketeers, "Long Rifle", 35, ShipStat.MusketRange, 15, modifier: Ammo.LongRifle),
+        new(GearGroup.Musketeers, "Powder Pouch", 36, ShipStat.MusketReload, -10, modifier: Ammo.PowderPouch),
+        new(GearGroup.Musketeers, "Haunted Coin", 40, ShipStat.MusketCrit, 5, modifier: Ammo.HauntedCoin),
+        new(GearGroup.Musketeers, "Spyglass", 32, ShipStat.MusketDetection, 20, modifier: Ammo.Spyglass),
+        new(GearGroup.Musketeers, "Drill Manual", 42, ShipStat.MusketRate, 12, modifier: Ammo.DrillManual),
+        new(GearGroup.Musketeers, "Silver Bullets", 46, ShipStat.MusketDamage, 15, modifier: Ammo.SilverBullets),
+        new(GearGroup.Musketeers, "Royal Seal", 48, ShipStat.MusketMultiplier, 25, modifier: Ammo.RoyalSeal),
+        new(GearGroup.Musketeers, "War Drum", 54, ShipStat.MusketRate, 15, modifier: Ammo.WarDrum),
+        new(GearGroup.Musketeers, "Ghost Lantern", 50, ShipStat.MusketFinish, 20, modifier: Ammo.GhostLantern),
         new(GearGroup.Musketeers, "Bayonet", 45, ShipStat.MusketClose, 25),
         new(GearGroup.Musketeers, "Lead Ball", 52, ShipStat.MusketDamage, 20, ShipStat.MusketRate, -5),
         new(GearGroup.Musketeers, "Bandolier", 58, ShipStat.MusketReload, -15),

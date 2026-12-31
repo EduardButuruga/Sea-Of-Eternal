@@ -59,6 +59,16 @@ public sealed class ComboTestSelection
         new("A08", "Poseidon's Wrath", "Storm Eye", 7, Ammo.PoseidonsFork),
         new("A09", "Kraken's Grasp", "Deep Grip", 8, Ammo.AbyssalLine),
         new("A10", "Thunder Chain", "Electric Net", 1, Ammo.SteelCable | Ammo.CopperSpool),
+        new("M01", "Sharpshooters", "First Blood", 0, Ammo.LongRifle),
+        new("M02", "Firing Squad", "Cover Fire", 1, Ammo.PowderPouch),
+        new("M03", "Ghost Crew", "Haunted Deck", 2, Ammo.HauntedCoin),
+        new("M04", "Marked Prey", "Spotter", 3, Ammo.Spyglass),
+        new("M05", "Volley Drill", "Second Rank", 4, Ammo.DrillManual),
+        new("M06", "Spectral Rifles", "Phantom Round", 5, Ammo.SilverBullets),
+        new("M07", "Royal Guard", "King's Order", 6, Ammo.RoyalSeal),
+        new("M08", "Pirate Legion", "Rolling Thunder", 7, Ammo.WarDrum),
+        new("M09", "Flying Dutchman", "Ghost Broadside", 8, Ammo.GhostLantern),
+        new("M10", "Ghost Crew", "Phantom Watch", 2, Ammo.HauntedCoin | Ammo.SilverBullets),
     };
 
     private readonly int?[] choices = new int?[3];

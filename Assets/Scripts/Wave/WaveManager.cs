@@ -134,11 +134,15 @@ public class WaveManager : MonoBehaviour
         Barrels = new GameObject("Barrel field").AddComponent<BarrelField>();
         var player = PlayerHealth.Instance.playerStats;
         if (player.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks.MusketeersActive)
-        {
-            Crew = new GameObject("Musketeer crew").AddComponent<Musketeers>();
-            Crew.Initialize(this, player);
-        }
+            EnsureCrew();
         StartCoroutine(SpawnWaves());
+    }
+
+    internal void EnsureCrew()
+    {
+        if (Crew || Run == null) return;
+        Crew = new GameObject("Musketeer crew").AddComponent<Musketeers>();
+        Crew.Initialize(this, PlayerHealth.Instance.playerStats);
     }
 
     public GameObject ResolveBountyEnemy(BountyScroll contract)

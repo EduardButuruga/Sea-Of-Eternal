@@ -54,6 +54,7 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
     }
 
     private float fullHealth;
+    float IFlatDamageTarget.CurrentHealth => currentHealth;
     float IFlatDamageTarget.HealthFraction => currentHealth / Mathf.Max(1f, fullHealth);
     bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
@@ -62,7 +63,7 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
         if (isDead) return;
 
         if (overheated) amount *= 2.5f;
-        amount = BarrelField.Modify(this, amount);
+        amount = Musketeers.ApplyMark(this, BarrelField.Modify(this, amount));
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 

@@ -12,7 +12,7 @@ public class ComboSelectionTests
             var stats = ship.AddComponent<PlayerStats>();
             stats.permanentStats = ship.AddComponent<PlayerStatsPort>();
             stats.BeginVoyage();
-            for (int weapon = 0; weapon < 4; weapon++)
+            for (int weapon = 0; weapon < 5; weapon++)
             for (int index = 0; index < 10; index++)
             {
                 var picks = new ComboTestSelection((WeaponKind)weapon);

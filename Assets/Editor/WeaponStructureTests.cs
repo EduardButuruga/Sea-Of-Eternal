@@ -75,7 +75,7 @@ public class WeaponStructureTests
     {
         var state = new WeaponEvolution();
         Assert.Null(state.Primary);
-        Assert.False(state.TryChoose(WeaponKind.Musketeers, 5, 0));
+        Assert.False(state.TryChoose((WeaponKind)99, 5, 0));
         Assert.False(state.TryChoose(WeaponKind.HandCannon, 5, 3));
         Assert.False(state.TryChoose(WeaponKind.HandCannon, 15, 1));
         Assert.True(state.TryChoose(WeaponKind.HandCannon, 5, 0));

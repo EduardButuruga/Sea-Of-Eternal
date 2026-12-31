@@ -37,9 +37,9 @@ public sealed partial class VoyageHud
         ShopLabel(close.transform, "Close   F2", 0, 0, 178, 46, 28, Cream);
         Bind(close, CloseComboMenu);
 
-        string[] weapons = { "Hand Cannon", "Double Cannon", "Barrels", "Harpoon" };
+        string[] weapons = { "Hand Cannon", "Double Cannon", "Barrels", "Harpoon", "Musketeers" };
         string[] tiers = { "BRANCH", "SPECIALIZATION", "LEGENDARY" };
-        var tabs = new Image[4];
+        var tabs = new Image[weapons.Length];
         var cards = new Image[10];
         var titles = new Text[10];
         var subtitles = new Text[10];
@@ -69,8 +69,8 @@ public sealed partial class VoyageHud
         for (int i = 0; i < tabs.Length; i++)
         {
             int index = i;
-            var tab = tabs[i] = WoodButton(root, weapons[i], (i - 1.5f) * 330, 299, 316, 78);
-            ShopLabel(tab.transform, weapons[i], 0, 0, 285, 55, 33, Cream);
+            var tab = tabs[i] = WoodButton(root, weapons[i], (i - 2f) * 267, 299, 258, 78);
+            ShopLabel(tab.transform, weapons[i], 0, 0, 240, 55, 29, Cream);
             Bind(tab, () =>
             {
                 if ((int)combo.Weapon != index) combo = new ComboTestSelection((WeaponKind)index);
@@ -98,6 +98,17 @@ public sealed partial class VoyageHud
         if (!comboPanel || combo.Items == Ammo.None || !start || !start.Activ || !manager ||
             start.waveManager != manager || manager.Run != null || manager.waves.Count < 5 ||
             player.playerStats.InVoyage || Time.timeScale <= 0) return;
+
+        if (combo.Weapon == WeaponKind.Musketeers)
+        {
+            CloseComboMenu();
+            manager.currentWave = 4;
+            var test = new WaveManager.VoyageTotals(new SoulWallet());
+            start.Depart(test);
+            manager.EnsureCrew();
+            combo.Apply(test.Evolution, test.Market, player.playerStats);
+            return;
+        }
 
         var armory = FindAnyObjectByType<UnlockManager>(FindObjectsInactive.Include);
         string name = combo.Weapon switch

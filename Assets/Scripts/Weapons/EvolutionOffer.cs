@@ -90,6 +90,25 @@ public sealed class EvolutionOffer
         }
     };
 
+    private static readonly Choice[][] Musketeers =
+    {
+        new Choice[] {
+            new("Sharpshooters", "Focus the enemy with the most HP.", 2),
+            new("Firing Squad", "Add two musketeers to the crew.", 4),
+            new("Ghost Crew", "Direct kills can summon ghost gunners.", 6)
+        },
+        new Choice[] {
+            new("Marked Prey", "Critical hits mark prey for +20% damage for 3s.", 0),
+            new("Volley Drill", "Fire the whole rank in unison.", 1),
+            new("Spectral Rifles", "Summon a ghost every third volley.", 5)
+        },
+        new Choice[] {
+            new("Royal Guard", "All attacks deal +30% to the priority target.", 3),
+            new("Pirate Legion", "Ten gunners alternate in two ranks.", 7),
+            new("Flying Dutchman", "Call a ghost ship every 10 seconds.", 8)
+        }
+    };
+
     public WeaponKind Weapon { get; }
     public string WeaponName { get; }
     public int Wave { get; }
@@ -110,7 +129,7 @@ public sealed class EvolutionOffer
     // Only weapons with a complete three-tier catalog may occupy the primary slot.
     public static EvolutionOffer[] Available(WeaponEvolution state, int wave, WeaponUnlocks unlocks, checkboxCtrl equipment)
     {
-        var offers = new System.Collections.Generic.List<EvolutionOffer>(4);
+        var offers = new System.Collections.Generic.List<EvolutionOffer>(5);
         if (state.CanChoose(WeaponKind.HandCannon, wave) &&
             CardDatabase.Equipped(CardCategory.HandCannon, unlocks, equipment))
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.HandCannon, "Hand Cannon", HandCannon));
@@ -123,6 +142,8 @@ public sealed class EvolutionOffer
         // Harpoon has no separate equipment toggle.
         if (state.CanChoose(WeaponKind.Harpoon, wave) && unlocks && unlocks.isHarpoonUnlocked)
             offers.Add(new EvolutionOffer(state, wave, WeaponKind.Harpoon, "Harpoon", Harpoon));
+        if (state.CanChoose(WeaponKind.Musketeers, wave) && unlocks && unlocks.MusketeersActive)
+            offers.Add(new EvolutionOffer(state, wave, WeaponKind.Musketeers, "Musketeers", Musketeers));
         return offers.ToArray();
     }
 }

@@ -62,7 +62,7 @@ public class VoyageCardTests
     }
 
     [Test]
-    public void MusketeersRequireOwnershipAndEquipmentWithoutTakingThePrimarySlot()
+    public void MusketeersRequireOwnershipAndEquipment()
     {
         stats.BeginVoyage();
         var cards = catalog.allCards.Where(c => c.category == CardCategory.Musketeers).ToList();
@@ -70,9 +70,39 @@ public class VoyageCardTests
         Assert.False(CardDatabase.IsAvailable(cards[0], unlocks, equipped, stats));
         unlocks.isMusketeersUnlocked = true;
         Assert.True(cards.All(c => CardDatabase.IsAvailable(c, unlocks, equipped, stats)));
-        Assert.IsEmpty(EvolutionOffer.Available(new WeaponEvolution(), 5, unlocks, equipped));
+        Assert.AreEqual(WeaponKind.Musketeers, EvolutionOffer.Available(new WeaponEvolution(), 5, unlocks, equipped).Single().Weapon);
         unlocks.equipMusketeers = false;
+        Assert.IsEmpty(EvolutionOffer.Available(new WeaponEvolution(), 5, unlocks, equipped));
         Assert.False(cards.Any(c => CardDatabase.IsAvailable(c, unlocks, equipped, stats)));
+    }
+
+    [Test]
+    public void AllFiveWeaponsOfferedAndEveryMusketeerPathWorks()
+    {
+        unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = unlocks.isBarrelUnlocked = true;
+        unlocks.isHarpoonUnlocked = unlocks.isMusketeersUnlocked = true;
+        var items = MerchantItem.Catalog.Aggregate(Ammo.None, (sum, item) => sum | item.Modifier);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int digits = path;
+            foreach (int wave in new[] {5, 15, 25})
+            {
+                var offers = EvolutionOffer.Available(state, wave, unlocks, equipped);
+                Assert.AreEqual(wave == 5 ? 5 : 1, offers.Select(o => o.Weapon).Distinct().Count());
+                Assert.AreEqual(3, offers.Single(o => o.Weapon == WeaponKind.Musketeers).Choices.Count);
+                Assert.True(state.TryChoose(WeaponKind.Musketeers, wave, digits % 3));
+                digits /= 3;
+            }
+            var full = new MusketeerBuild(state, items);
+            var bare = new MusketeerBuild(state, Ammo.None);
+            Assert.AreEqual(3, new[] { full.FirstBlood, full.Cover, full.Haunted, full.Spotter, full.SecondRank,
+                full.Pierce, full.Order, full.Thunder, full.Broadside }.Count(x => x));
+            Assert.AreEqual(state.Branch == 2, full.Watch);
+            Assert.False(bare.FirstBlood || bare.Cover || bare.Haunted || bare.Spotter || bare.SecondRank ||
+                bare.Pierce || bare.Order || bare.Thunder || bare.Broadside || bare.Watch);
+            Assert.AreEqual(state.Legendary == 1 ? 10 : state.Branch == 1 ? 5 : 3, full.Size(3));
+        }
     }
 
     [Test]

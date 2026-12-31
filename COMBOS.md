@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10 și A01–A10 sunt active. Celelalte 17 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10, A01–A10 și M01–M10 sunt active. Celelalte 7 rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
 ## Test rapid la valul 5
 
@@ -45,7 +45,7 @@ ID-urile 01–97 sunt disponibile în [catalogul comerciantului](ITEME.txt). Se 
 | 96 | Lucky Bullet | 10% șansă de proiectil suplimentar la focul inițial |
 | 97 | Cursed Ammo | +100% daune de proiectil, −30% cadență |
 
-Obiectele 76–90 sunt active pentru Musketeers din etapa 27. Rețetele M01–M10 urmează în etapa 28. Muniția 91–97 nu se cumulează în exemplare multiple. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
+Obiectele 76–90 sunt active pentru Musketeers din etapa 27. Rețetele M01–M10 sunt active din etapa 28. Muniția 91–97 nu se cumulează în exemplare multiple. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
 
 ## Hand Cannon
 
@@ -114,6 +114,8 @@ Harponul de bază provoacă 18 daune înmulțite cu bonusul general al navei. La
 | A10 | Secret | **Thunder Chain** | 66 Steel Cable + 72 Copper Spool | **Electric Net** — Cablul electrificat lovește fiecare adversar traversat o singură dată. |
 
 ## Musketeers
+
+Ghost Crew are 40% șanse la o eliminare directă. Maximum trei fantome trag câte trei focuri la 70% din daune și dispar după cel mult 4 s. Flying Dutchman rămâne 4 s și reapare la 10 s de la invocare. Marcajele Marked Prey (+20%) și Royal Guard (+30%) se cumulează multiplicativ.
 
 | ID | După valul | Evoluție și efect de bază | Iteme necesare | Combo și efect suplimentar |
 |---|---|---|---|---|

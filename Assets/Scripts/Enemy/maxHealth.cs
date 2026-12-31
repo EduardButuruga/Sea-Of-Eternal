@@ -31,13 +31,14 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
 
 
 
+    float IFlatDamageTarget.CurrentHealth => currentHealth;
     float IFlatDamageTarget.HealthFraction => currentHealth / Mathf.Max(1f, Health);
     bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
     public void TakeDamage(float amount, bool isCriticalHit)
     {
         if (isDead) return;
-        amount = BarrelField.Modify(this, amount);
+        amount = Musketeers.ApplyMark(this, BarrelField.Modify(this, amount));
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, isCriticalHit, damagePopupOffset);
 
@@ -50,7 +51,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     public void TakeFlatDamage(float amount)
     {
         if (isDead) return;
-        amount = BarrelField.Modify(this, amount);
+        amount = Musketeers.ApplyMark(this, BarrelField.Modify(this, amount));
         currentHealth -= amount;
         DamagePopUP.Create(transform.position, (int)amount, damagePopupOffset);
 
