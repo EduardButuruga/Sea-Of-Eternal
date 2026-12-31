@@ -265,6 +265,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseComboMenu();
         CloseEvolution();
         CloseShop();
         HideVisitors();
@@ -390,6 +391,8 @@ public sealed partial class VoyageHud : MonoBehaviour
     private void LateUpdate()
     {
         bool inPort = !player.playerStats.InVoyage;
+        if (comboPanel && (!inPort || Time.timeScale <= 0)) CloseComboMenu();
+        if (Debug.isDebugBuild && inPort && Time.timeScale > 0 && Input.GetKeyDown(KeyCode.F2)) ToggleComboMenu();
         if (coinFrame.gameObject.activeSelf == inPort) coinFrame.gameObject.SetActive(!inPort);
         if (!inPort && shownLuck != player.playerStats.luck)
         {

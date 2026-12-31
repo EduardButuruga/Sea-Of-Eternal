@@ -8,6 +8,14 @@ public sealed class WeaponEvolution
     public int? Specialization { get; private set; }
     public int? Legendary { get; private set; }
 
+    internal void ConfigureTest(WeaponKind weapon, int? branch, int? specialization, int? legendary)
+    {
+        Primary = weapon;
+        Branch = branch;
+        Specialization = specialization;
+        Legendary = legendary;
+    }
+
     public bool CanChoose(WeaponKind weapon, int wave)
     {
         if (weapon is not (WeaponKind.HandCannon or WeaponKind.DoubleCannon or WeaponKind.Barrels or WeaponKind.Harpoon)) return false;

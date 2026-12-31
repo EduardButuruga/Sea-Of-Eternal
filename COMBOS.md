@@ -2,6 +2,12 @@
 
 **Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10 și A01–A10 sunt active. Celelalte 17 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
+## Test rapid la valul 5
+
+În port, în Unity Editor sau într-un Development Build, apasă **F2**. Alege arma, bifează rețetele compatibile și apasă **Start wave 5**. F2 închide meniul fără să pornească testul.
+
+Poți lăsa niveluri nealese. O evoluție diferită pe același nivel o înlocuiește pe cea anterioară. Semnul **+** indică toate rețetele active, inclusiv cele activate implicit de o rețetă secretă. Testul acordă itemele necesare o singură dată, permite folosirea temporară a armei și separă recompensele Souls de soldul din port. Lista din [meniul de test](Assets/Scripts/Weapons/ComboTestSelection.cs) include doar rețetele implementate.
+
 ## Cum se citește catalogul
 
 - După valul 5 alegi arma principală și una dintre cele trei opțiuni ale ei. După 15 și 25 alegi câte una dintre următoarele trei opțiuni ale **aceleiași arme**. Păstrezi alegerile anterioare. Oricare dintre cele trei specializări funcționează cu oricare dintre cele trei ramuri inițiale, iar fiecare Legendary funcționează cu toate. Rezultă 27 de trasee pe armă, 135 în total.
