@@ -66,6 +66,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
     private void Die()
     {
         isDead = true;
+        if (TryGetComponent(out BroadsideStatus status)) status.Shatter();
         WaveManager.Instance?.Run?.Souls.RecordKill();
         if (TryGetComponent(out SimpleEnemyChase chase)) chase.enabled = false;
         bool sinking = TryGetComponent(out ShipMotion ship) && ship.Sink();

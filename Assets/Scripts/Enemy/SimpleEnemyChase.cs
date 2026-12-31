@@ -38,6 +38,8 @@ public class SimpleEnemyChase : MonoBehaviour
 
     void FixedUpdate()
     {
+        float factor = BroadsideStatus.Movement(this);
+        if (factor == 0) return;
         if (predator && predator.recoil.Step(Time.fixedDeltaTime, out var offset))
         {
             rb.MovePosition(rb.position + offset);
@@ -75,7 +77,7 @@ public class SimpleEnemyChase : MonoBehaviour
         if (player != null)
         {
             // Move the enemy towards the player
-            rb.MovePosition(rb.position + movement * speed * Time.fixedDeltaTime);
+            rb.MovePosition(rb.position + movement * speed * factor * Time.fixedDeltaTime);
         }
     }
 }

@@ -33,6 +33,25 @@ public sealed class EvolutionOffer
         }
     };
 
+    private static readonly Choice[][] DoubleCannon =
+    {
+        new Choice[] {
+            new("Broadside", "Add two guns on each side.", 0),
+            new("Scattershot", "Each gun fires a fan of three shots.", 4),
+            new("Frost Battery", "Hits slow enemies for 2 seconds.", 5)
+        },
+        new Choice[] {
+            new("Synchronized Fire", "Fire both sides together, 20% faster.", 1),
+            new("Tracking Guns", "Aim each side at the largest cluster.", 2),
+            new("Icebreaker", "Every third volley freezes targets.", 5)
+        },
+        new Choice[] {
+            new("Man of War", "Fire eight guns on each side.", 6),
+            new("Hurricane", "Fire rotating volleys in all directions.", 8),
+            new("Frozen Ocean", "Freeze in 3 hits. Frozen foes shatter on death.", 7)
+        }
+    };
+
     public WeaponKind Weapon { get; }
     public string WeaponName { get; }
     public int Wave { get; }
@@ -53,9 +72,13 @@ public sealed class EvolutionOffer
     // Only weapons with a complete three-tier catalog may occupy the primary slot.
     public static EvolutionOffer[] Available(WeaponEvolution state, int wave, WeaponUnlocks unlocks, checkboxCtrl equipment)
     {
+        var offers = new System.Collections.Generic.List<EvolutionOffer>(2);
         if (state.CanChoose(WeaponKind.HandCannon, wave) &&
             CardDatabase.Equipped(CardCategory.HandCannon, unlocks, equipment))
-            return new[] { new EvolutionOffer(state, wave, WeaponKind.HandCannon, "Hand Cannon", HandCannon) };
-        return System.Array.Empty<EvolutionOffer>();
+            offers.Add(new EvolutionOffer(state, wave, WeaponKind.HandCannon, "Hand Cannon", HandCannon));
+        if (state.CanChoose(WeaponKind.DoubleCannon, wave) &&
+            CardDatabase.Equipped(CardCategory.DoubleCannon, unlocks, equipment))
+            offers.Add(new EvolutionOffer(state, wave, WeaponKind.DoubleCannon, "Double Cannon", DoubleCannon));
+        return offers.ToArray();
     }
 }

@@ -43,6 +43,7 @@ public class VoyageCardTests
     {
         var state = new WeaponEvolution();
         unlocks.isDoubleCannonUnlocked = true;
+        equipped.DoubleCannon.SetIsOnWithoutNotify(false);
         unlocks.isHandCannonUnlocked = false;
         Assert.IsEmpty(EvolutionOffer.Available(state, 5, unlocks, equipped));
         unlocks.isHandCannonUnlocked = true;
@@ -58,6 +59,44 @@ public class VoyageCardTests
         Assert.IsEmpty(EvolutionOffer.Available(state, 5, unlocks, equipped));
         equipped.HandCannon.SetIsOnWithoutNotify(false);
         Assert.IsEmpty(EvolutionOffer.Available(state, 15, unlocks, equipped));
+    }
+
+    [Test]
+    public void DoubleCannonOffersAndRecipesCoverAllPaths()
+    {
+        unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = true;
+        var items = MerchantItem.Catalog.Aggregate(Ammo.None, (sum, item) => sum | item.Modifier);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int digits = path;
+            foreach (int wave in new[] {5, 15, 25})
+            {
+                var offers = EvolutionOffer.Available(state, wave, unlocks, equipped);
+                Assert.AreEqual(wave == 5 ? 2 : 1, offers.Length);
+                var offer = offers.Single(x => x.Weapon == WeaponKind.DoubleCannon);
+                Assert.AreEqual(3, offer.Choices.Select(x => x.Name).Distinct().Count());
+                Assert.IsTrue(state.TryChoose(offer.Weapon, wave, digits % 3));
+                digits /= 3;
+            }
+            var b = new BroadsideBuild(state, items);
+            Assert.AreEqual(path % 3 == 0, b.IronWall);
+            Assert.AreEqual(path % 3 == 1, b.CrossPattern);
+            Assert.AreEqual(path % 3 == 2, b.Brittle);
+            Assert.AreEqual(path / 3 % 3 == 0, b.Echo(3));
+            Assert.AreEqual(path / 3 % 3 == 1, b.LongWatch);
+            Assert.AreEqual(path / 3 % 3 == 2, b.ColdSnap && b.Freeze(3));
+            Assert.AreEqual(path / 9 == 0, b.Heavy(2));
+            Assert.AreEqual(path / 9 == 1, b.Spiral(2) && b.Cyclone);
+            Assert.AreEqual(path / 9 == 2, b.PolarTide);
+            Assert.False(new BroadsideBuild(state, items & ~Ammo.Crossfire).Cyclone);
+            Assert.False(b.Spiral(1) || b.Heavy(1) || b.Freeze(2) || b.Echo(2));
+            Assert.AreEqual(b.Sync ? .5f : .6f, b.Interval(.6f), .0001f);
+            int guns = b.Guns(2);
+            if (b.War) Assert.AreEqual(8, guns);
+            float arc = b.Angle(guns-1, guns, 2, false) - b.Angle(0, guns, 2, false);
+            Assert.AreEqual(b.Hurricane ? 180f - 180f/guns : 60f, arc, .001f);
+        }
     }
 
     [Test]

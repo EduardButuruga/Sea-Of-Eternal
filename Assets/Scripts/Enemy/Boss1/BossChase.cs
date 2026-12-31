@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class BossChase : MonoBehaviour
 {
@@ -49,7 +49,7 @@ public class BossChase : MonoBehaviour
 
         Vector2 directionToPlayer = (player.transform.position - transform.position).normalized;
         currentDirection = Vector2.Lerp(currentDirection, directionToPlayer, rotationSpeed * Time.deltaTime);
-        transform.position = Vector2.MoveTowards(transform.position, (Vector2)transform.position + currentDirection, speed * Time.deltaTime);
+        transform.position = Vector2.MoveTowards(transform.position, (Vector2)transform.position + currentDirection, speed * BroadsideStatus.Movement(this) * Time.deltaTime);
         UpdateAnimator(currentDirection);
         UpdateColliderDirection();
     }

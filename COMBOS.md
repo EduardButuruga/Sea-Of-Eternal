@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10 sunt active din etapa 23. Celelalte 47 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10 și D01–D10 sunt active. Celelalte 37 de rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
 
 ## Cum se citește catalogul
 
@@ -57,6 +57,8 @@ ID-urile 01–75 și 91–97 sunt disponibile în [catalogul comerciantului](ITE
 | H10 | Secret | **Fragmentation** | 92 Burning Oil + 93 Splitter | **Firestorm Shards** — Schijele incendiază apa timp de 2 s. |
 
 ## Double Cannon
+
+Valori inițiale pentru testare. Synchronized Fire adaugă 20% cadență. Evantaiul păstrează proiectilul central și adaugă două proiectile la ±12°, fiecare cu 55% daune. Long Watch marchează de la 8 unități și crește cu 20% daunele proiectilelor de tun care urmează. Încetinirea reduce viteza cu 45% timp de 2 s. Înghețul durează 1 s și nu se prelungește la lovituri repetate. Boșii sunt doar încetiniți 0,5 s.
 
 | ID | După valul | Evoluție și efect de bază | Iteme necesare | Combo și efect suplimentar |
 |---|---|---|---|---|

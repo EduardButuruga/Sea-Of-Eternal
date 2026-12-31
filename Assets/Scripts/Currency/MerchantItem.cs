@@ -6,7 +6,10 @@ public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon }
 public enum Ammo
 {
     None = 0, HeavyShot = 1, HotChamber = 2, Gunpowder = 4, BurningOil = 8,
-    Splitter = 16, MagneticCore = 32, BloodPowder = 64, LuckyBullet = 128, CursedAmmo = 256
+    Splitter = 16, MagneticCore = 32, BloodPowder = 64, LuckyBullet = 128, CursedAmmo = 256,
+    IronSalvo = 1 << 9, DeckDrill = 1 << 10, Rangefinder = 1 << 11, Shattershot = 1 << 12,
+    Crossfire = 1 << 13, TwinSights = 1 << 14, SplinterShells = 1 << 15, ChainLoader = 1 << 16,
+    PortsideBattery = 1 << 17, LeviathanSalvo = 1 << 18
 }
 
 public sealed class MerchantItem
@@ -159,21 +162,21 @@ public sealed class MerchantItem
         new(GearGroup.HandCannon, "Kraken's Eye", 130, ShipStat.HandCannonDamage, 40, ShipStat.HandCannonCriticalStrikeChance, 10),
 
         // Broadside
-        new(GearGroup.Broadside, "Iron Salvo", 35, ShipStat.DoubleCannonDamage, 18),
-        new(GearGroup.Broadside, "Deck Drill", 35, ShipStat.DoubleCannonAttackSpeed, 15),
+        new(GearGroup.Broadside, "Iron Salvo", 35, ShipStat.DoubleCannonDamage, 18, modifier: Ammo.IronSalvo),
+        new(GearGroup.Broadside, "Deck Drill", 35, ShipStat.DoubleCannonAttackSpeed, 15, modifier: Ammo.DeckDrill),
         new(GearGroup.Broadside, "Sea Dart", 24, ShipStat.DoubleCannonCannonballSpeed, 25),
-        new(GearGroup.Broadside, "Rangefinder", 40, ShipStat.DoubleCannonCriticalStrikeChance, 6),
-        new(GearGroup.Broadside, "Shattershot", 40, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.Broadside, "Rangefinder", 40, ShipStat.DoubleCannonCriticalStrikeChance, 6, modifier: Ammo.Rangefinder),
+        new(GearGroup.Broadside, "Shattershot", 40, ShipStat.DoubleCannonCriticalDamageMultiplier, 30, modifier: Ammo.Shattershot),
         new(GearGroup.Broadside, "Light Carriage", 47, ShipStat.DoubleCannonCannonballSpeed, 15, ShipStat.DoubleCannonAttackSpeed, 10),
-        new(GearGroup.Broadside, "Crossfire", 60, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonAttackSpeed, 10),
-        new(GearGroup.Broadside, "Twin Sights", 54, ShipStat.DoubleCannonCannonballSpeed, 20, ShipStat.DoubleCannonCriticalStrikeChance, 4),
-        new(GearGroup.Broadside, "Splinter Shells", 65, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
+        new(GearGroup.Broadside, "Crossfire", 60, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonAttackSpeed, 10, modifier: Ammo.Crossfire),
+        new(GearGroup.Broadside, "Twin Sights", 54, ShipStat.DoubleCannonCannonballSpeed, 20, ShipStat.DoubleCannonCriticalStrikeChance, 4, modifier: Ammo.TwinSights),
+        new(GearGroup.Broadside, "Splinter Shells", 65, ShipStat.DoubleCannonDamage, 15, ShipStat.DoubleCannonCriticalDamageMultiplier, 30, modifier: Ammo.SplinterShells),
         new(GearGroup.Broadside, "Marksman's Bell", 70, ShipStat.DoubleCannonCriticalStrikeChance, 7, ShipStat.DoubleCannonCriticalDamageMultiplier, 30),
-        new(GearGroup.Broadside, "Chain Loader", 75, ShipStat.DoubleCannonAttackSpeed, 25),
+        new(GearGroup.Broadside, "Chain Loader", 75, ShipStat.DoubleCannonAttackSpeed, 25, modifier: Ammo.ChainLoader),
         new(GearGroup.Broadside, "Fleet Guns", 85, ShipStat.DoubleCannonDamage, 30, ShipStat.DoubleCannonCannonballSpeed, 15),
-        new(GearGroup.Broadside, "Portside Battery", 125, ShipStat.DoubleCannonBulletsPerSide, 1),
+        new(GearGroup.Broadside, "Portside Battery", 125, ShipStat.DoubleCannonBulletsPerSide, 1, modifier: Ammo.PortsideBattery),
         new(GearGroup.Broadside, "Admiral's Order", 105, ShipStat.DoubleCannonAttackSpeed, 20, ShipStat.DoubleCannonCriticalStrikeChance, 8),
-        new(GearGroup.Broadside, "Leviathan Salvo", 165, ShipStat.DoubleCannonBulletsPerSide, 1, ShipStat.DoubleCannonDamage, 15),
+        new(GearGroup.Broadside, "Leviathan Salvo", 165, ShipStat.DoubleCannonBulletsPerSide, 1, ShipStat.DoubleCannonDamage, 15, modifier: Ammo.LeviathanSalvo),
 
         // Barrel
         new(GearGroup.Barrel, "Dry Powder", 32, ShipStat.BarrelDamage, 20),

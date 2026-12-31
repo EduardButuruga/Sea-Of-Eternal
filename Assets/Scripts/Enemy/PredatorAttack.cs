@@ -148,7 +148,7 @@ internal sealed class PredatorAttack
         body.SetRotation(angle);
         skin.flipY = Mathf.Cos(angle*Mathf.Deg2Rad) < 0;
         animal.BitePose = new Vector4(jaw,arch,twist,dive);
-        body.MovePosition(position+heading*(drive*dt));
+        body.MovePosition(position+heading*(drive*dt*BroadsideStatus.Movement(body)));
     }
 
     private bool Touches(Collider2D hull, Vector2 position, out Vector2 contact)

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class AIChase : MonoBehaviour
 {
@@ -92,7 +92,7 @@ public class AIChase : MonoBehaviour
         smoothedDirection = Vector2.Lerp(smoothedDirection, currentDirection, smoothingSpeed);
 
         // Move the boat towards the new direction
-        transform.position = Vector2.MoveTowards(transform.position, (Vector2)transform.position + smoothedDirection, speed * Time.deltaTime);
+        transform.position = Vector2.MoveTowards(transform.position, (Vector2)transform.position + smoothedDirection, speed * BroadsideStatus.Movement(this) * Time.deltaTime);
 
         UpdateAnimator(smoothedDirection);
         UpdateColliderDirection();

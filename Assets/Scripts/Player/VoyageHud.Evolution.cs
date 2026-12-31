@@ -26,7 +26,7 @@ public sealed partial class VoyageHud
         var path = ShopLabel(panel, "Build", 0, 164, 1200, 46, 31, Cream);
         var confirm = WoodButton(panel, "Confirm evolution", 0, -302, 470, 86);
         confirm.transform.SetAsLastSibling();
-        var confirmText = ShopLabel(confirm.transform, "Confirm", 0, 0, 412, 60, 38, Brass);
+        var confirmText = ShopLabel(confirm.transform, "Confirm", 0, 0, 444, 60, 32, Brass);
         ShopLabel(panel, "Choose one ability   /   Lasts for this voyage", 0, -390, 1070, 46, 27, Cream);
 
         var tabs = new Image[offers.Length];
@@ -75,6 +75,7 @@ public sealed partial class VoyageHud
                 var option = offer.Choices[i];
                 titles[i].text = option.Name;
                 descriptions[i].text = option.Description;
+                symbols[i].color = offer.Weapon == WeaponKind.DoubleCannon ? new Color(.56f, .9f, 1) : Color.white;
                 symbols[i].uvRect = new Rect(option.Icon / 9f, 0, 1f / 9, 1);
             }
             SelectOption(-1);
@@ -86,7 +87,7 @@ public sealed partial class VoyageHud
             var tab = tabs[i] = WoodButton(panel, "Primary " + offers[i].WeaponName,
                 (i - (tabs.Length - 1) * .5f) * 289, 225, 280, 72);
             tab.transform.SetAsLastSibling();
-            ShopLabel(tab.transform, offers[i].WeaponName, 0, 0, 235, 47, 36, Brass);
+            ShopLabel(tab.transform, offers[i].WeaponName, 0, 0, 250, 47, 31, Brass);
             if (tabs.Length > 1) Bind(tab, () => SelectWeapon(index));
         }
         for (int i = 0; i < slots.Length; i++)
@@ -98,9 +99,9 @@ public sealed partial class VoyageHud
             Bind(slot, () => SelectOption(index));
             symbols[i] = Block(slot.transform, "Emblem", 0, 80, 132, 132, Color.white);
             symbols[i].texture = atlas;
-            titles[i] = ShopLabel(slot.transform, "Ability", 0, -15, 320, 54, 42, Ink);
+            titles[i] = ShopLabel(slot.transform, "Ability", 0, -15, 347, 54, 37, Ink);
             Block(slot.transform, "Rule", 0, -48, 246, 4, Rust);
-            descriptions[i] = ShopLabel(slot.transform, "Effect", 0, -95, 303, 83, 30, Ink);
+            descriptions[i] = ShopLabel(slot.transform, "Effect", 0, -95, 330, 88, 27, Ink);
         }
         SelectWeapon(0);
         VoyageSounds.Current?.CardLift();

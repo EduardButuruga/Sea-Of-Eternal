@@ -167,6 +167,16 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
+    public void Frost(Vector2 point, float radius, bool marked = false)
+    {
+        Color ice = marked ? new Color(1,.75f,.15f) : new Color(.22f,.9f,1);
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 ray = Quaternion.Euler(0,0,i*36) * Vector2.right;
+            Particle(sparks, point + ray * radius * .55f, ray * radius * 2, .22f * radius + .08f, .32f, ice);
+        }
+    }
+
     public void Embers(Vector2 point, float radius, Color tint)
     {
         Particle(sparks, point, Vector2.zero, radius * 1.8f, .22f, tint);
