@@ -43,11 +43,11 @@ public sealed partial class VoyageHud
         var cards = new Image[10];
         var titles = new Text[10];
         var subtitles = new Text[10];
-        var launch = WoodButton(root, "Start wave 5", 0, -361, 480, 86);
+        var launch = WoodButton(root, "Start wave 5", 0, -332, 480, 78);
         var action = ShopLabel(launch.transform, "", 0, 0, 440, 60, 36, Brass);
         Bind(launch, StartComboTest);
-        ShopLabel(root, "One evolution per tier   /   Required items included   /   No port rewards",
-            0, -433, 1300, 44, 26, Cream);
+        var effect = ShopLabel(root, "", 0, -415, 1300, 78, 30, Cream);
+        effect.name = "Combo effect";
 
         void Refresh()
         {
@@ -73,7 +73,11 @@ public sealed partial class VoyageHud
             ShopLabel(tab.transform, weapons[i], 0, 0, 240, 55, 29, Cream);
             Bind(tab, () =>
             {
-                if ((int)combo.Weapon != index) combo = new ComboTestSelection((WeaponKind)index);
+                if ((int)combo.Weapon != index)
+                {
+                    combo = new ComboTestSelection((WeaponKind)index);
+                    effect.text = "";
+                }
                 Refresh();
             });
         }
@@ -85,7 +89,13 @@ public sealed partial class VoyageHud
             var card = cards[i] = WoodButton(root, "Recipe " + i, x, i == 9 ? -229 : 127 - i % 3 * 117, 424, 110);
             titles[i] = ShopLabel(card.transform, "", 0, 17, 382, 47, 33, Cream);
             subtitles[i] = ShopLabel(card.transform, "", 0, -22, 380, 36, 24, Cream);
-            Bind(card, () => { combo.Toggle(index); Refresh(); });
+            Bind(card, () =>
+            {
+                combo.Toggle(index);
+                var recipe = combo.Get(index);
+                effect.text = $"<color=#FFCE79>{recipe.Name}</color>\n{recipe.Description}";
+                Refresh();
+            });
         }
         Refresh();
     }

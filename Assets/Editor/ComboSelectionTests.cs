@@ -21,6 +21,7 @@ public class ComboSelectionTests
                 var market = new VoyageMarket(state);
                 picks.Apply(state, market, stats);
                 var recipe = picks.Get(index);
+                Assert.IsNotEmpty(recipe.Description, recipe.Id);
                 Assert.AreEqual(recipe.Items, market.Ammunition, recipe.Id);
                 Assert.AreEqual(index == 9 ? 2 : 1, market.OwnedCount);
                 Assert.AreEqual(picks.Weapon, state.Primary);
@@ -30,6 +31,40 @@ public class ComboSelectionTests
                 picks.Toggle(index);
                 Assert.AreEqual(Ammo.None, picks.Items);
             }
+        }
+        finally { Object.DestroyImmediate(ship); }
+    }
+
+    [Test]
+    public void TestHealthSurvivesEquipmentChangesAndResetsInPort()
+    {
+        var ship = new GameObject("Test ship");
+        try
+        {
+            var stats = ship.AddComponent<PlayerStats>();
+            stats.permanentStats = ship.AddComponent<PlayerStatsPort>();
+            stats.maxHealth = 120;
+            stats.currentHealth = 90;
+            stats.lifeRegen = 3.5f;
+            stats.BeginVoyage();
+            var picks = new ComboTestSelection(WeaponKind.HandCannon);
+            picks.Toggle(6);
+            var state = new WeaponEvolution();
+            var market = new VoyageMarket(state);
+            picks.Apply(state, market, stats);
+            Assert.AreEqual(2000, stats.currentHealth);
+            // Refunds are limited to the amount already spent during the voyage.
+            var gold = new VoyageGold();
+            int price = market.Owned(0).Price;
+            Assert.True(gold.TryCredit(price));
+            Assert.True(gold.TrySpend(price));
+            Assert.True(market.TrySell(0, stats, gold));
+            Assert.AreEqual(2000, stats.maxHealth);
+            Assert.AreEqual(50f, stats.lifeRegen);
+            stats.CopyStatsFromPermanent();
+            Assert.AreEqual(120, stats.maxHealth);
+            Assert.AreEqual(90, stats.currentHealth);
+            Assert.AreEqual(3.5f, stats.lifeRegen);
         }
         finally { Object.DestroyImmediate(ship); }
     }

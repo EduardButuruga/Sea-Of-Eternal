@@ -4,7 +4,7 @@
 
 ## Test rapid la valul 5
 
-În port, în Unity Editor sau într-un Development Build, apasă **F2**. Alege arma, bifează rețetele compatibile și apasă **Start wave 5**. F2 închide meniul fără să pornească testul.
+În port, în Unity Editor sau într-un Development Build, apasă **F2**. Alege arma și bifează rețetele compatibile. Jos apare efectul ultimei rețete apăsate. Cu **Start wave 5** începi testul cu 2.000 HP și regenerare de 50 HP pe secundă. Valorile din port rămân intacte. F2 închide meniul fără să pornească testul.
 
 Poți lăsa niveluri nealese. O evoluție diferită pe același nivel o înlocuiește pe cea anterioară. Semnul **+** indică toate rețetele active, inclusiv cele activate implicit de o rețetă secretă. Testul acordă itemele necesare o singură dată, permite folosirea temporară a armei și separă recompensele Souls de soldul din port. Lista din [meniul de test](Assets/Scripts/Weapons/ComboTestSelection.cs) include doar rețetele implementate.
 
