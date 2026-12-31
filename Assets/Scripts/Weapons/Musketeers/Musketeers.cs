@@ -132,6 +132,8 @@ public sealed class Musketeers : MonoBehaviour
             target = FindTarget();
             scanAt = Time.time + .12f;
             bool order = build.Order && priority != null && target != null && target != priority && Time.time >= orderAt;
+            if (build.Royal && target != priority && Live(target))
+                LegendaryEffects.Strike(WeaponKind.Musketeers, Pos(target));
             priority = build.Royal ? target : null;
             if (order)
             {
@@ -156,6 +158,7 @@ public sealed class Musketeers : MonoBehaviour
         int size = CrewSize;
         if (next == 0) firstRank.Clear();
         int count = build.Legion ? 5 : build.Volley ? size : 1;
+        if (build.Legion && next == 0) LegendaryEffects.Strike(WeaponKind.Musketeers, Position);
         FireRank(next, count, build.Legion && next > 0);
         fireAt = Time.time + (build.Legion ? 2f : 1f) / stats.musketRate;
         next += count;
@@ -280,6 +283,7 @@ public sealed class Musketeers : MonoBehaviour
                 phantom.sortingOrder = hull.sortingOrder + 1;
                 phantom.transform.localScale = hull.transform.lossyScale * .82f;
             }
+            LegendaryEffects.Strike(WeaponKind.Musketeers, Position + new Vector2(2.5f, 2.2f));
             phantom.enabled = true;
             departure = Time.time + 4;
             arrival = Time.time + 10;

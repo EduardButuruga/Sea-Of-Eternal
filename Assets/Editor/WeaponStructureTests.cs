@@ -4,6 +4,22 @@ using UnityEngine;
 public class WeaponStructureTests
 {
     [Test]
+    public void EachLegendaryHasADistinctPlayableSound()
+    {
+        var clips = new System.Collections.Generic.HashSet<UnityEngine.AudioClip>();
+        foreach (WeaponKind weapon in System.Enum.GetValues(typeof(WeaponKind)))
+        for (int choice = 0; choice < 3; choice++)
+        {
+            string cue = LegendaryEffects.Cue(weapon, choice);
+            var clip = UnityEngine.Resources.Load<UnityEngine.AudioClip>("Voyage/" + cue);
+            Assert.IsNotNull(clip, cue);
+            Assert.Greater(clip.length, .3f);
+            Assert.True(clips.Add(clip), cue);
+        }
+        Assert.AreEqual(15, clips.Count);
+    }
+
+    [Test]
     public void WeaponValuesFollowBonusesAndReturnToPort()
     {
         var ship = new GameObject("Test ship");

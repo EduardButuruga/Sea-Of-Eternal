@@ -35,7 +35,8 @@ public sealed class VoyageSounds : MonoBehaviour
     Cue hull, splash, damage, coin, menu, purchase, levelUp;
     Cue cardHover, cardLift, chestOpen, cardBurn;
     Cue thunder, thunderRoll;
-    AudioSource cardSound;
+    AudioSource cardSound, legendarySource;
+    AudioClip legendaryClip;
     Transform listener;
 
     public void Initialize(Transform player, AudioManager settings)
@@ -57,6 +58,9 @@ public sealed class VoyageSounds : MonoBehaviour
         cardSound = gameObject.AddComponent<AudioSource>();
         cardSound.playOnAwake = false;
         if (settings) settings.sfxSources.Add(cardSound);
+        legendarySource = gameObject.AddComponent<AudioSource>();
+        legendarySource.playOnAwake = false;
+        if (settings) settings.sfxSources.Add(legendarySource);
         Current = this;
     }
 
@@ -76,6 +80,18 @@ public sealed class VoyageSounds : MonoBehaviour
     public void CardLift() => cardLift.Play();
     public void ChestOpen() => chestOpen.Play();
     public void CardBurn() => cardBurn.Play();
+    public void Legendary(string cue, bool reveal)
+    {
+        if (!legendaryClip || legendaryClip.name != cue)
+            legendaryClip = Resources.Load<AudioClip>("Voyage/" + cue);
+        if (!legendaryClip) return;
+        legendarySource.pitch = reveal ? .88f : 1;
+        legendarySource.PlayOneShot(legendaryClip, reveal ? .52f : .32f);
+        if (reveal) levelUp.Play();
+    }
+
+    public void StopLegendary() => legendarySource.Stop();
+
     public void Thunder()
     {
         thunder.Play();

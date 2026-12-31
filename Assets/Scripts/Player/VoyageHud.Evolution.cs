@@ -45,7 +45,10 @@ public sealed partial class VoyageHud
                 rewards.weaponUnlocks, rewards.checkboxCtrl);
             if (System.Array.Exists(available, item => item.Weapon == offer.Weapon) &&
                 voyage.Evolution.TryChoose(offer.Weapon, waveNumber, selected))
-                VoyageSounds.Current?.Purchase();
+            {
+                if (waveNumber == 25) LegendaryEffects.TransformWeapon(offer.Weapon);
+                else VoyageSounds.Current?.Purchase();
+            }
             CloseEvolution();
         });
         var confirmButton = confirm.GetComponent<Button>();

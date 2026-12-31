@@ -165,6 +165,7 @@ public sealed class HarpoonAttack : MonoBehaviour
         CannonballEffects.Current?.Fuse(p, build.Thunder ? Electric : Gold);
         if (build.Execute && t is maxHealth enemy && enemy.CanExecute)
         {
+            LegendaryEffects.Strike(WeaponKind.Harpoon, p);
             enemy.TakeFlatDamage(enemy.currentHealth);
             if (build.LifeLine && !t.Alive) owner.Heal();
         }
@@ -184,6 +185,7 @@ public sealed class HarpoonAttack : MonoBehaviour
             source = Pos(next);
             next.TakeFlatDamage(damage * .7f);
         }
+        if (build.Storm || build.Grasp) LegendaryEffects.Strike(WeaponKind.Harpoon, p);
         if (build.Storm) StartCoroutine(Storm(p, t));
         if (build.Grasp) StartCoroutine(Grasp(p));
     }

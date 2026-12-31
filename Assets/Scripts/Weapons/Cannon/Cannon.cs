@@ -52,6 +52,7 @@ public class Cannon : MonoBehaviour
             float angle = Mathf.Atan2(boatAnimator.GetFloat("Vertical"), boatAnimator.GetFloat("Horizontal")) * Mathf.Rad2Deg + 90;
             float left = angle, right = angle + 180;
             if (build.Tracking) Track(ref left, ref right, build.Hurricane, stats.Speed);
+            LegendaryEffects.Strike(WeaponKind.DoubleCannon, playerStats.transform.position);
             Fire(volley, left, right, 1, false);
             if (build.Echo(number)) StartCoroutine(Repeat(volley, left, right, interval, false));
             if (build.Spiral(number)) StartCoroutine(Repeat(volley, left, right, interval, true));

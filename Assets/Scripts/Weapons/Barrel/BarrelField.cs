@@ -95,6 +95,7 @@ public sealed class BarrelField : MonoBehaviour
         var build = Build;
         Blast(barrel, radius, stats.Damage, !barrel.Small);
         if (barrel.Small) return;
+        LegendaryEffects.Strike(WeaponKind.Barrels, p);
 
         if (build.Napalm || build.Plague)
             Pool(p, radius, stats.Damage, build.Plague, build.OilSlick, build.Sticky);

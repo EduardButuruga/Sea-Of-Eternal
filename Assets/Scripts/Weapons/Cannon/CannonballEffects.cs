@@ -167,6 +167,18 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
+    public void LegendSparks(Vector2 point, Color tint, bool reveal)
+    {
+        int count = reveal ? 64 : 24;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 ray = (Vector2)random.NextFloat2Direction();
+            Particle(sparks, point + ray * .48f, ray * random.NextFloat(2, 8),
+                random.NextFloat(.14f, .43f), random.NextFloat(.35f, reveal ? 1.15f : .64f),
+                i % 4 == 0 ? Color.white : tint);
+        }
+    }
+
     public void BarrelRing(Vector2 point, float radius, Color tint)
     {
         Particle(shock, point, Vector2.zero, 2.3f * radius, .18f, tint);

@@ -114,6 +114,8 @@ public sealed class CannonAttack
         if (Build.Incendiary) Ignite(p, 1.8f, 3, .15f, true);
         if (Build.Fragmentation && first) Scatter(p, Build.Shards, victim, true);
         if (Build.Implosion) Manager.StartCoroutine(Gravity(p));
+        if (Build.Volcanic || (Build.Apocalypse && killed))
+            LegendaryEffects.Strike(WeaponKind.HandCannon, p);
         if (Build.Volcanic) Ignite(p, 2.4f, 4, .22f, false, Build.Eruption);
         if (Build.Apocalypse && killed)
         {
@@ -174,6 +176,7 @@ public sealed class CannonAttack
             yield return null;
         }
         if (!Active) yield break;
+        LegendaryEffects.Strike(WeaponKind.HandCannon, p);
         Blast(p, 4, stats.Damage * 3, null, false);
         if (!Build.Aftershock) yield break;
         yield return new WaitForSeconds(.45f);

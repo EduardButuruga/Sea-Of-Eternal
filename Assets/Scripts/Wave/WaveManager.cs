@@ -78,6 +78,10 @@ public class WaveManager : MonoBehaviour
     }
 
     public bool CombatActive { get; private set; }
+    private LegendaryEffects legend;
+    internal LegendaryEffects Legend => legend ? legend :
+        legend = new GameObject("Legendary effects").AddComponent<LegendaryEffects>();
+
     public Musketeers Crew { get; private set; }
     public BarrelField Barrels { get; private set; }
     public VoyageTotals Run { get; private set; }
@@ -382,6 +386,13 @@ public class WaveManager : MonoBehaviour
         CombatActive = false;
         if (PlayerHealth.Instance) PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelAll();
         Preparation.Reset();
+        if (legend)
+        {
+            legend.gameObject.SetActive(false);
+            Destroy(legend.gameObject);
+            legend = null;
+            VoyageSounds.Current?.StopLegendary();
+        }
         if (Crew)
         {
             Crew.gameObject.SetActive(false);

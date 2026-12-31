@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 29/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează transformările Legendary în etapa 30. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 30/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează valurile configurabile în etapa 31. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -98,7 +98,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 - [x] **27. Musketeers.** A cincea armă se deblochează în port pentru 45 Souls. Focurile pornesc automat din puncte diferite ale punții, fără personaje vizibile. După fiecare serie urmează reîncărcarea. Salvările păstrează proprietatea și echiparea. Patru cărți și [15 obiecte](ITEME.txt) modifică statisticile în expediție.
 - [x] **28. Evoluțiile Musketeers.** Selectorul oferă toate cele cinci arme echipate. Muschetarii au nouă evoluții și [zece combinații](COMBOS.md) disponibile și în F2. Maximum trei trăgători spectrali și o navă fantomă pot fi activi simultan. Focurile spectrale nu invocă aliați.
 - [x] **29. Relicve și echipamente.** După valurile 10 și 20 alegi câte o [relicvă](Assets/Scripts/Wave/VoyageRelics.cs) din trei opțiuni distincte. În Gear poți echipa câte un obiect pentru bordaj, pânze, ancoră și muniție. Schimbarea înlocuiește doar [bonusul de echipare](ITEME.txt).
-- [ ] **30. Transformări Legendary.** După valul 25, evidențiază transformarea armei principale la confirmarea alegerii. Pentru fiecare dintre cele 15 opțiuni Legendary, creează efecte vizuale și sonore distincte care pun în valoare mecanica atacului în valurile 26–30. Verifică lizibilitatea în luptele aglomerate și revenirea la aspectul de bază în port.
+- [x] **30. Transformări Legendary.** Cele 15 opțiuni au [efecte vizuale](Assets/Scripts/Weapons/LegendaryEffects.cs) și sunete distincte. La confirmarea de după valul 25, simbolul apare în jurul navei. În valurile 26–30, efectul însoțește atacul armei principale. La întoarcerea în port se încheie transformarea.
 
 ## Faza 7 — Contracte și provocări pentru noile arme
 
