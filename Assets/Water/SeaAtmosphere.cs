@@ -110,6 +110,12 @@ public sealed class SeaAtmosphere : MonoBehaviour
     {
         // The beach is static. Its mip levels give progressively wider bands of surf.
         Bounds bounds = sea.bounds;
+        // Include dry land so clamped samples cannot repeat the surf inland.
+        beaches = coast.GetComponentsInChildren<SpriteRenderer>();
+        foreach (var beach in beaches)
+            if (beach.enabled && beach.sprite)
+                bounds.Encapsulate(beach.bounds);
+
         Vector4 map = new Vector4(bounds.min.x, bounds.min.y, 1 / bounds.size.x, 1 / bounds.size.y);
         coastMask = new RenderTexture(2048, 1024, 0, RenderTextureFormat.R8)
         {
@@ -123,7 +129,7 @@ public sealed class SeaAtmosphere : MonoBehaviour
         {
             commands.SetRenderTarget(coastMask);
             commands.ClearRenderTarget(false, true, Color.clear);
-            foreach (var beach in coast.GetComponentsInChildren<SpriteRenderer>())
+            foreach (var beach in beaches)
                 if (beach.enabled && beach.sprite)
                     commands.DrawRenderer(beach, mask);
             commands.GenerateMips(coastMask);
@@ -140,7 +146,6 @@ public sealed class SeaAtmosphere : MonoBehaviour
         Shader.SetGlobalTexture("_ShoreGarden", shoreGarden);
         Shader.SetGlobalFloat("_GardenActive", shoreGarden ? 1f : 0f);
         sand.SetTexture("_Coast", coastMask);
-        beaches = coast.GetComponentsInChildren<SpriteRenderer>();
         beachMaterials = new Material[beaches.Length];
         for (int i = 0; i < beaches.Length; i++)
         {
