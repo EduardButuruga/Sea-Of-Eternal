@@ -145,7 +145,7 @@ public sealed class BarrelField : MonoBehaviour
         if (!final) yield break;
         yield return new WaitForSeconds(.24f);
         CannonballEffects.Current?.Burst(p, radius, false);
-        foreach (var target in Nearby(p, radius)) target.TakeFlatDamage(damage * .5f);
+        foreach (var target in Nearby(p, radius)) target.StrikeFrom(WeaponKind.Barrels, damage * .5f);
     }
 
     private void Blast(ExplosiveBarrel barrel, float radius, float damage, bool primary)
@@ -164,7 +164,7 @@ public sealed class BarrelField : MonoBehaviour
             if (damage > 0 && actor.TryGetComponent(out Collider2D collider))
                 EnemyImpact.Apply(actor, collider, p, Position(target) - p, true);
             if (infection != null) Infect(target, infection, 0);
-            target.TakeFlatDamage(damage);
+            target.StrikeFrom(WeaponKind.Barrels, damage);
             if (!Live(target)) continue;
             if (Run.Cannon.Build.Has(Ammo.BloodPowder)) Run.Cannon.Bleed(target, damage * .12f);
             if (primary && build.Corrosion)
@@ -189,7 +189,7 @@ public sealed class BarrelField : MonoBehaviour
                 CannonballEffects.Current?.BarrelRing(p, r, Amber);
                 foreach (var target in Nearby(p, r + .35f))
                     if (Mathf.Abs(Vector2.Distance(Position(target), p) - r) <= radius/12+.65f && hit.Add(target))
-                        target.TakeFlatDamage(damage * (pass == 0 ? .5f : .15f));
+                        target.StrikeFrom(WeaponKind.Barrels, damage * (pass == 0 ? .5f : .15f));
                 yield return new WaitForSeconds(.06f);
             }
         }
@@ -216,7 +216,7 @@ public sealed class BarrelField : MonoBehaviour
             {
                 inside.Add(target);
                 if (slow) Status(target).slowed = Time.time + .6f;
-                target.TakeFlatDamage(damage * (wake ? .055f : .12f));
+                target.StrikeFrom(WeaponKind.Barrels, damage * (wake ? .055f : .12f));
             }
             if (sticky || oil)
             {
@@ -253,7 +253,7 @@ public sealed class BarrelField : MonoBehaviour
                 Pool(p, 1, damage, false, false, false, true, slow);
                 last = p;
             }
-            if (ignite) target.TakeFlatDamage(damage * .07f * Build.Heat);
+            if (ignite) target.StrikeFrom(WeaponKind.Barrels, damage * .07f * Build.Heat);
             yield return new WaitForSeconds(.4f);
         }
         if (ignite) status.burning = false;
@@ -314,7 +314,7 @@ public sealed class BarrelField : MonoBehaviour
             yield return new WaitForSeconds(.5f);
             if (!Live(target)) break;
             CannonballEffects.Current?.PoisonPool(Position(target), .65f);
-            target.TakeFlatDamage(damage * .1f);
+            target.StrikeFrom(WeaponKind.Barrels, damage * .1f);
         }
         if (status != null) status.infection = null;
     }

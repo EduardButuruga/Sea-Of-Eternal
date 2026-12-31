@@ -64,7 +64,7 @@ public sealed class BroadsideStatus : MonoBehaviour
                 status.slowUntil = Time.time + (other is maxHealth ? 2 : .5f);
             }
             if (status) status.fragmentHit = true;
-            other.TakeFlatDamage(ocean.Stats.Damage * .65f);
+            other.StrikeFrom(WeaponKind.DoubleCannon, ocean.Stats.Damage * .65f);
             if (status) status.fragmentHit = false;
         }
     }

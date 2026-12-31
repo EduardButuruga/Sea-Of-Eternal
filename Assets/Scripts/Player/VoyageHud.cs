@@ -265,6 +265,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseLog();
         CloseComboMenu();
         CloseEvolution();
         CloseShop();
@@ -406,6 +407,7 @@ public sealed partial class VoyageHud : MonoBehaviour
             shownSouls = CoinManager.instance.Souls.Balance;
             soulBalance.text = $"Souls {shownSouls}";
         }
+        UpdateLog();
         UpdatePreparation();
         UpdateChestHint();
         UpdateSupplyTimers(WaveManager.Instance?.Run?.Supplies);
@@ -444,6 +446,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (secretLine) Destroy(secretLine.gameObject);
         if (player) player.LevelGained -= ShowBonuses;
         if (notice) Destroy(notice.gameObject);
         if (preparation) Destroy(preparation.gameObject);

@@ -187,7 +187,7 @@ public sealed class MerchantItem
         // Ship
         new(GearGroup.Ship, "Steel Heart", 45, ShipStat.MaxHealth, 20),
         new(GearGroup.Ship, "Silver Cannons", 60, ShipStat.DmgMultiplier, 20),
-        new(GearGroup.Ship, "Glass Ship", 155, ShipStat.DmgMultiplier, 500, ShipStat.DamageTaken, 500),
+        new(GearGroup.Ship, "Glass Ship", 225, ShipStat.DmgMultiplier, 500, ShipStat.DamageTaken, 500),
         new(GearGroup.Ship, "Iron Keel", 50, ShipStat.Armor, 2),
         new(GearGroup.Ship, "Windcatcher", 35, ShipStat.MoveSpeed, 15),
         new(GearGroup.Ship, "Lucky Compass", 40, ShipStat.Luck, 5),

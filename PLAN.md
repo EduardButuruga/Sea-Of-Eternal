@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 35/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează HUD-ul și magazinul în etapa 36. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 40/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Cele 40 de etape sunt implementate. Vezi [măsurătorile și limitele simulării](ARCHITECTURE.md#jurnalul-expediției). [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -110,11 +110,11 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 8 — Informații, echilibrare și validare
 
-- [ ] **36. HUD și magazin.** Afișează arma principală, treapta, următoarea alegere, relicvele, soldurile și contractul. Marchează în ofertă ce combinație directă s-ar activa sau pierde. Semnalează discret descoperirea unei rețete ascunse.
-- [ ] **37. Inventarul expediției.** Afișează armele, evoluțiile, echipamentele, cărțile, relicvele, pergamentele și statisticile efective. Arată sursele combinațiilor active și rețetele ascunse deja descoperite. Verifică actualizarea după vânzare și reechipare.
-- [ ] **38. Echilibrarea celor 30 de valuri.** Compară cele 135 de trasee de evoluție înainte de iteme, apoi expediții cu și fără magazin, cufere și contracte. Măsoară timpul de eliminare a boșilor, supraviețuirea, aurul și șansa de a găsi componentele. Ajustează prețuri, rotații și limite fără să condiționezi Legendary de noroc.
-- [ ] **39. Raport final.** La victorie sau scufundare, arată arma principală, alegerile făcute, relicvele, combinațiile activate, daunele pe surse, contractele, aurul și Souls. Verifică și o expediție încheiată înainte de primul boss.
-- [ ] **40. Validarea completă.** Verifică automat fiecare rețetă din catalog, inclusiv componente lipsă, ordine inversă, vânzare și răscumpărare. Rulează expediții consecutive cu fiecare armă, salvări vechi și noi, hoarde și bossul final. Confirmă o singură Legendary, zero selecții suplimentare la level up și resetarea tuturor efectelor temporare.
+- [x] **36. HUD și magazin.** Panoul din dreapta arată progresul, soldul Souls și relicvele. Ofertele indică activarea sau pierderea unei combinații directe. Descoperirea secretă apare temporar pe ecran.
+- [x] **37. Inventarul expediției.** [Jurnalul](Assets/Scripts/Player/VoyageHud.Log.cs) se deschide cu Tab sau prin panoul navei. Cele șapte file includ echipamentul, cărțile, contractele, statisticile și combinațiile descoperite, inclusiv cele dezactivate prin vânzare.
+- [x] **38. Echilibrarea celor 30 de valuri.** Simularea compară 135 de trasee în opt scenarii. Magazinul favorizează componentele lipsă înainte de valurile 12 și 28. Am ajustat prețul Glass Ship și costul reîmprospătărilor repetate.
+- [x] **39. Raport final.** La victorie și la scufundare, Ship log păstrează [istoricul expediției](Assets/Scripts/Wave/VoyageLog.cs) și daunele efective pe arme. Verificat inclusiv înaintea primului boss.
+- [x] **40. Validare.** [Testele de rețete și evoluții](Assets/Editor/VoyageLogTests.cs) acoperă cele 50 de rețete și o singură Legendary pe fiecare traseu. Probele Play Mode au acoperit salvări vechi și noi, niveluri fără selecții, hoarde, revenirea în port și bossul final cu fiecare armă în expediții consecutive scurtate.
 
 ## Criterii de lucru
 

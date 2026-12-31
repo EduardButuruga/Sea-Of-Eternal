@@ -35,7 +35,7 @@ public sealed class CannonCombat
             yield return new WaitForSeconds(1);
             if (WaveManager.Instance.Run != voyage || !(target as Component) || !target.Alive) break;
             CannonballEffects.Current?.Embers(((Component)target).transform.position, .5f, Color.red);
-            target.TakeFlatDamage(damage);
+            target.StrikeFrom(WeaponKind.HandCannon, damage);
         }
         bleeding.Remove(target);
     }
@@ -140,7 +140,7 @@ public sealed class CannonAttack
         foreach (var target in Nearby(p, radius))
         {
             if (target == except) continue;
-            target.TakeFlatDamage(damage);
+            target.StrikeFrom(WeaponKind.HandCannon, damage);
             if (!target.Alive) continue;
             if (Build.Has(Ammo.BloodPowder)) combat.Bleed(target, stats.Damage * .12f);
             if (push && Vector2.Distance(Position(target), p) >= radius * .6f)
@@ -211,7 +211,7 @@ public sealed class CannonAttack
                     var other = Nearest(Position(target), 4, target);
                     if (other != null && AllowSecondary(other)) Ignite(Position(other), 1, 2, .1f);
                 }
-                if (target.Alive) target.TakeFlatDamage(damage);
+                if (target.Alive) target.StrikeFrom(WeaponKind.HandCannon, damage);
             }
             yield return new WaitForSeconds(.5f);
         }

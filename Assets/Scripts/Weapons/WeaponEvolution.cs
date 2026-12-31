@@ -8,12 +8,18 @@ public sealed class WeaponEvolution
     public int? Specialization { get; private set; }
     public int? Legendary { get; private set; }
 
+    internal event System.Action Changed;
+
+    public bool Matches(int slot) => slot >= 0 && slot < 9 &&
+        (slot < 3 ? Branch : slot < 6 ? Specialization : Legendary) == slot % 3;
+
     internal void ConfigureTest(WeaponKind weapon, int? branch, int? specialization, int? legendary)
     {
         Primary = weapon;
         Branch = branch;
         Specialization = specialization;
         Legendary = legendary;
+        Changed?.Invoke();
     }
 
     public bool CanChoose(WeaponKind weapon, int wave)
@@ -37,15 +43,17 @@ public sealed class WeaponEvolution
             case 5:
                 Primary = weapon;
                 Branch = option;
-                return true;
+                break;
             case 15:
                 Specialization = option;
-                return true;
+                break;
             case 25:
                 Legendary = option;
-                return true;
+                break;
             default:
                 return false;
         }
+        Changed?.Invoke();
+        return true;
     }
 }

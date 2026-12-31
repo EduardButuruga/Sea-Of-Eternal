@@ -137,7 +137,7 @@ public class Bullet : MonoBehaviour
         var actor = (Component)target;
         if (actor.TryGetComponent(out BroadsideStatus status) && status.Marked) amount *= 1.2f;
         volley?.Hit(target, origin, needle);
-        target.TakeDamage(amount, rail || isCriticalHit);
+        target.StrikeFrom(volley != null ? WeaponKind.DoubleCannon : WeaponKind.HandCannon, amount, rail || isCriticalHit);
         if (primary)
             attack?.Impact(point, target, pierceCount == 1, !target.Alive, amount);
         else if (kind == ShotKind.Shard)

@@ -406,6 +406,12 @@ public sealed partial class VoyageHud
                 ? (scroll == market.Contract ? "Accepted" : $"+{scroll.Reward} Souls")
                 : selling ? (market.EquippedIndex(item.Slot) == pageStart + i ? "Equipped  •  " : "") + item.Slot : market.Sold(i) ? "Sold"
                 : market.Reserved == i ? $"Held   •   {item.Price} Gold" : $"{item.Price} Gold";
+            if (!hunting && (selling || !market.Sold(i)))
+            {
+                var after = selling ? market.Without(pageStart + i) : market.Ammunition | item.Modifier;
+                var combo = WaveManager.Instance.Run.Log.Preview(after);
+                if (combo.Length > 0) prices[i].text = combo + (selling ? "" : $"   •   {item.Price} Gold");
+            }
             var icon = symbols[i];
             if (!hunting && item.Group == GearGroup.Musketeers)
             {

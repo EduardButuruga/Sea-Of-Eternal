@@ -25,6 +25,15 @@ public sealed class VoyageMarket
         return true;
     }
 
+    internal event System.Action Changed;
+    public Ammo Without(int index)
+    {
+        Ammo flags = Ammo.None;
+        for (int i = 0; i < cargo.Count; i++)
+            if (i != index) flags |= Owned(i).Modifier;
+        return flags;
+    }
+
     public int OwnedCount => cargo.Count;
     public Ammo Ammunition { get; private set; }
     private readonly WeaponEvolution evolution;
@@ -80,7 +89,7 @@ public sealed class VoyageMarket
     public bool TryReroll(PlayerStats stats, WeaponUnlocks weapons, VoyageGold gold)
     {
         if (Wave == 0 || !stats.InVoyage || !gold.TrySpend(RerollCost)) return false;
-        RerollCost += 5;
+        RerollCost += RerollCost < 20 ? 5 : 15;
         Restock(stats, weapons);
         return true;
     }
@@ -116,6 +125,17 @@ public sealed class VoyageMarket
         {
             if (slot == Reserved) continue;
             var pool = available.FindAll(item => slot == 2 || (slot == 0) == (item.Group == GearGroup.Ship));
+            // Two first draws per voyage help complete direct recipes. Keep reservations intact.
+            if (Wave is 12 or 28 && RerollCost == 10 && slot == (Reserved == 1 ? 2 : 1)
+                && evolution?.Primary is WeaponKind primary)
+            {
+                Ammo missing = Ammo.None;
+                for (int i = 0; i < 9; i++)
+                    if (evolution.Matches(i)) missing |= ComboTestSelection.For(primary, i).Items;
+                missing &= ~Ammunition;
+                var focused = pool.FindAll(item => (item.Modifier & missing) != 0);
+                if (focused.Count > 0) pool = focused;
+            }
             var fresh = pool.FindAll(item => System.Array.IndexOf(previous, item) < 0);
             if (fresh.Count > 0) pool = fresh;
             var pick = pool[random.Next(pool.Count)];
@@ -147,6 +167,7 @@ public sealed class VoyageMarket
         if (item.Unique) purchasedUnique.Add(item);
         cargo.Add((item, item.Apply(stats)));
         Ammunition |= item.Modifier;
+        Changed?.Invoke();
     }
 
     public bool TrySell(int index, PlayerStats stats, VoyageGold gold)
@@ -165,9 +186,9 @@ public sealed class VoyageMarket
             else if (fit.index > index) equipped[slot] = (fit.index - 1, fit.bonus);
         }
         cargo.RemoveAt(index);
-        Ammunition = Ammo.None;
-        foreach (var entry in cargo) Ammunition |= entry.item.Modifier;
+        Ammunition = Without(-1);
         foreach (var bonus in purchase.bonuses) stats.RemoveBonus(bonus);
+        Changed?.Invoke();
         return true;
     }
 

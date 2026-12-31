@@ -107,11 +107,11 @@ public sealed class HarpoonAttack : MonoBehaviour
                     }
                     else
                     {
-                        if (build.Rebound && returned.Add(t)) t.TakeFlatDamage(damage * .65f);
+                        if (build.Rebound && returned.Add(t)) t.StrikeFrom(WeaponKind.Harpoon, damage * .65f);
                         if (t != caught && Alive(t) && Alive(caught) && caught is maxHealth &&
                             (build.Ram || build.Boarding && !boarded) && rammed.Add(t))
                         {
-                            t.TakeFlatDamage(damage);
+                            t.StrikeFrom(WeaponKind.Harpoon, damage);
                             boarded = true;
                         }
                     }
@@ -123,7 +123,7 @@ public sealed class HarpoonAttack : MonoBehaviour
                         var t = hit.collider.GetComponentInParent<IFlatDamageTarget>();
                         if (!Alive(t) || !net.Add(t)) continue;
                         if (build.Sweep) HarpoonStatus.Apply(t, Scope, 1.5f, false);
-                        if (build.Net) { Flash(Ship, Pos(t)); t.TakeFlatDamage(damage * .45f); }
+                        if (build.Net) { Flash(Ship, Pos(t)); t.StrikeFrom(WeaponKind.Harpoon, damage * .45f); }
                     }
                 }
             }
@@ -166,10 +166,10 @@ public sealed class HarpoonAttack : MonoBehaviour
         if (build.Execute && t is maxHealth enemy && enemy.CanExecute)
         {
             LegendaryEffects.Strike(WeaponKind.Harpoon, p);
-            enemy.TakeFlatDamage(enemy.currentHealth);
+            enemy.StrikeFrom(WeaponKind.Harpoon, enemy.currentHealth);
             if (build.LifeLine && !t.Alive) owner.Heal();
         }
-        else t.TakeDamage(damage, false);
+        else t.StrikeFrom(WeaponKind.Harpoon, damage, false);
 
         if (impactTriggered) return;
         impactTriggered = true;
@@ -183,7 +183,7 @@ public sealed class HarpoonAttack : MonoBehaviour
             chained.Add(next);
             Flash(source, Pos(next));
             source = Pos(next);
-            next.TakeFlatDamage(damage * .7f);
+            next.StrikeFrom(WeaponKind.Harpoon, damage * .7f);
         }
         if (build.Storm || build.Grasp) LegendaryEffects.Strike(WeaponKind.Harpoon, p);
         if (build.Storm) StartCoroutine(Storm(p, t));
@@ -247,7 +247,7 @@ public sealed class HarpoonAttack : MonoBehaviour
             {
                 var t = hit.GetComponentInParent<IFlatDamageTarget>();
                 if (!Alive(t) || !seen.Add(t)) continue;
-                t.TakeFlatDamage(damage * .32f);
+                t.StrikeFrom(WeaponKind.Harpoon, damage * .32f);
             }
             yield return new WaitForSeconds(.5f);
         }
@@ -304,7 +304,7 @@ public sealed class HarpoonAttack : MonoBehaviour
             {
                 crushed = true;
                 CannonballEffects.Current?.Frost(center, 1);
-                victim.TakeFlatDamage(damage * 1.5f);
+                victim.StrikeFrom(WeaponKind.Harpoon, damage * 1.5f);
             }
             yield return null;
         }

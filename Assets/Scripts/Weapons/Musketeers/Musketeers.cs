@@ -216,7 +216,7 @@ public sealed class Musketeers : MonoBehaviour
             soundAt = Time.time + .055f;
             cannon.audioSource.PlayOneShot(cannon.shootSound, .22f);
         }
-        enemy.TakeDamage(amount * scale, critical);
+        enemy.StrikeFrom(WeaponKind.Musketeers, amount * scale, critical);
         Fired?.Invoke(muzzle);
     }
 

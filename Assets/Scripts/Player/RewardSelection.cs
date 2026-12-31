@@ -175,6 +175,7 @@ public class RewardSelection : MonoBehaviour
         resolving = true;
         if (!card.ApplyEffect(playerStats)) { resolving = false; return; }
         voyage.Cards++;
+        voyage.Log.Cards.Add(card.cardName + "   /   " + card.RarityLabel);
         CardConfirmed?.Invoke(card);
         if (activeChest != null)
             StartCoroutine(FinishChest(offered.IndexOf(card)));

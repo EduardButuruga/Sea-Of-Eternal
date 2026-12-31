@@ -12,7 +12,8 @@ Muniție / Ammunition (02, 12, 16–60, 76–97)   |   sub 60 aur +0,05 la multi
 
 Fiecare vizită oferă trei obiecte diferite. Redeschiderea magazinului păstrează oferta.
 Poți cumpăra fiecare ofertă o singură dată. Reroll generează oferte noi pentru toate pozițiile nerezervate.
-Primul reroll din fiecare val costă 10 aur, apoi prețul crește cu câte 5. Rezervarea unui singur obiect este gratuită și expiră la sosirea următoarei oferte dintre valuri.
+Înainte de valurile 12 și 28, oferta inițială include o componentă directă lipsă dacă există una eligibilă pentru evoluțiile alese. Rezervarea are prioritate.
+Primele trei reroll-uri din fiecare val costă 10, 15 și 20 aur. De la al patrulea, costul crește cu 15 aur de fiecare dată. Rezervarea unui singur obiect este gratuită și expiră la sosirea următoarei oferte dintre valuri.
 Vânzarea elimină bonusurile obiectului și restituie jumătate din preț, rotunjită în jos. Glass Ship se poate cumpăra o singură dată pe expediție.
 Procentele se aplică valorii curente la cumpărare. Bonusurile fixe se adună.
 Șansa critică este exprimată în puncte procentuale (pp), cu maximum 100%.
@@ -29,7 +30,7 @@ NAVĂ
 ──────────────────────────────────────────────────────────────────────────────
 01   Inimă de oțel / Steel Heart   |   45 aur   |   +20% HP maxim
 02   Tunuri de argint / Silver Cannons   |   60 aur   |   +20% daune globale
-03   Glass Ship   |   155 aur   |   +500% daune globale, +500% daune primite
+03   Glass Ship   |   225 aur   |   +500% daune globale, +500% daune primite
 04   Chilă de fier / Iron Keel   |   50 aur   |   +2 armură
 05   Prinzător de vânt / Windcatcher   |   35 aur   |   +15% viteză de deplasare
 06   Busolă norocoasă / Lucky Compass   |   40 aur   |   +5 noroc

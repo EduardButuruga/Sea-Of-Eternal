@@ -215,7 +215,7 @@ Nivelul 35 este o țintă de calibrare. Bonusurile mai mari și întăririle pot
 
 [VoyageHud.Merchant](Assets/Scripts/Player/VoyageHud.Merchant.cs) deschide magazinul la click pe navă sau pe indicatorul „Shop”. Activează `Preparation.SetShopping(true)`, păstrează viteza simulării și oprește timpul. „Return to sea” sau Escape restabilește viteza și reia numărătoarea de unde a rămas. Verifică dacă o apăsare pe Escape închide doar magazinul, iar selectarea unei oferte nu trage cu tunul.
 
-[VoyageMarket](Assets/Scripts/Currency/VoyageMarket.cs) aparține expediției și păstrează ofertele la redeschidere. Cele trei poziții sunt dedicate navei, unei arme disponibile și unui obiect din oricare grup eligibil. Valul și Luck cresc șansa de a păstra obiectul mai scump dintre două extrageri. Confirmarea scade aurul din `Run.Gold` o singură dată pe ofertă. Reroll înlocuiește inclusiv pozițiile vândute și costă 10, 15, 20… aur în același val. O singură rezervare gratuită protejează poziția la reroll și se consumă la cumpărare, eliberare sau după generarea următorului magazin. Înainte de valul 30 protejează doar la reroll. Contractele nu se schimbă. Catalogul din [MerchantItem](Assets/Scripts/Currency/MerchantItem.cs) și [ITEME.txt](ITEME.txt) trebuie actualizat împreună.
+[VoyageMarket](Assets/Scripts/Currency/VoyageMarket.cs) aparține expediției și păstrează ofertele la redeschidere. Cele trei poziții sunt dedicate navei, unei arme disponibile și unui obiect din oricare grup eligibil. Valul și Luck cresc șansa de a păstra obiectul mai scump dintre două extrageri. Confirmarea scade aurul din `Run.Gold` o singură dată pe ofertă. Reroll înlocuiește inclusiv pozițiile vândute și costă 10, 15, 20 aur, apoi cu 15 aur mai mult la fiecare cerere în același val. Înainte de valurile 12 și 28, oferta inițială include o componentă directă lipsă dacă există una eligibilă, păstrând rezervarea. O singură rezervare gratuită protejează poziția la reroll și se consumă la cumpărare, eliberare sau după generarea următorului magazin. Înainte de valul 30 protejează doar la reroll. Contractele nu se schimbă. Catalogul din [MerchantItem](Assets/Scripts/Currency/MerchantItem.cs) și [ITEME.txt](ITEME.txt) trebuie actualizat împreună.
 
 [VoyageRelics](Assets/Scripts/Wave/VoyageRelics.cs) amestecă șase relicve la plecare. După valurile 10 și 20, WaveManager prezintă câte trei în [panoul de alegere](Assets/Scripts/Player/VoyageHud.Evolution.cs), înainte de pornirea cronometrului pentru magazin. Confirmarea acordă un singur bonus Relic și blochează repetarea alegerii. Revenirea în port elimină ambele efecte.
 
@@ -251,6 +251,33 @@ WaveManager verifică numele și componenta de viață în bountyEnemies și cau
 [HordePool](Assets/Scripts/Wave/HordePool.cs) păstrează maximum 128 de obiecte inactive per prefab până la finalul contractului. Prădătorii reutilizabili păstrează corpul și folosesc particule de apă și sânge în locul desprinderii modelului la moarte. Reapar după minimum 6 s pentru expirarea efectelor întârziate. Ghiulelele își resetează țintele, dimensiunea, rotația și apelurile programate. Numerele de daune își reiau animația la fiecare utilizare.
 
 În Play Mode, testul controlat Shark Hunter a măsurat 783 de cadre fără captură, cu 6,22 ms la mediană și 12,17 ms la percentila 95. Au fost maximum 40 de ținte active și 325 reutilizări de inamici, 2.389 de proiectile și 368 de afișaje de daune. Valorile descriu rularea în Editor cu timp simulat și tragere asistată. Verificarea separată a celor 50 de perechi armă–contract folosește grupuri apropiate, atacuri accelerate și daune amplificate, fără iteme. Acoperă focul, otrava, exploziile, proiectilele, harponul și focurile spectrale. Echilibrarea în expediții normale rămâne în etapa 38.
+
+## Jurnalul expediției
+
+[VoyageLog](Assets/Scripts/Wave/VoyageLog.cs) aparține unei singure expediții. Urmărește alegerile, rețetele descoperite, cărțile, contractele și daunele. StrikeFrom înregistrează doar viața pierdută efectiv de țintă. [VoyageHud.Log](Assets/Scripts/Player/VoyageHud.Log.cs) deschide jurnalul la Tab sau click pe panou și restabilește viteza anterioară la închidere. Ship log din raport citește copia făcută înainte de resetarea bonusurilor. [Testele](Assets/Editor/VoyageLogTests.cs) compară catalogul cu regulile celor cinci arme.
+
+### Estimări pentru etapele 38–40
+
+Am simulat cele 30 de valuri cu toate armele disponibile pe 135 de trasee pentru fiecare scenariu. Tabelul arată medii pe traseu, cu excepția coloanelor de supraviețuire și oferte. În ultima coloană am numărat componentele directe oferite cel puțin o dată pentru alegerile finale, inclusiv înaintea alegerii. Sunt 405 posibilități pe scenariu.
+
+| Surse | Secunde per boss | Secunde boss final | Supraviețuiri la final din 135 | Aur generat | Aur cheltuit | Componente oferite |
+|---|---:|---:|---:|---:|---:|---:|
+| Fără cele trei surse | 443,9 | 794,3 | 0 | 22551 | 0 | — |
+| Magazin | 78,2 | 92,4 | 130 | 23101 | 2247 | 343 |
+| Cufere | 307,5 | 475,1 | 113 | 25169 | 0 | — |
+| Magazin și cufere | 55,3 | 70,0 | 135 | 25504 | 2361 | 342 |
+| Contracte | 431,7 | 774,3 | 0 | 23605 | 0 | — |
+| Magazin și contracte | 66,4 | 86,1 | 131 | 24189 | 2323 | 341 |
+| Cufere și contracte | 294,6 | 469,0 | 103 | 26379 | 0 | — |
+| Toate | 49,1 | 63,4 | 135 | 26748 | 2404 | 344 |
+
+Simularea folosește semințele 1500–1634, XP și aurul inamicilor obișnuiți și ai contractelor, colectare integrală, prima carte din fiecare cufăr plutitor și primul contract la valurile 2, 7, 12, 17, 22 și 27. Cumpără componente directe deja utile și îmbunătățiri ale navei păstrând 150 aur pentru componente. Nu cheltuie pe reroll, provizii sau cufere.
+
+Am estimat timpul din viața de bază a boșilor și daunele susținute ale celor cinci arme, cu aproximări pentru efectele evoluțiilor. Proba finală pornește cu viață maximă și aplică 10 daune la fiecare 10 secunde, cu armură și multiplicatorul de daune primite, fără regenerare. Nu modelează poziționarea, evitarea atacurilor, toate efectele secundare sau relicvele. Rezultatele indică o dependență puternică de magazin și mult aur necheltuit în ipoteza colectării integrale. Timpii și supraviețuirea necesită confirmare în partide integrale.
+
+În comparația inițială cu toate sursele, acoperirea ofertelor a crescut de la 189 la 344 din 405, iar combinațiile directe cumpărate de la 92 la 306. Glass Ship costă acum 225 aur și rămâne unică. Ofertele dedicate se limitează la două vizite. Legendary rămâne disponibilă fără cumpărături.
+
+În Play Mode am verificat 50 de perechi armă–contract, o scufundare în primul val și cinci victorii consecutive în scenarii scurtate cu bossul real și lovitura finală controlată. Aceste probe verifică integrarea, inclusiv raportul și revenirea în port.
 
 ## Verificarea unei expediții
 

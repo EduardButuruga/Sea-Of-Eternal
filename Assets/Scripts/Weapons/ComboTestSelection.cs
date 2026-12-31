@@ -132,7 +132,8 @@ public sealed class ComboTestSelection
     public Ammo Items { get; private set; }
 
     public ComboTestSelection(WeaponKind weapon) => Weapon = weapon;
-    public Recipe Get(int index) => recipes[10 * (int)Weapon + index];
+    public static Recipe For(WeaponKind weapon, int index) => recipes[10 * (int)weapon + index];
+    public Recipe Get(int index) => For(Weapon, index);
 
     public bool Active(int index)
     {

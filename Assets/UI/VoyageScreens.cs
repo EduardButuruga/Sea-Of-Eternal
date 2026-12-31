@@ -72,8 +72,8 @@ public sealed class VoyageScreens
         sheet.SetAsFirstSibling();
         Place(plaque, 0, 0, 1020, 760);
         Frame(plaque, .47f, parchment);
-        Token(deathPanel.transform, -177, 274, 128).uvRect = Cell(10);
-        Label(deathPanel.transform, "Ship sunk", 67, 277, 440, 90, 72, RedInk);
+        Token(deathPanel.transform, -238, 274, 128).uvRect = Cell(10);
+        Label(deathPanel.transform, "Ship sunk", 6, 277, 440, 90, 72, RedInk);
 
         Rule(sheet, 202);
         duration = Metric(sheet, "Time at sea", -346);
@@ -106,10 +106,10 @@ public sealed class VoyageScreens
         ReportButton(respawn, 356);
 
         Shade(victoryPanel);
-        var cup = Token(victoryPanel.transform, -177, 274, 128);
+        var cup = Token(victoryPanel.transform, -238, 274, 128);
         cup.texture = trophy;
         victoryTitle.text = "Victory";
-        Style(victoryTitle, 67, 277, 440, 90, 72, GreenInk);
+        Style(victoryTitle, 6, 277, 440, 90, 72, GreenInk);
         Style(victorySummary, 0, -203, 860, 64, 27, Ink);
         ReportButton(returnToPort, 446);
     }
@@ -158,11 +158,17 @@ public sealed class VoyageScreens
         sheet.SetAsFirstSibling();
         var waves = WaveManager.Instance;
         var run = waves.Run;
+        if (player.healthBar.TryGetComponent(out VoyageHud hud)) hud.CaptureReport(run, sheet);
         int unspent = run?.Gold.Balance ?? 0;
         if (player.HasWon)
             victorySummary.text = $"Hell Boss defeated   •   {waves.waves.Count} waves cleared   •   Unspent Gold: {unspent}";
         else
             tip.text = $"Unspent Gold: {unspent}   •   Gold resets after each voyage.";
+        if (run != null)
+        {
+            var summary = player.HasWon ? victorySummary : tip;
+            summary.text = $"{run.Log.Primary}   •   {run.Log.Choices}\n{unspent} Gold left   •   {run.Log.Completed} contracts   /   +{run.Log.Prizes} Souls";
+        }
         var stats = player.playerStats;
         int seconds = run?.Seconds ?? 0;
         duration.text = seconds >= 3600

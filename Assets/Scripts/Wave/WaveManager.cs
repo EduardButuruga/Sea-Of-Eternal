@@ -64,11 +64,13 @@ public class WaveManager : MonoBehaviour
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
         public VoyageMarket Market { get; }
+        public VoyageLog Log { get; }
         public CannonCombat Cannon { get; }
         public VoyageTotals(SoulWallet wallet = null)
         {
             Souls = new VoyageSouls(wallet ?? CoinManager.instance.Souls);
             Market = new VoyageMarket(Evolution);
+            Log = new VoyageLog(Evolution, Market);
             Cannon = new CannonCombat(this);
         }
         public VoyageRelics Relics { get; } = new();
@@ -228,8 +230,11 @@ public class WaveManager : MonoBehaviour
             Run.Supplies.EndWave();
             int beforeReward = Run.Souls.Earned;
             Run.Souls.CompleteWave(currentWave + 1);
-            if (Horde != null && Horde.Kills == contract.Count)
-                Run.Souls.TryCompleteContract(number, contract.Reward);
+            if (Horde != null)
+            {
+                bool paid = Horde.Kills == contract.Count && Run.Souls.TryCompleteContract(number, contract.Reward);
+                Run.Log.Hunt(number, contract, paid);
+            }
             CloseHorde();
             bossSpawned = false;
             isBossWave = false;
