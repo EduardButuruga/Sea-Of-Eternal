@@ -35,9 +35,10 @@ public class HarpoonController : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale <= 0 || WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (WeaponCommands.Paused) return;
+        var stats = new HarpoonStats(playerStats);
         // Verifică dacă harponul este dezactivat înainte de a permite o nouă lansare
-        if (Input.GetMouseButtonDown(1) && !isLaunched && !harpoon.activeSelf)
+        if (WeaponCommands.Pressed(WeaponKind.Harpoon) && !isLaunched && !harpoon.activeSelf)
         {
             TryLaunchAt(Camera.main.ScreenToWorldPoint(Input.mousePosition));
         }
@@ -46,7 +47,7 @@ public class HarpoonController : MonoBehaviour
         {
             var destination = cardTarget.transform.position;
             harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, destination,
-                playerStats.launchSpeed * Time.deltaTime);
+                stats.LaunchSpeed * Time.deltaTime);
             UpdateLineRenderer();
             if (Vector2.Distance(harpoon.transform.position, destination) <= detectionRadius)
             {
@@ -56,7 +57,7 @@ public class HarpoonController : MonoBehaviour
         }
         else if (isLaunched)
         {
-            harpoon.transform.position += launchDirection * playerStats.launchSpeed * Time.deltaTime;
+            harpoon.transform.position += launchDirection * stats.LaunchSpeed * Time.deltaTime;
 
             // Actualizează linia sforii
             UpdateLineRenderer();
@@ -73,7 +74,7 @@ public class HarpoonController : MonoBehaviour
             }
 
             // Verifică dacă distanța maximă relativă la barcă a fost atinsă
-            if (Vector3.Distance(boat.position, harpoon.transform.position) >= playerStats.maxDistance)
+            if (Vector3.Distance(boat.position, harpoon.transform.position) >= stats.Reach)
             {
                 StartReturning();
             }
@@ -82,7 +83,7 @@ public class HarpoonController : MonoBehaviour
         if (isReturning)
         {
             Vector3 returnPosition = boat.position;
-            harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, returnPosition, playerStats.returnSpeed * Time.deltaTime);
+            harpoon.transform.position = Vector3.MoveTowards(harpoon.transform.position, returnPosition, stats.ReturnSpeed * Time.deltaTime);
 
             // Actualizează linia sforii
             UpdateLineRenderer();
@@ -131,7 +132,7 @@ public class HarpoonController : MonoBehaviour
         var chest = WaveManager.Instance?.WaterChest;
         if (chest && Vector2.Distance(point, chest.transform.position) <= 1.35f)
         {
-            if (Vector2.Distance(boat.position, chest.transform.position) > playerStats.maxDistance) return false;
+            if (Vector2.Distance(boat.position, chest.transform.position) > new HarpoonStats(playerStats).Reach) return false;
             point = chest.transform.position;
             if (point == (Vector2)boat.position) return false;
             cardTarget = chest;

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public class CannonController : MonoBehaviour
@@ -18,7 +18,6 @@ public class CannonController : MonoBehaviour
     public AudioClip shootSound; // Sunetul de împușcare
 
     private bool canFire = true;
-    private Coroutine firingCoroutine;
     private bool isCriticalHit; // Variabilă pentru a stoca dacă lovitura este critică
 
     private float pivotOffset;
@@ -45,7 +44,7 @@ public class CannonController : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale <= 0 || WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (WeaponCommands.Paused) return;
         if (playerController.isInPort) return;
 
         // Obține poziția cursorului în lumea jocului
@@ -60,89 +59,35 @@ public class CannonController : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, angle);
         AlignCarriage();
 
-        // Verifică dacă jucătorul apasă butonul stâng de mouse
-        if (Input.GetMouseButtonDown(0))
-        {
-            if (WaveManager.Instance?.Preparation.Active == true &&
-                UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() == true) return;
-            if (canFire) Fire();
-        }
+        if (WeaponCommands.Pressed(WeaponKind.HandCannon)) TryFireAt(mousePosition);
     }
 
-    private void Fire()
+    public bool TryFireAt(Vector2 point)
     {
-        if (canFire)
-        {
-            // Salvează poziția cursorului la momentul tragerii
-            lastMousePosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-            lastMousePosition.z = 0; // Asigură-te că z-ul este 0 pentru calcul corect
-
-            // Determină dacă lovitura este critică
-            isCriticalHit = Random.value < playerStats.HandCannonCriticalStrikeChance;
-
-            // Activează trigger-ul pentru animația de tragere
-            animator.SetTrigger("Shoot");
-
-            // Pornește cooldown-ul
-            StartCoroutine(Cooldown());
-        }
+        if (!canFire || !isActiveAndEnabled || WeaponCommands.Paused || playerController.isInPort) return false;
+        lastMousePosition = point;
+        var stats = new CannonStats(playerStats, WeaponKind.HandCannon);
+        isCriticalHit = Random.value < stats.CriticalChance;
+        animator.SetTrigger("Shoot");
+        StartCoroutine(Cooldown(stats.Interval));
+        return true;
     }
 
-    // Această metodă va fi apelată de evenimentul de animație
+    // Shoot.anim controls the launch frame. Aim and critical roll belong to the click.
     public void FireCannonball()
     {
-        // Instanțiază ghiuleaua la poziția vârfului tunului
-        GameObject cannonball = Instantiate(cannonballPrefab, cannonTip.position, Quaternion.identity);
-
-        // Calculează direcția de la vârful tunului către ultima poziție a cursorului
         Vector2 direction = (lastMousePosition - cannonTip.position).normalized;
-
-        // Setează rotația ghiulelei în funcție de direcție
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        cannonball.transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
         Fired?.Invoke(direction);
-
-        // Adaugă o forță ghiulelei pentru a o lansa în direcția cursorului
-        Rigidbody2D rb = cannonball.GetComponent<Rigidbody2D>();
-        if (rb != null)
-        {
-            // Compensează viteza bărcii
-            Vector2 boatVelocity = playerController != null ? playerController.GetComponent<Rigidbody2D>().linearVelocity : Vector2.zero;
-            rb.linearVelocity = direction * playerStats.HandCannonCannonballSpeed + boatVelocity;
-        }
-
-        // Setează parametrul isCritical în Animatorul cannonball-ului
-        Animator cannonballAnimator = cannonball.GetComponent<Animator>();
-        if (cannonballAnimator != null)
-        {
-            Debug.Log($"Critical Hit: {isCriticalHit}"); // Linie de debug
-            cannonballAnimator.SetFloat("isCritical", isCriticalHit ? 1f : 0f);
-        }
-
-        // Aplică damage-ul și șansa de lovitură critică
-        Bullet cannonballScript = cannonball.GetComponent<Bullet>();
-        if (cannonballScript != null)
-        {
-            float finalDamage = playerStats.HandCannonDamage * playerStats.dmgMultiplier;
-            if (isCriticalHit)
-            {
-                finalDamage *= playerStats.HandCannonCriticalDamageMultiplier;
-                Debug.Log("Critical hit!");
-            }
-            cannonballScript.SetDamage(finalDamage, isCriticalHit);
-        }
-
-        // Redă sunetul de împușcare
-        if (audioSource != null && shootSound != null)
-        {
-            audioSource.PlayOneShot(shootSound);
-        }
+        Vector2 velocity = playerController ? playerController.GetComponent<Rigidbody2D>().linearVelocity : Vector2.zero;
+        Bullet.Launch(cannonballPrefab, cannonTip.position, direction, velocity,
+            new CannonStats(playerStats, WeaponKind.HandCannon), isCriticalHit);
+        if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
     }
 
-    private IEnumerator Cooldown()
+    private IEnumerator Cooldown(float interval)
     {
         canFire = false;
-        yield return new WaitForSeconds(1f / playerStats.HandCannonAttackSpeed);
+        yield return new WaitForSeconds(interval);
         canFire = true;
     }
 

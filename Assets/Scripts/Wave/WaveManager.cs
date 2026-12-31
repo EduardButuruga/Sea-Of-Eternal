@@ -62,6 +62,7 @@ public class WaveManager : MonoBehaviour
         private readonly double departure = Time.timeAsDouble;
         public int Seconds => (int)(Time.timeAsDouble - departure);
         public VoyageMarket Market { get; } = new();
+        public WeaponEvolution Evolution { get; } = new();
         public VoyageSupplies Supplies { get; } = new();
         public VoyageGold Gold { get; } = new();
         public VoyageSouls Souls { get; } = new(CoinManager.instance.Souls);
@@ -81,7 +82,7 @@ public class WaveManager : MonoBehaviour
         var stats = PlayerHealth.Instance.playerStats;
         var weapons = stats.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks;
         if (weapons.isHarpoonUnlocked && stats.TryGetComponent(out HarpoonController hook) && hook.isActiveAndEnabled)
-            WaterChest = FloatingChest.Spawn(reward, stats.transform, stats.maxDistance);
+            WaterChest = FloatingChest.Spawn(reward, stats.transform, new HarpoonStats(stats).Reach);
     }
 
     private void ClearWaterChest()

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -49,57 +49,22 @@ public class Cannon : MonoBehaviour
             baseAngle = 0;
         }
 
-        // Calculează unghiurile pentru ghiulele
-        float angleStep = playerStats.bulletsPerSide > 1 ? 60f / (playerStats.bulletsPerSide - 1) : 0f;
-        float startAngle = playerStats.bulletsPerSide > 1 ? -30f : 0f;
-
-        for (int i = 0; i < playerStats.bulletsPerSide; i++)
+        var stats = new CannonStats(playerStats, WeaponKind.DoubleCannon);
+        for (int i = 0; i < stats.ShotsPerSide; i++)
         {
-            float currentAngle = startAngle + i * angleStep;
-            FireBullet(bulletSpawnPoint, baseAngle + currentAngle);
-            FireBullet(bulletSpawnPointR, baseAngle + 180f + currentAngle);
+            float offset = stats.Spread(i);
+            FireBullet(bulletSpawnPoint, baseAngle + offset, stats);
+            FireBullet(bulletSpawnPointR, baseAngle + 180f + offset, stats);
         }
 
-        if (audioSource != null && shootSound != null)
-        {
-            audioSource.PlayOneShot(shootSound);
-        }
+        if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
     }
 
-    private void FireBullet(Transform spawnPoint, float angle)
+    private void FireBullet(Transform spawnPoint, float angle, CannonStats stats)
     {
-        // Setează rotația spawn point-ului și instanțiază ghiuleaua
         spawnPoint.rotation = Quaternion.Euler(0, 0, angle);
-
-        var bullet = Instantiate(bulletPrefab, spawnPoint.position, spawnPoint.rotation);
-        Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
-
-        // Calculează direcția și setează rotația ghiulelei în funcție de direcție
-        Vector2 direction = spawnPoint.up;
-        float bulletAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        bullet.transform.rotation = Quaternion.Euler(new Vector3(0, 0, bulletAngle));
-
-        Bullet cannonballScript = bullet.GetComponent<Bullet>();
-        if (cannonballScript != null)
-        {
-            float finalDamage = playerStats.damage * playerStats.dmgMultiplier;
-            bool isCriticalHit = Random.value < playerStats.criticalStrikeChance;
-            if (isCriticalHit)
-            {
-                finalDamage *= playerStats.criticalDamageMultiplier;
-                Debug.Log("Critical hit!");
-            }
-            cannonballScript.SetDamage(finalDamage, isCriticalHit);
-
-            // Setează parametrul isCritical în Animatorul cannonball-ului
-            Animator cannonballAnimator = bullet.GetComponent<Animator>();
-            if (cannonballAnimator != null)
-            {
-                cannonballAnimator.SetFloat("isCritical", isCriticalHit ? 1f : 0f);
-            }
-        }
-
-        rb.linearVelocity = direction * playerStats.cannonballSpeed;
+        Bullet.Launch(bulletPrefab, spawnPoint.position, spawnPoint.up, Vector2.zero,
+            stats, Random.value < stats.CriticalChance);
     }
 
     private IEnumerator AutoFire()
@@ -108,7 +73,7 @@ public class Cannon : MonoBehaviour
         {
             if (playerController.isActiveAndEnabled && !playerController.isInPort)
                 Fire();
-            yield return new WaitForSeconds(1f / playerStats.attackSpeed);
+            yield return new WaitForSeconds(new CannonStats(playerStats, WeaponKind.DoubleCannon).Interval);
         }
     }
 

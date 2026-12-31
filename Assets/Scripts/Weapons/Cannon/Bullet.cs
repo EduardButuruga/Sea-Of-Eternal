@@ -14,6 +14,20 @@ public class Bullet : MonoBehaviour
     private Rigidbody2D body;
     private bool spent;
 
+    // Both player cannons share a projectile. Only the hand cannon inherits boat velocity.
+    public static void Launch(GameObject prefab, Vector3 origin, Vector2 direction, Vector2 inheritedVelocity,
+        CannonStats stats, bool critical)
+    {
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        var shot = Instantiate(prefab, origin, Quaternion.Euler(0, 0, angle));
+        if (shot.TryGetComponent(out Rigidbody2D rb))
+            rb.linearVelocity = direction * stats.Speed + inheritedVelocity;
+        if (shot.TryGetComponent(out Animator animator))
+            animator.SetFloat("isCritical", critical ? 1f : 0f);
+        if (shot.TryGetComponent(out Bullet bullet))
+            bullet.SetDamage(stats.HitDamage(critical), critical);
+    }
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();

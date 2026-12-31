@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 20/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează structura comună a armelor în etapa 21. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 21/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează alegerile după boss în etapa 22. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -86,7 +86,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 5 — Prima armă evoluată, de la începutul expediției până la bossul final
 
-- [ ] **21. Structura comună a celor cinci arme.** Separă statisticile, comenzile, proiectilele și efectele de starea evoluției. Păstrează comenzile celor patru arme actuale și rezervă locul pentru Musketeers. Verifică aceleași valori și aceeași cadență ca înainte, inclusiv după întoarcerea în port.
+- [x] **21. Structura comună a celor cinci arme.** [Evoluția](Assets/Scripts/Weapons/WeaponEvolution.cs) aparține expediției. Cele patru arme folosesc statisticile curente și comenzile existente. Tunurile folosesc aceeași lansare de proiectile. [Testele](Assets/Editor/WeaponStructureTests.cs) verifică bonusurile și restaurarea în port. Musketeers rămâne rezervată.
 - [ ] **22. Alegerile după boss.** Creează un singur ecran înainte de magazin. După valul 5 alegi arma echipată și prima abilitate pe același ecran. După 15 și 25 primești câte trei opțiuni pentru aceeași armă. Testează întâi cu Hand Cannon. Activează treptat armele terminate și păstrează traseul vechi când nu există candidați. Blochează confirmarea dublă și pornește pregătirea după închiderea ecranului.
 - [ ] **23. Hand Cannon și primele combinații.** Implementează cele nouă opțiuni din [catalog](COMBOS.md), câte trei pe treaptă. Adaugă în magazin itemele 91–97 și verificarea condițiilor la cumpărare, evoluție și vânzare. Testează H01–H09 și secretul H10, inclusiv schijele incendiare. Verifică toate cele 27 de trasee ale tunului.
 - [ ] **24. Double Cannon.** Adaugă salve, tragere în evantai și îngheț. Păstrează tragerea automată pe ambele borduri. Implementează D01–D10 și verifică distribuția proiectilelor, durata înghețului și rata de tragere în hoarde.

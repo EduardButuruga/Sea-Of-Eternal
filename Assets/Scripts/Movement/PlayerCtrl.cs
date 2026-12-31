@@ -60,7 +60,7 @@ public class PlayerCtrl : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale <= 0 || WaveManager.Instance?.Preparation.Shopping == true) return;
+        if (WeaponCommands.Paused) return;
         if (isInPort) return;
 
         float speedX = Input.GetAxis("Horizontal");
@@ -83,11 +83,7 @@ public class PlayerCtrl : MonoBehaviour
 
         UpdateCannonPoint();
 
-        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= nextBarrelTime)
-        {
-            DropExplosiveBarrel();
-            nextBarrelTime = Time.time + playerStats.barrelCooldown;
-        }
+        if (WeaponCommands.Pressed(WeaponKind.Barrels)) TryDropBarrel();
         AttractCoins();
         UpdateColliderDirection();
     }
@@ -104,13 +100,11 @@ public class PlayerCtrl : MonoBehaviour
         }
     }
 
-    void DropExplosiveBarrel()
+    public bool TryDropBarrel()
     {
-        if (!areBarrelsUnlocked)
-        {
-            Debug.Log("Butoaiele nu sunt deblocate încă!");
-            return;
-        }
+        if (!isActiveAndEnabled || isInPort || WeaponCommands.Paused ||
+            !areBarrelsUnlocked || Time.time < nextBarrelTime) return false;
+        nextBarrelTime = Time.time + new BarrelStats(playerStats).Cooldown;
 
         var barrel = Instantiate(explosiveBarrelPrefab, barrelSpawnPoint.position, barrelSpawnPoint.rotation);
         Rigidbody2D barrelRb = barrel.GetComponent<Rigidbody2D>();
@@ -120,6 +114,7 @@ public class PlayerCtrl : MonoBehaviour
         {
             audioSource.PlayOneShot(shootSound);
         }
+        return true;
     }
 
     void UpdateCannonPoint()

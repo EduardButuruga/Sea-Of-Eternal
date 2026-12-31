@@ -382,7 +382,7 @@ public sealed partial class VoyageHud : MonoBehaviour
         root.gameObject.SetActive(point.x > 0 && point.x < 1 && point.y > 0 && point.y < 1);
         root.anchoredPosition = new Vector2((point.x - .5f) * canvas.rect.width,
             (point.y - .5f) * canvas.rect.height + 78);
-        bool near = Vector2.Distance(chest.transform.position, player.transform.position) <= player.playerStats.maxDistance;
+        bool near = Vector2.Distance(chest.transform.position, player.transform.position) <= new HarpoonStats(player.playerStats).Reach;
         chestHint.text = near ? $"{chest.Reward.Name}  /  Right click" : "Move closer";
     }
 
