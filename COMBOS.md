@@ -1,6 +1,6 @@
 # Sea of Eternal — catalogul combinațiilor
 
-**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10, A01–A10 și M01–M10 sunt active. Celelalte 7 rețete sunt planificate. Catalogul definește 57 de efecte speciale. Valorile sunt propuneri pentru testare.
+**Document de proiectare pentru [etapele 21–40](PLAN.md).** H01–H10, D01–D10, B01–B10, A01–A10 și M01–M10 sunt active. Catalogul cuprinde 50 de combinații între evoluțiile armei principale și itemele din magazin. Valorile sunt propuneri pentru testare.
 
 ## Test rapid la valul 5
 
@@ -12,7 +12,7 @@ Poți lăsa niveluri nealese. O evoluție diferită pe același nivel o înlocui
 
 - După valul 5 alegi arma principală și una dintre cele trei opțiuni ale ei. După 15 și 25 alegi câte una dintre următoarele trei opțiuni ale **aceleiași arme**. Păstrezi alegerile anterioare. Oricare dintre cele trei specializări funcționează cu oricare dintre cele trei ramuri inițiale, iar fiecare Legendary funcționează cu toate. Rezultă 27 de trasee pe armă, 135 în total.
 - Coloana „Evoluție” descrie ce primești gratuit, chiar fără item. Ultima coloană descrie efectul suplimentar al rețetei. O rețetă cere simultan evoluția și toate itemele indicate. Se activează imediat ce ai ultima componentă, în orice ordine. Relicvele, cărțile și bonusurile numerice obișnuite se aplică separat.
-- Fiecare armă are 9 rețete directe și una ascunsă. Cele 7 rețete X folosesc și o armă secundară echipată. Rețetele compatibile se cumulează, inclusiv cele ascunse. Dublurile aceluiași item nu multiplică efectul special. La vânzarea ultimei copii, pierderea condițiilor sau întoarcerea în port se opresc declanșările asociate.
+- Fiecare armă are 9 rețete directe și una ascunsă. Toate rețetele funcționează și când ai echipată doar arma principală. Rețetele compatibile se cumulează, inclusiv cele ascunse. Dublurile aceluiași item nu multiplică efectul special. La vânzarea ultimei copii, pierderea condițiilor sau întoarcerea în port se opresc declanșările asociate.
 - O lovitură secundară nu reactivează propria rețetă. Excepțiile explicite de propagare au maximum 2 generații și 8 ținte distincte per atac inițial. O singură recompensă per eliminare. Boșii sunt imuni la execuție și deplasare forțată, iar înghețul și imobilizarea devin încetiniri scurte. Harponul folosește un singur cârlig pentru pradă, fără efecte de luptă.
 - Exemplu de expediție întreagă. Alegi Explosive Shot după 5, Fragmentation după 15 și Apocalypse după 25. Dacă ai cumpărat Burning Oil și Splitter, H05 și H10 sunt active deja după 15. Vânzarea Burning Oil oprește H10 și păstrează H05. Poți termina traseul fără să găsești niciunul dintre iteme.
 
@@ -129,17 +129,3 @@ Ghost Crew are 40% șanse la o eliminare directă. Maximum trei fantome trag câ
 | M08 | 25 | **Pirate Legion** — 10 muschetari alternează două salve. | 83 War Drum | **Rolling Thunder** — A doua salvă lovește critic țintele atinse de prima. |
 | M09 | 25 | **Flying Dutchman** — Invocă periodic o navă fantomă. | 84 Ghost Lantern | **Ghost Broadside** — Nava spectrală trage o salvă laterală la dispariție. |
 | M10 | Secret | **Ghost Crew** | 78 Haunted Coin + 81 Silver Bullets | **Phantom Watch** — Prima fantomă din val trage în două direcții. |
-
-## Combinații între arme
-
-Este suficientă evoluția din coloana a doua, arma secundară echipată și itemul ei. Aceste rețete funcționează numai în sensul indicat. Codul dintre paranteze identifică evoluția, fără să impună itemul rețetei directe.
-
-| ID | Evoluția principală | Secundară | Item necesar | Combo și efect |
-|---|---|---|---|---|
-| X01 | Frost Battery (D03) | Harpoon | 72 Copper Spool | **Superconduct** — harponul care lovește o țintă încetinită de tunuri transmite curent la 4 vecini afectați de frig. |
-| X02 | Explosive Shot (H01) | Barrels | 52 Fire Oil | **Inferno** — detonarea unui butoi lasă ulei 3 s. Ghiulelele explozive îl aprind. |
-| X03 | Rapid Fire (H02) | Barrels | 49 Pitch Seal | **Toxic Rain** — după detonarea unui butoi, următoarele 6 proiectile aplică otravă. |
-| X04 | Kraken (A03) | Barrels | 47 Wide Cask | **Death Trap** — cârligele trag țintele spre cel mai apropiat butoi activ din rază. |
-| X05 | Piercing Shot (H03) | Musketeers | 79 Spyglass | **Death Mark** — prima țintă lovită de muschetari este marcată 3 s. Următorul proiectil perforant consumă marcajul și lovește critic. |
-| X06 | Ghost Crew (M03) | Harpoon | 70 Grappling Claw | **Soul Harvest** — eliminarea unei ținte prinse de harpon invocă un muschetar spectral, în limita echipajului. |
-| X07 | Hurricane (D08) | Barrels | 52 Fire Oil | **Firestorm** — după explozia unui butoi, următoarea salvă circulară lasă maximum 6 zone de foc timp de 2 s. |

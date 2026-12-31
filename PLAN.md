@@ -1,12 +1,12 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 29/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează combinațiile între arme și prezentarea Legendary în etapa 30. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 29/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează transformările Legendary în etapa 30. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
-Nivelurile navei cresc automat. Cele cinci arme sunt Hand Cannon, Double Cannon, Barrels, Harpoon și Musketeers. În fiecare expediție alegi **o singură armă principală**, cu trei evoluții cumulative. Celelalte arme echipate contribuie prin efectele de bază, iteme și combinații. Nu există un nivel separat de Weapon Mastery.
+Nivelurile navei cresc automat. Cele cinci arme sunt Hand Cannon, Double Cannon, Barrels, Harpoon și Musketeers. În fiecare expediție alegi **o singură armă principală**, cu trei evoluții cumulative. Armele secundare oferă suport prin mecanicile de bază, itemele din magazin și cărțile de status. Toate cele 50 de combinații depind doar de evoluțiile armei principale și de itemele deținute. Nu există un nivel separat de Weapon Mastery.
 
-După fiecare boss intermediar alegi recompensa înainte de sosirea comercianților. Ai trei opțiuni pentru fiecare treaptă a armei principale. Relicvele au propriile două alegeri. Magazinul și cuferele rămân opționale. Vezi [catalogul complet de combinații și iteme propuse](COMBOS.md).
+După fiecare boss intermediar alegi recompensa înainte de sosirea comercianților. Ai trei opțiuni pentru fiecare treaptă a armei principale. Relicvele au propriile două alegeri. Magazinul și cuferele rămân opționale. Vezi [catalogul celor 50 de combinații](COMBOS.md).
 
 | După valul | Alegere | Ce se schimbă în următoarele valuri |
 |---|---|---|
@@ -92,13 +92,13 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 - [x] **24. Double Cannon.** Tunurile laterale trag automat pe ambele borduri. Cele 27 de trasee combină salve, evantaie, urmărire, îngheț și cele trei evoluții Legendary. Echipamentul activează [D01–D10](COMBOS.md).
 - [x] **25. Barrels.** Minefield, Napalm și Plague deschid 27 de trasee de evoluție și [10 combinații](COMBOS.md). Zonele, minele și efectele temporare se curăță la finalul valului.
 
-## Faza 6 — Toate cele cinci arme și combinațiile dintre ele
+## Faza 6 — Cele cinci arme și transformările Legendary
 
 - [x] **26. Harpoon.** Click dreapta prioritizează cuferele și comorile țintite. În luptă, harponul străpunge inamicii chiar înainte de prima evoluție. Cele 27 de trasee includ atragere, electricitate, imobilizare și [A01–A10](COMBOS.md).
 - [x] **27. Musketeers.** A cincea armă se deblochează în port pentru 45 Souls. Focurile pornesc automat din puncte diferite ale punții, fără personaje vizibile. După fiecare serie urmează reîncărcarea. Salvările păstrează proprietatea și echiparea. Patru cărți și [15 obiecte](ITEME.txt) modifică statisticile în expediție.
 - [x] **28. Evoluțiile Musketeers.** Selectorul oferă toate cele cinci arme echipate. Muschetarii au nouă evoluții și [zece combinații](COMBOS.md) disponibile și în F2. Maximum trei trăgători spectrali și o navă fantomă pot fi activi simultan. Focurile spectrale nu invocă aliați.
 - [x] **29. Relicve și echipamente.** După valurile 10 și 20 alegi câte o [relicvă](Assets/Scripts/Wave/VoyageRelics.cs) din trei opțiuni distincte. În Gear poți echipa câte un obiect pentru bordaj, pânze, ancoră și muniție. Schimbarea înlocuiește doar [bonusul de echipare](ITEME.txt).
-- [ ] **30. Combinații între arme și prezentarea Legendary.** Implementează X01–X07 din [COMBOS.md](COMBOS.md) cu o singură armă evoluată. Adaugă transformarea vizuală și sunetul fiecărei opțiuni Legendary. Verifică declanșările simultane, eliminarea itemelor și limitele reacțiilor în lanț.
+- [ ] **30. Transformări Legendary.** După valul 25, evidențiază transformarea armei principale la confirmarea alegerii. Pentru fiecare dintre cele 15 opțiuni Legendary, creează efecte vizuale și sonore distincte care pun în valoare mecanica atacului în valurile 26–30. Verifică lizibilitatea în luptele aglomerate și revenirea la aspectul de bază în port.
 
 ## Faza 7 — Contracte și provocări pentru noile arme
 
