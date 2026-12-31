@@ -76,7 +76,7 @@ public class WaveManager : MonoBehaviour
         public VoyageRelics Relics { get; } = new();
         public WeaponEvolution Evolution { get; } = new();
         public VoyageSupplies Supplies { get; } = new();
-        public VoyageGold Gold { get; } = new();
+        public VoyageGold Gold { get; } = new(startingGold: 25);
         public VoyageSouls Souls { get; }
         public int Experience, Cards, HealthLost;
     }

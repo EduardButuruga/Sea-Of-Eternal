@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: demonic
   m_EditorClassIdentifier: 
   cardName: Blood Bag
-  description: What is in this bag? Increase your liftRegen by 6s but lose 40 speed
-  effect: 6
+  description: Regenerate 5 HP per second but lose 40 speed.
+  effect: 5
   rarity: 3
   icon: {fileID: 21300000, guid: 39a57dbb9dbe12e479b076a4469de1de, type: 3}
   category: 3

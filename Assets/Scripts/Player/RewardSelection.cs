@@ -36,8 +36,8 @@ public class RewardSelection : MonoBehaviour
     public bool Choosing => offered != null;
 
     public bool HasChoices(VoyageChest chest) =>
-        cardDatabase.allCards.Exists(card => card && card.rarity >= chest.Minimum &&
-            CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats));
+        cardDatabase.allCards.Exists(card =>
+            CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats, chest.Minimum));
     private CardButtonBehavior[] cardViews;
     public bool cardChosen = false;
 
@@ -164,7 +164,7 @@ public class RewardSelection : MonoBehaviour
     {
         if (opening || resolving || !cardChosen || offered == null || voyage != WaveManager.Instance?.Run) return;
         var card = currentChosenCard;
-        if (!CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats))
+        if (!CardDatabase.IsAvailable(card, weaponUnlocks, checkboxCtrl, playerStats, activeChest?.Minimum ?? CardRarity.Common))
         {
             var choices = Draw(activeChest);
             if (choices.Count > 0) ShowCards(choices);

@@ -10,7 +10,7 @@ public class CardDatabase : ScriptableObject
         PlayerStats stats, CardRarity minimum = CardRarity.Common)
     {
         // Filter before splitting by weapon so every fallback respects the chest guarantee.
-        var pool = allCards.FindAll(card => card && card.rarity >= minimum && IsAvailable(card, unlocks, toggles, stats));
+        var pool = allCards.FindAll(card => IsAvailable(card, unlocks, toggles, stats, minimum));
         var rewards = new List<Card>();
         var weights = VoyageLuck.CardWeights(minimum, luck);
         int weaponCount = 0;
@@ -37,8 +37,10 @@ public class CardDatabase : ScriptableObject
         return rewards;
     }
 
-    public static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
-        => card && card.CanApply(stats) && Equipped(card.category, unlocks, toggles);
+    public static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats,
+        CardRarity minimum = CardRarity.Common)
+        => card && card.rarity >= minimum && (minimum != CardRarity.Legendary || !card.IsDemonic)
+            && card.CanApply(stats) && Equipped(card.category, unlocks, toggles);
 
     public static bool Equipped(CardCategory category, WeaponUnlocks unlocks, checkboxCtrl toggles)
     {

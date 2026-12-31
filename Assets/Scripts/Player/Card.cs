@@ -10,7 +10,8 @@ public class Card : ScriptableObject
     public string description;
     public float effect;
     public CardRarity rarity;
-    public string RarityLabel => name == "demonic" ? "Demonic" : rarity.ToString();
+    public bool IsDemonic => name == "demonic";
+    public string RarityLabel => IsDemonic ? "Demonic" : rarity.ToString();
     public Sprite icon;
     public CardCategory category;
 

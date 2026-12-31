@@ -44,6 +44,20 @@ public class VoyageGoldTests
     }
 
     [Test]
+    public void StartingGoldIsSpendableOncePerVoyageAndExcludedFromEarnings()
+    {
+        var gold = new WaveManager.VoyageTotals(new SoulWallet()).Gold;
+        Assert.AreEqual(25, gold.Balance);
+        Assert.Zero(gold.Earned);
+        Assert.True(gold.TrySpend(25));
+        Assert.False(gold.TrySpend(1));
+        Assert.False(gold.TryCredit(int.MaxValue));
+        gold.Close();
+        Assert.Zero(gold.Balance);
+        Assert.AreEqual(25, new WaveManager.VoyageTotals(new SoulWallet()).Gold.Balance);
+    }
+
+    [Test]
     public void SpendingDoesNotReduceReportedEarnings()
     {
         var gold = new VoyageGold();

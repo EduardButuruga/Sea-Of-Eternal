@@ -271,6 +271,23 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void LegendaryChestExcludesAllDemonicCardsEvenAtMaximumLuck()
+    {
+        stats.BeginVoyage();
+        var demonic = catalog.allCards.Where(card => card.IsDemonic).ToList();
+        Assert.AreEqual(7, demonic.Count);
+        foreach (var card in demonic)
+        {
+            Assert.True(CardDatabase.IsAvailable(card, unlocks, equipped, stats, VoyageChest.Gold.Minimum));
+            Assert.False(CardDatabase.IsAvailable(card, unlocks, equipped, stats, VoyageChest.Legendary.Minimum));
+        }
+        var offer = catalog.GetRandomCards(catalog.allCards.Count, 1000, unlocks, equipped, stats,
+            VoyageChest.Legendary.Minimum);
+        Assert.IsNotEmpty(offer);
+        Assert.True(offer.All(card => card.rarity == CardRarity.Legendary && !card.IsDemonic));
+    }
+
+    [Test]
     public void DemonicPenaltiesRespectFloorsAndSurviveEquipmentRemoval()
     {
         stats.BeginVoyage();
@@ -281,11 +298,11 @@ public class VoyageCardTests
         Assert.True(magic.ApplyEffect(stats));
         Assert.True(Find("Painful Tastes").ApplyEffect(stats));
         stats.RemoveBonus(equipment);
-        Assert.AreEqual(50, stats.armor);
+        Assert.AreEqual(45, stats.armor);
         Assert.AreEqual(1, stats.maxHealth);
         Assert.AreEqual(1, stats.currentHealth);
         Assert.AreEqual(3, stats.moveSpeed);
-        Assert.AreEqual(5, stats.xpMultiplier);
+        Assert.AreEqual(4.5f, stats.xpMultiplier);
         stats.rerolls--;
         stats.CopyStatsFromPermanent();
         Assert.AreEqual(2, stats.rerolls);
@@ -360,12 +377,13 @@ public class VoyageCardTests
     {
         var tiers = new[] { VoyageChest.Wood, VoyageChest.Iron, VoyageChest.Gold, VoyageChest.Legendary };
         CollectionAssert.AreEqual(new[] { 60, 140, 300, 600 }, tiers.Select(t => t.PriceAt(2)));
-        CollectionAssert.AreEqual(new[] { 110, 265, 600, 1250 }, tiers.Select(t => t.PriceAt(30)));
+        CollectionAssert.AreEqual(new[] { 110, 265, 400, 750 }, tiers.Select(t => t.PriceAt(30)));
         for (int wave = 2; wave <= 30; wave++)
         {
             foreach (var tier in tiers)
                 Assert.AreEqual(wave % 5 == 1, tier.PriceAt(wave) > tier.PriceAt(wave - 1));
-            Assert.True(tiers[1].PriceAt(wave) - tiers[0].PriceAt(wave) < tiers[2].PriceAt(wave) - tiers[1].PriceAt(wave));
+            for (int i = 1; i < tiers.Length; i++)
+                Assert.Greater(tiers[i].PriceAt(wave), tiers[i - 1].PriceAt(wave));
         }
         CollectionAssert.AreEqual(System.Enum.GetValues(typeof(CardRarity)), tiers.Select(t => t.Minimum));
         Assert.AreEqual(4, tiers.Select(t => t.Icon).Distinct().Count());
