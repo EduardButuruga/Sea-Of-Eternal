@@ -287,7 +287,7 @@ public sealed class MerchantItem
         // IDs 91–97
         new(Ammo.Gunpowder, "Gunpowder", 45, "+30% explosion radius"),
         new(Ammo.BurningOil, "Burning Oil", 50, "+25% fire damage"),
-        new(Ammo.Splitter, "Splitter", 60, "+2 shards per fragmentation"),
+        new(Ammo.Splitter, "Splitter", 60, "5 shards with impact effects at 30% damage"),
         new(Ammo.MagneticCore, "Magnetic Core", 55, "+40% pull strength"),
         new(Ammo.BloodPowder, "Blood Powder", 65, "Explosions cause bleeding for 3s"),
         new(Ammo.LuckyBullet, "Lucky Bullet", 55, "10% chance to fire an extra shot"),

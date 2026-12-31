@@ -106,9 +106,13 @@ public class VoyageMarketTests
             Assert.True(state.TryChoose(WeaponKind.HandCannon, 25, legendary));
             var build = new CannonBuild(state, all);
             Assert.AreEqual(branch == 0, build.BlastWave);
-            Assert.AreEqual(branch == 1, build.HotStreak);
+            Assert.AreEqual(branch == 1, build.Minigun);
+            Assert.AreEqual(branch == 1 ? 10 : branch == 2 ? 25 : 20, build.Damage(20));
+            Assert.AreEqual(branch == 1 ? .25f : 1f, build.Interval(1));
+            Assert.AreEqual(branch == 1 ? .5f : 1f, build.ProjectileScale);
+            Assert.AreEqual(specialization == 1 ? .3f : .45f, build.ShardMultiplier);
             Assert.AreEqual(branch == 2, build.RailShot);
-            Assert.AreEqual(branch == 2 ? 20 : 10, build.PrimarySpeed(10));
+            Assert.AreEqual(branch == 2 ? 25 : 10, build.PrimarySpeed(10));
             Assert.AreEqual(branch != 2, build.StopsAfter(400, 1));
             if (branch == 2)
             {
@@ -118,17 +122,17 @@ public class VoyageMarketTests
                 Assert.AreEqual(10, piercing.PrimarySpeed(10));
             }
             Assert.AreEqual(specialization == 0, build.Wildfire);
-            Assert.AreEqual(specialization == 1, build.Ricochet);
+            Assert.AreEqual(specialization == 1, build.FragmentationCombo);
             Assert.AreEqual(specialization == 2, build.Vortex);
             Assert.AreEqual(legendary == 0, build.Aftershock);
             Assert.AreEqual(legendary == 1, build.Eruption);
             Assert.AreEqual(legendary == 2, build.PowderTrail);
             Assert.AreEqual(specialization == 1, build.FirestormShards);
             var bare = new CannonBuild(state, Ammo.None);
-            Assert.False(bare.BlastWave || bare.HotStreak || bare.RailShot || bare.Wildfire ||
-                bare.Ricochet || bare.Vortex || bare.Aftershock || bare.Eruption || bare.PowderTrail || bare.FirestormShards);
+            Assert.False(bare.BlastWave || bare.Minigun || bare.RailShot || bare.Wildfire ||
+                bare.FragmentationCombo || bare.Vortex || bare.Aftershock || bare.Eruption || bare.PowderTrail || bare.FirestormShards);
             Assert.AreEqual(specialization == 1 ? 4 : 0, bare.Shards);
-            Assert.AreEqual(specialization == 1 ? 6 : 0, build.Shards);
+            Assert.AreEqual(specialization == 1 ? 5 : 0, build.Shards);
         }
     }
 
@@ -155,13 +159,13 @@ public class VoyageMarketTests
         Assert.True(market.TrySell(oil, stats, gold));
         var sold = new CannonBuild(state, market.Ammunition);
         Assert.False(sold.FirestormShards);
-        Assert.True(sold.Ricochet);
+        Assert.True(sold.FragmentationCombo);
         Assert.True(market.TrySell(0, stats, gold));
         Assert.AreEqual(Ammo.None, market.Ammunition);
     }
 
     [Test]
-    public void CursedAmmoAffectsBothCannonsAndHotStreakHasATwoSecondLimit()
+    public void CursedAmmoAffectsBothCannonsAndMeteorCountsEnabledShots()
     {
         foreach (var weapon in new[] { WeaponKind.HandCannon, WeaponKind.DoubleCannon })
         {
@@ -171,10 +175,6 @@ public class VoyageMarketTests
             Assert.AreEqual(plain.Interval / .7f, cursed.Interval);
         }
         var combat = new CannonCombat(null);
-        Assert.True(combat.SkipCooldown(true, 0));
-        Assert.False(combat.SkipCooldown(true, 1.99f));
-        Assert.False(combat.SkipCooldown(false, 2));
-        Assert.True(combat.SkipCooldown(true, 2));
         for (int i = 1; i <= 11; i++)
         {
             Assert.False(combat.CountMeteor(false));

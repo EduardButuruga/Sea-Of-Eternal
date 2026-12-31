@@ -136,7 +136,7 @@ MUSCHETARI  |  Echipajul trebuie să fie deblocat și echipat.
 MUNIȚIE  |  Apare pentru echipament compatibil. Un singur exemplar din fiecare.
 91   Pulbere de tun / Gunpowder   |   45 aur   |   +30% rază de explozie
 92   Ulei arzător / Burning Oil   |   50 aur   |   +25% daune de foc
-93   Fragmentator / Splitter   |   60 aur   |   +2 schije la fragmentare
+93   Fragmentator / Splitter   |   60 aur   |   5 schije cu efecte la impact, câte 30% daune
 94   Nucleu magnetic / Magnetic Core   |   55 aur   |   +40% forță de atragere
 95   Pulbere de sânge / Blood Powder   |   65 aur   |   Exploziile aplică sângerare timp de 3 s
 96   Glonț norocos / Lucky Bullet   |   55 aur   |   10% șansă de proiectil suplimentar la focul inițial

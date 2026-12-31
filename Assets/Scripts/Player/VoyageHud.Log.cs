@@ -75,9 +75,12 @@ public sealed partial class VoyageHud
                 var gun = new CannonStats(p, kind, market.Ammunition);
                 var build = new BroadsideBuild(run.Evolution, market.Ammunition);
                 bool side = kind == WeaponKind.DoubleCannon;
-                float interval = side ? build.Interval(gun.Interval) : gun.Interval;
-                stats = $"{gun.Damage:0.#} dmg   /   {interval:0.##}s   /   {gun.CriticalChance:P0} crit";
+                var hand = run.Cannon.Build;
+                float interval = side ? build.Interval(gun.Interval) : hand.Interval(gun.Interval);
+                float damage = side ? gun.Damage : hand.Damage(gun.Damage);
+                stats = $"{damage:0.#} dmg   /   {interval:0.##}s   /   {gun.CriticalChance:P0} crit";
                 if (side) stats += $"   /   {build.Guns(gun.ShotsPerSide)} per side";
+                else if (hand.RailShot) stats += $"   /   {hand.PrimarySpeed(gun.Speed):0.##} speed";
             }
             else if (kind == WeaponKind.Barrels)
             {

@@ -55,7 +55,7 @@ public class VoyageLogTests
         var m = new MusketeerBuild(state, flags);
         bool[] active = state.Primary switch
         {
-            WeaponKind.HandCannon => new[] { h.BlastWave, h.HotStreak, h.RailShot, h.Wildfire, h.Ricochet,
+            WeaponKind.HandCannon => new[] { h.BlastWave, h.Minigun, h.RailShot, h.Wildfire, h.FragmentationCombo,
                 h.Vortex, h.Aftershock, h.Eruption, h.PowderTrail, h.FirestormShards },
             WeaponKind.DoubleCannon => new[] { d.IronWall, d.CrossPattern, d.Brittle, d.Echo(3), d.LongWatch,
                 d.ColdSnap, d.Heavy(2), d.Spiral(2), d.PolarTide, d.Cyclone },

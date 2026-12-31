@@ -67,10 +67,13 @@ public class Bullet : MonoBehaviour
         bullet.turn = turn;
         if (turn != 0) bullet.Invoke(nameof(TurnInward), .28f);
         if (heavy) shot.transform.localScale *= 1.65f;
+        shot.transform.localScale *= build.ProjectileScale;
         bullet.needle = volley != null && originTarget != null;
         if (bullet.needle) shot.transform.localScale *= .62f;
         bullet.kind = kind;
-        bullet.SetDamage(power * stats.HitDamage(critical) * (kind == ShotKind.Main ? 1 : .45f), critical);
+        float damage = build.Damage(stats.Damage) * (critical ? stats.CriticalMultiplier : 1);
+        float fraction = kind == ShotKind.Main ? 1 : kind == ShotKind.Shard ? build.ShardMultiplier : .45f;
+        bullet.SetDamage(power * damage * fraction, critical);
         if (originTarget != null) bullet.hit.Add(originTarget);
         if (kind != ShotKind.Main)
         {
@@ -156,31 +159,18 @@ public class Bullet : MonoBehaviour
         if (!primary && !attack.AllowSecondary(target)) return;
         ++pierceCount;
         int limit = isCriticalHit ? maxPierceCountCritical : maxPierceCount;
-        bool rebound = kind == ShotKind.Shard && build.Ricochet && pierceCount == 1;
         float amount = damage;
-        spent = primary ? build.StopsAfter(pierceCount, limit) : !rebound;
+        spent = !primary || build.StopsAfter(pierceCount, limit);
         if (amount > 0) EnemyImpact.Apply(collision, collision, point, body.linearVelocity, spent);
         var actor = (Component)target;
         if (actor.TryGetComponent(out BroadsideStatus status) && status.Marked) amount *= 1.2f;
         volley?.Hit(target, origin, needle);
         target.StrikeFrom(volley != null ? WeaponKind.DoubleCannon : WeaponKind.HandCannon, amount, isCriticalHit);
-        if (primary)
-            attack?.Impact(point, target, pierceCount == 1, !target.Alive, amount);
-        else if (kind == ShotKind.Shard)
-        {
-            if (build.FirestormShards) attack.Ignite(point, .85f, 2, .08f);
-            if (rebound)
-            {
-                var next = CannonAttack.Nearest(point, 6, target);
-                if (next != null && !hit.Contains(next))
-                {
-                    Vector2 to = (Vector2)((Component)next).transform.position - point;
-                    body.linearVelocity = to.normalized * body.linearVelocity.magnitude;
-                    transform.right = to;
-                }
-                else spent = true;
-            }
-        }
+        // Propagate impact effects once. Only a main projectile can split.
+        if (primary || (kind == ShotKind.Shard && build.FragmentationCombo))
+            attack?.Impact(point, target, primary && pierceCount == 1, !target.Alive, amount, isCriticalHit);
+        if (kind == ShotKind.Shard && build.FirestormShards)
+            attack.Ignite(point, .85f, 2, .08f);
         if (spent) Release();
     }
 }

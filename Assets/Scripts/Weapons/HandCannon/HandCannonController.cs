@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class CannonController : MonoBehaviour
@@ -17,8 +16,8 @@ public class CannonController : MonoBehaviour
     public AudioSource audioSource; // Componenta AudioSource
     public AudioClip shootSound; // Sunetul de împușcare
 
-    private bool canFire = true;
-    private Coroutine cooldown;
+    private float nextFire;
+    private bool waitingForAnimation;
     private bool isCriticalHit; // Variabilă pentru a stoca dacă lovitura este critică
 
     private float pivotOffset;
@@ -66,18 +65,33 @@ public class CannonController : MonoBehaviour
 
     public bool TryFireAt(Vector2 point)
     {
-        if (!canFire || !isActiveAndEnabled || WeaponCommands.Paused || playerController.isInPort) return false;
+        if (Time.time < nextFire || !isActiveAndEnabled || WeaponCommands.Paused || playerController.isInPort) return false;
         lastMousePosition = point;
-        var stats = new CannonStats(playerStats, WeaponKind.HandCannon,
-            WaveManager.Instance?.Run?.Market.Ammunition ?? Ammo.None);
+        var run = WaveManager.Instance?.Run;
+        if (run == null) return false;
+        var build = run.Cannon.Build;
+        var stats = new CannonStats(playerStats, WeaponKind.HandCannon, build.Items);
         isCriticalHit = Random.value < stats.CriticalChance;
+        float interval = build.Interval(stats.Interval);
+        // Keep the cadence stable across frame boundaries without banking idle time.
+        if (!build.Minigun || nextFire < Time.time - Time.deltaTime) nextFire = Time.time;
+        nextFire += interval;
+        waitingForAnimation = !build.Minigun;
+        animator.speed = build.Minigun ? 4 : 1;
         animator.SetTrigger("Shoot");
-        cooldown = StartCoroutine(Cooldown(stats.Interval));
+        if (build.Minigun) LaunchShot();
         return true;
     }
 
-    // Shoot.anim controls the launch frame. Aim and critical roll belong to the click.
+    // Minigun fires immediately so the length of Shoot.anim cannot cap its rate.
     public void FireCannonball()
+    {
+        if (!waitingForAnimation) return;
+        waitingForAnimation = false;
+        LaunchShot();
+    }
+
+    private void LaunchShot()
     {
         var run = WaveManager.Instance?.Run;
         if (run == null || !playerController || playerController.isInPort) return;
@@ -87,19 +101,7 @@ public class CannonController : MonoBehaviour
         var attack = new CannonAttack(run.Cannon, cannonballPrefab,
             new CannonStats(playerStats, WeaponKind.HandCannon, run.Market.Ammunition));
         attack.Launch(cannonTip.position, direction, velocity, isCriticalHit, lastMousePosition);
-        if (attack.FreeReload && !canFire)
-        {
-            StopCoroutine(cooldown);
-            canFire = true;
-        }
         if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
-    }
-
-    private IEnumerator Cooldown(float interval)
-    {
-        canFire = false;
-        yield return new WaitForSeconds(interval);
-        canFire = true;
     }
 
     public void SetCannonPoint(Transform point)
@@ -121,10 +123,10 @@ public class CannonController : MonoBehaviour
 
     public void ResetCannon()
     {
-        // Deactivation on death stops the cooldown coroutine before it can finish.
-        canFire = true;
+        nextFire = 0;
+        waitingForAnimation = false;
+        animator.speed = 1;
         gameObject.SetActive(true);
         transform.position = new Vector3(-0.968f, -0.58f, 0f);
-        canFire = true;
     }
 }

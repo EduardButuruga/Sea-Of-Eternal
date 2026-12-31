@@ -8,11 +8,11 @@ public sealed class ComboTestSelection
 
         public string Description => Id switch
         {
-            "H01" => "The edge of the explosion pushes small enemies back.",
-            "H02" => "An extra projectile lets your next shot skip reloading. Triggers once every 2 seconds.",
-            "H03" => "Pointed shots fly twice as fast and pierce unlimited enemies.",
+            "H01" => "Explosions send out a shockwave with no knockback.",
+            "H02" => "4x fire rate, 50% damage and half-size cannonballs.",
+            "H03" => "Pointed shots gain +150% speed, +5 damage and unlimited piercing.",
             "H04" => "The first enemy you ignite spreads the fire to a nearby enemy.",
-            "H05" => "Each fragment bounces once toward another enemy.",
+            "H05" => "First impact releases 5 shards, each dealing 30% damage and applying impact effects.",
             "H06" => "Whirlpools pull foes for 3s and deal 15% cannon damage every 0.5s.",
             "H07" => "Each meteor sends out a delayed shockwave for 40% of its damage.",
             "H08" => "Each lava pool fires 3 projectiles when it expires.",
@@ -75,10 +75,10 @@ public sealed class ComboTestSelection
     private static readonly Recipe[] recipes =
     {
         new("H01", "Explosive Shot", "Blast Wave", 0, Ammo.Gunpowder),
-        new("H02", "Rapid Fire", "Hot Streak", 1, Ammo.LuckyBullet),
+        new("H02", "Rapid Fire", "Minigun", 1, Ammo.LuckyBullet),
         new("H03", "Piercing Shot", "Rail Shot", 2, Ammo.CursedAmmo),
         new("H04", "Incendiary", "Wildfire", 3, Ammo.BurningOil),
-        new("H05", "Fragmentation", "Ricochet", 4, Ammo.Splitter),
+        new("H05", "Fragmentation", "Fragmentation", 4, Ammo.Splitter),
         new("H06", "Implosion", "Vortex", 5, Ammo.MagneticCore),
         new("H07", "Meteor Cannon", "Aftershock", 6, Ammo.HeavyShot),
         new("H08", "Volcanic Cannon", "Eruption", 7, Ammo.HotChamber),
