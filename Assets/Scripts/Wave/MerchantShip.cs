@@ -22,7 +22,7 @@ public sealed class MerchantShip : MonoBehaviour
             new Vector2(.5f, .04f), 30, 0, SpriteMeshType.FullRect);
         var hull = gameObject.AddComponent<SpriteRenderer>();
         hull.sprite = sprite;
-        hull.flipX = role != Role.Hunters;
+        hull.flipX = true;
         hull.sortingLayerID = player.sortingLayerID;
         hull.sortingOrder = player.sortingOrder - 1;
 
@@ -37,18 +37,29 @@ public sealed class MerchantShip : MonoBehaviour
         mirror.color = new Color(.36f, .64f, .74f, .27f);
     }
 
-    public Vector2 Sail(Camera camera, WavePreparation timer)
+    public static Vector2 ViewportPosition(Role role, WavePreparation timer) =>
+        ViewportPosition(role, timer, out _, out _);
+
+    private static Vector2 ViewportPosition(Role role, WavePreparation timer, out float motion, out float exit)
     {
         bool hunters = role == Role.Hunters;
         bool supplies = role == Role.Supplies;
-        float motion = (timer.Elapsed + timer.Departure) * 2.4f + (int)role * 1.5f;
+        motion = (timer.Elapsed + timer.Departure) * 2.4f + (int)role * 1.5f;
         float arrival = Mathf.SmoothStep(0, 1, timer.Elapsed / WavePreparation.SailingTime);
-        float exit = Mathf.SmoothStep(0, 1, timer.Departure / WavePreparation.SailingTime);
-        float x = Mathf.Lerp(1.13f, .766f, arrival) - .16f * exit;
+        exit = Mathf.SmoothStep(0, 1, timer.Departure / WavePreparation.SailingTime);
+        // The hunters lead the convoy and pass above the player on their way to the left berth.
+        float x = hunters ? Mathf.Lerp(1.13f, .234f, arrival) : Mathf.Lerp(1.32f, .766f, arrival);
+        x -= .16f * exit;
         float y = (supplies ? .19f - .51f * exit : .5f + .61f * exit) + .009f * Mathf.Sin(motion);
-        var point = new Vector3(hunters ? 1 - x : x, y, -camera.transform.position.z);
-        transform.position = camera.ViewportToWorldPoint(point);
-        float tilt = (hunters || supplies ? 1f : -1f) * 12 * Mathf.Sin(exit * Mathf.PI);
+        if (hunters) y += .18f * Mathf.Sin(arrival * Mathf.PI);
+        return new Vector2(x, y);
+    }
+
+    public Vector2 Sail(Camera camera, WavePreparation timer)
+    {
+        var point = ViewportPosition(role, timer, out float motion, out float exit);
+        transform.position = camera.ViewportToWorldPoint(new Vector3(point.x, point.y, -camera.transform.position.z));
+        float tilt = (role == Role.Supplies ? 1f : -1f) * 12 * Mathf.Sin(exit * Mathf.PI);
         transform.rotation = Quaternion.Euler(0, 0, tilt + 1.8f * Mathf.Sin(motion + 1));
         reflection.localScale = new Vector3(.98f, .45f + .05f * Mathf.Sin(motion * 2), 1);
         return point;

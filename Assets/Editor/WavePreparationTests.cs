@@ -2,6 +2,27 @@ using NUnit.Framework;
 
 public class WavePreparationTests
 {
+    [TestCase(MerchantShip.Role.Merchant, .766f)]
+    [TestCase(MerchantShip.Role.Supplies, .766f)]
+    [TestCase(MerchantShip.Role.Hunters, .234f)]
+    public void VisitorsSailFromRightToTheirBerths(MerchantShip.Role role, float berth)
+    {
+        var timer = new WavePreparation();
+        timer.Begin(0);
+        float previous = MerchantShip.ViewportPosition(role, timer).x;
+        Assert.Greater(previous, 1f);
+        for (int i = 0; i < 32; i++)
+        {
+            timer.Tick(WavePreparation.SailingTime / 32);
+            var point = MerchantShip.ViewportPosition(role, timer);
+            Assert.Less(point.x, previous);
+            if (role == MerchantShip.Role.Hunters && UnityEngine.Mathf.Abs(point.x - .5f) < .1f)
+                Assert.Greater(point.y, .6f);
+            previous = point.x;
+        }
+        Assert.AreEqual(berth, previous, .001f);
+    }
+
     [Test]
     public void StartsAutomaticallyAfterSixSecondsOfPlay()
     {
