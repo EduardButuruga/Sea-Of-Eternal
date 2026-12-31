@@ -71,6 +71,7 @@ public class WaveManager : MonoBehaviour
 
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
+    private VoyageHud evolutionHud;
     public FloatingChest WaterChest { get; private set; }
 
     private void PrepareWaterChest()
@@ -221,7 +222,21 @@ public class WaveManager : MonoBehaviour
             }
             // The preparation panel replaces the incoming announcement after wave one.
             var stats = PlayerHealth.Instance.playerStats;
-            var weapons = stats.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks;
+            var selection = stats.GetComponent<PlayerXp>().rewardSelection;
+            var weapons = selection.weaponUnlocks;
+            if (waveConfig.bossPrefab)
+            {
+                // A harpoon delivery or the pause menu may already own the screen.
+                while (Time.timeScale == 0f) yield return null;
+                var offers = EvolutionOffer.Available(Run.Evolution, currentWave + 1, weapons, selection.checkboxCtrl);
+                if (offers.Length > 0 && PlayerHealth.Instance.healthBar.TryGetComponent(out evolutionHud)
+                    && evolutionHud.isActiveAndEnabled)
+                {
+                    evolutionHud.ShowEvolution(Run, offers);
+                    while (evolutionHud && evolutionHud.ChoosingEvolution) yield return null;
+                }
+                evolutionHud = null;
+            }
             bool targetsAvailable = Array.TrueForAll(BountyScroll.All, scroll => ResolveBountyEnemy(scroll));
             Run.Market.Prepare(currentWave + 2, waves[currentWave + 1].bossPrefab, stats, weapons, targetsAvailable);
             Preparation.Begin(Run.Souls.Earned - beforeReward);
@@ -320,6 +335,8 @@ public class WaveManager : MonoBehaviour
 
     public void FinishVoyage()
     {
+        if (evolutionHud) evolutionHud.CloseEvolution();
+        evolutionHud = null;
         ClearWaterChest();
         Preparation.Reset();
         Run?.Supplies.EndWave();

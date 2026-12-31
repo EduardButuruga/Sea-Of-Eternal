@@ -38,6 +38,62 @@ public class VoyageCardTests
     [TearDown]
     public void TearDown() => Object.DestroyImmediate(stats.gameObject);
 
+    [Test]
+    public void EvolutionRequiresAnEquippedWeaponWithACompleteCatalog()
+    {
+        var state = new WeaponEvolution();
+        unlocks.isDoubleCannonUnlocked = true;
+        unlocks.isHandCannonUnlocked = false;
+        Assert.IsEmpty(EvolutionOffer.Available(state, 5, unlocks, equipped));
+        unlocks.isHandCannonUnlocked = true;
+        equipped.HandCannon.SetIsOnWithoutNotify(false);
+        Assert.IsEmpty(EvolutionOffer.Available(state, 5, unlocks, equipped));
+        equipped.HandCannon.SetIsOnWithoutNotify(true);
+        Assert.IsEmpty(EvolutionOffer.Available(state, 15, unlocks, equipped));
+        Assert.IsEmpty(EvolutionOffer.Available(state, 25, unlocks, equipped));
+        var offer = EvolutionOffer.Available(state, 5, unlocks, equipped).Single();
+        Assert.AreEqual(WeaponKind.HandCannon, offer.Weapon);
+        Assert.IsNull(state.Primary);
+        Assert.IsTrue(state.TryChoose(offer.Weapon, 5, 0));
+        Assert.IsEmpty(EvolutionOffer.Available(state, 5, unlocks, equipped));
+        equipped.HandCannon.SetIsOnWithoutNotify(false);
+        Assert.IsEmpty(EvolutionOffer.Available(state, 15, unlocks, equipped));
+    }
+
+    [Test]
+    public void EveryHandCannonPathHasThreeDistinctChoicesAtEachMilestone()
+    {
+        unlocks.isHandCannonUnlocked = true;
+        var atlas = Resources.Load<Texture2D>("Merchant/Evolution");
+        Assert.AreEqual(9 * atlas.height, atlas.width);
+        for (int path = 0; path < 27; path++)
+        {
+            var state = new WeaponEvolution();
+            int digits = path;
+            string history = "";
+            for (int wave = 1; wave <= 30; wave++)
+            {
+                var offers = EvolutionOffer.Available(state, wave, unlocks, equipped);
+                if (wave != 5 && wave != 15 && wave != 25)
+                {
+                    Assert.IsEmpty(offers);
+                    continue;
+                }
+                var offer = offers.Single();
+                Assert.AreEqual(history, offer.PreviousChoices);
+                Assert.AreEqual(3, offer.Choices.Count);
+                Assert.AreEqual(3, offer.Choices.Select(choice => choice.Name).Distinct().Count());
+                int index = digits % 3;
+                digits /= 3;
+                Assert.AreEqual((wave - 5) / 10 * 3 + index, offer.Choices[index].Icon);
+                history += (history == "" ? "" : "   /   ") + offer.Choices[index].Name;
+                Assert.True(state.TryChoose(offer.Weapon, wave, index));
+                Assert.False(state.TryChoose(offer.Weapon, wave, index));
+            }
+            Assert.IsTrue(state.Legendary.HasValue);
+        }
+    }
+
     private Card Find(string title) => catalog.allCards.First(c => c.cardName == title);
 
     [Test]

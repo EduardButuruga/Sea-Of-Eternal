@@ -40,7 +40,7 @@ public class CardDatabase : ScriptableObject
     public static bool IsAvailable(Card card, WeaponUnlocks unlocks, checkboxCtrl toggles, PlayerStats stats)
         => card && card.CanApply(stats) && Equipped(card.category, unlocks, toggles);
 
-    private static bool Equipped(CardCategory category, WeaponUnlocks unlocks, checkboxCtrl toggles)
+    public static bool Equipped(CardCategory category, WeaponUnlocks unlocks, checkboxCtrl toggles)
     {
         if (category == CardCategory.OverallStats) return true;
         if (!unlocks || !toggles) return false;

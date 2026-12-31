@@ -265,6 +265,7 @@ public sealed partial class VoyageHud : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseEvolution();
         CloseShop();
         HideVisitors();
         if (notice) notice.gameObject.SetActive(false);

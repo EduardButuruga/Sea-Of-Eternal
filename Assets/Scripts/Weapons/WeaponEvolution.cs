@@ -8,23 +8,32 @@ public sealed class WeaponEvolution
     public int? Specialization { get; private set; }
     public int? Legendary { get; private set; }
 
-    // The boss screen will supply an equipped weapon and a zero-based option.
+    public bool CanChoose(WeaponKind weapon, int wave)
+    {
+        if (weapon is not (WeaponKind.HandCannon or WeaponKind.DoubleCannon or WeaponKind.Barrels or WeaponKind.Harpoon)) return false;
+        if (Primary.HasValue && Primary != weapon) return false;
+        return wave switch
+        {
+            5 => !Branch.HasValue,
+            15 => Branch.HasValue && !Specialization.HasValue,
+            25 => Specialization.HasValue && !Legendary.HasValue,
+            _ => false
+        };
+    }
+
     public bool TryChoose(WeaponKind weapon, int wave, int option)
     {
-        if (option < 0 || option >= 3 ||
-            weapon is not (WeaponKind.HandCannon or WeaponKind.DoubleCannon or WeaponKind.Barrels or WeaponKind.Harpoon))
-            return false;
-        if (Primary.HasValue && Primary != weapon) return false;
+        if (option < 0 || option >= 3 || !CanChoose(weapon, wave)) return false;
         switch (wave)
         {
-            case 5 when !Branch.HasValue:
+            case 5:
                 Primary = weapon;
                 Branch = option;
                 return true;
-            case 15 when Branch.HasValue && !Specialization.HasValue:
+            case 15:
                 Specialization = option;
                 return true;
-            case 25 when Specialization.HasValue && !Legendary.HasValue:
+            case 25:
                 Legendary = option;
                 return true;
             default:
