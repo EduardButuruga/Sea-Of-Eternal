@@ -81,6 +81,11 @@ public class SaveLoadManager : MonoBehaviour
             }
         };
 
+        if (unlockManager.weaponUnlocks.isMusketeersUnlocked)
+        {
+            gameData.unlockedWeapons.Add(UnlockManager.CrewName);
+            gameData.crewDisabled = !unlockManager.weaponUnlocks.equipMusketeers;
+        }
         foreach (var weapon in unlockManager.weapons)
         {
             if (!weapon.buyButton.gameObject.activeSelf)
@@ -198,7 +203,7 @@ public class SaveLoadManager : MonoBehaviour
         prices.arsenalHubUpgrades.bulletsPerSidePrice = gameData.arsenalHubUpgradesData.bulletsPerSidePrice;
         prices.arsenalHubUpgrades.attackVelocityPrice = gameData.arsenalHubUpgradesData.attackVelocityPrice;
 
-        unlockManager.UpdateWeaponStates(gameData.unlockedWeapons);
+        unlockManager.UpdateWeaponStates(gameData.unlockedWeapons, gameData.crewDisabled);
         return true;
     }
 }

@@ -194,6 +194,17 @@ public sealed class CannonballEffects : MonoBehaviour
         }
     }
 
+    public void MusketFlash(Vector2 point, Vector2 aim)
+    {
+        Particle(sparks, point, Vector2.zero, .84f, .13f, new Color(1,.75f,.19f));
+        Particle(sparks, point + aim * .19f, aim * 2.4f, .55f, .1f, Color.white);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 v = aim * random.NextFloat(.7f,1.8f) + Vector2.up * random.NextFloat(.5f,1.5f);
+            Particle(smoke, point, v, random.NextFloat(.32f,.65f), .46f, new Color(1,.9f,.74f,.46f));
+        }
+    }
+
     public void Embers(Vector2 point, float radius, Color tint)
     {
         Particle(sparks, point, Vector2.zero, radius * 1.8f, .22f, tint);

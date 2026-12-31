@@ -126,6 +126,51 @@ public sealed class VoyagePanels : MonoBehaviour
         }
     }
 
+    private UnlockManager armorer;
+    private Button crewBuy;
+    private Toggle crewToggle;
+    private RawImage crewIcon;
+    private Text crewName, crewOwned;
+
+    private void BuildCrewRow(Transform root, float y)
+    {
+        armorer = FindAnyObjectByType<UnlockManager>(FindObjectsInactive.Include);
+        crewIcon = New<RawImage>(root, "Musketeer emblem");
+        crewIcon.texture = MusketeerArt.Soldier.texture;
+        Place(crewIcon.rectTransform, -360, y, 65, 65);
+        crewName = Label(root, "???", -156, y, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
+        crewOwned = Label(root, "Owned", 304, y, 206, 54, 34, GreenInk);
+        var image = New<Image>(root, "Unlock Musketeers");
+        image.raycastTarget = true;
+        crewBuy = image.gameObject.AddComponent<Button>();
+        crewBuy.targetGraphic = image;
+        ButtonStyle(crewBuy, 304, y, 210, 66);
+        Label(image.transform, "Buy", -53, 0, 76, 46, 31, Ink);
+        SoulIcon(image.transform, 4, 0, 38);
+        Label(image.transform, UnlockManager.CrewPrice.ToString(), 59, 0, 72, 48, 30, Ink);
+        crewBuy.onClick.AddListener(armorer.BuyCrew);
+
+        var sample = System.Array.Find(panels, panel => panel.cardSet).cardSet;
+        crewToggle = Instantiate(sample, root, false);
+        crewToggle.name = "Equip Musketeers";
+        crewToggle.group = null;
+        crewToggle.onValueChanged = new Toggle.ToggleEvent();
+        crewToggle.onValueChanged.AddListener(value => armorer.weaponUnlocks.equipMusketeers = value);
+        Place((RectTransform)crewToggle.transform, 74, y, 80, 72);
+        RefreshCrew();
+    }
+
+    private void RefreshCrew()
+    {
+        var weapons = armorer.weaponUnlocks;
+        bool owned = weapons.isMusketeersUnlocked;
+        crewBuy.gameObject.SetActive(!owned);
+        crewOwned.enabled = crewIcon.enabled = owned;
+        crewName.text = owned ? UnlockManager.CrewName : "???";
+        crewToggle.gameObject.SetActive(owned);
+        crewToggle.SetIsOnWithoutNotify(weapons.equipMusketeers);
+    }
+
     private void BuildArmory()
     {
         var root = armory.rectTransform;
@@ -179,8 +224,7 @@ public sealed class VoyagePanels : MonoBehaviour
             RefreshWeapon(panel);
             y -= 72;
         }
-        // Musketeers has no unlock action yet.
-        Label(root, "???", -156, y, 304, 56, 34, Ink, TextAnchor.MiddleLeft);
+        BuildCrewRow(root, y);
         Rule(root, -221, 804);
         ButtonStyle(armoryClose, 0, -275, 242, 68);
         armoryBack.transform.SetParent(armoryClose.transform, false);
@@ -240,6 +284,8 @@ public sealed class VoyagePanels : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (armory.isActiveAndEnabled && (crewBuy.gameObject.activeSelf == armorer.weaponUnlocks.isMusketeersUnlocked ||
+            crewToggle.isOn != armorer.weaponUnlocks.equipMusketeers)) RefreshCrew();
         foreach (var panel in panels)
         {
             if (armory.isActiveAndEnabled && panel.owned && panel.owned.enabled == panel.unlock.gameObject.activeSelf)

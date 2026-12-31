@@ -14,7 +14,7 @@ public class CardDatabase : ScriptableObject
         var rewards = new List<Card>();
         var weights = VoyageLuck.CardWeights(minimum, luck);
         int weaponCount = 0;
-        foreach (var type in new[] { CardCategory.HandCannon, CardCategory.DoubleCannon, CardCategory.Barrel })
+        foreach (var type in new[] { CardCategory.HandCannon, CardCategory.DoubleCannon, CardCategory.Barrel, CardCategory.Musketeers })
             if (Equipped(type, unlocks, toggles)) weaponCount++;
         while (rewards.Count < count && pool.Count > 0)
         {
@@ -43,6 +43,7 @@ public class CardDatabase : ScriptableObject
     public static bool Equipped(CardCategory category, WeaponUnlocks unlocks, checkboxCtrl toggles)
     {
         if (category == CardCategory.OverallStats) return true;
+        if (category == CardCategory.Musketeers) return unlocks && unlocks.MusketeersActive;
         if (!unlocks || !toggles) return false;
         return category switch
         {

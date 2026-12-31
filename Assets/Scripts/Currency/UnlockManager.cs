@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +19,16 @@ public class UnlockManager : MonoBehaviour
         public MonoBehaviour scriptToEnable;
         [System.NonSerialized] public Color lockedColor;
         [System.NonSerialized] public bool initiallyActive;
+    }
+
+    public const string CrewName = "Musketeers";
+    public const int CrewPrice = 45;
+
+    public void BuyCrew()
+    {
+        if (weaponUnlocks.isMusketeersUnlocked || !CoinManager.instance.TrySpendInPort(CrewPrice)) return;
+        weaponUnlocks.isMusketeersUnlocked = true;
+        weaponUnlocks.equipMusketeers = true;
     }
 
     public Weapon[] weapons;
@@ -57,8 +67,10 @@ public class UnlockManager : MonoBehaviour
             SetOwned(weapon, true);
     }
 
-    public void UpdateWeaponStates(List<string> unlockedWeapons)
+    public void UpdateWeaponStates(List<string> unlockedWeapons, bool crewDisabled = false)
     {
+        weaponUnlocks.isMusketeersUnlocked = unlockedWeapons.Contains(CrewName);
+        weaponUnlocks.equipMusketeers = !crewDisabled;
         // Loading replaces ownership, including purchases made since the last save.
         foreach (var weapon in weapons)
             SetOwned(weapon, weapon.price == 0 || unlockedWeapons.Contains(weapon.name));

@@ -63,19 +63,21 @@ public class WaveManager : MonoBehaviour
         public int Seconds => (int)(Time.timeAsDouble - departure);
         public VoyageMarket Market { get; }
         public CannonCombat Cannon { get; }
-        public VoyageTotals()
+        public VoyageTotals(SoulWallet wallet = null)
         {
+            Souls = new VoyageSouls(wallet ?? CoinManager.instance.Souls);
             Market = new VoyageMarket(Evolution);
             Cannon = new CannonCombat(this);
         }
         public WeaponEvolution Evolution { get; } = new();
         public VoyageSupplies Supplies { get; } = new();
         public VoyageGold Gold { get; } = new();
-        public VoyageSouls Souls { get; } = new(CoinManager.instance.Souls);
+        public VoyageSouls Souls { get; }
         public int Experience, Cards, HealthLost;
     }
 
     public bool CombatActive { get; private set; }
+    public Musketeers Crew { get; private set; }
     public BarrelField Barrels { get; private set; }
     public VoyageTotals Run { get; private set; }
     public WavePreparation Preparation { get; } = new();
@@ -121,12 +123,21 @@ public class WaveManager : MonoBehaviour
         Run?.Souls.RecordBossKill(currentWave + 1);
     }
 
-    public void StartWaves()
+    public void StartWaves() => StartWaves(null);
+
+    internal void StartWaves(VoyageTotals voyage)
     {
         if (Run != null || currentWave >= waves.Count) return;
-        Run = new VoyageTotals();
+        Run = voyage ?? new VoyageTotals();
+        UpdateWaveText();
         CombatActive = true;
         Barrels = new GameObject("Barrel field").AddComponent<BarrelField>();
+        var player = PlayerHealth.Instance.playerStats;
+        if (player.GetComponent<PlayerXp>().rewardSelection.weaponUnlocks.MusketeersActive)
+        {
+            Crew = new GameObject("Musketeer crew").AddComponent<Musketeers>();
+            Crew.Initialize(this, player);
+        }
         StartCoroutine(SpawnWaves());
     }
 
@@ -356,6 +367,12 @@ public class WaveManager : MonoBehaviour
         CombatActive = false;
         if (PlayerHealth.Instance) PlayerHealth.Instance.GetComponent<HarpoonController>()?.CancelAll();
         Preparation.Reset();
+        if (Crew)
+        {
+            Crew.gameObject.SetActive(false);
+            Destroy(Crew.gameObject);
+            Crew = null;
+        }
         if (Barrels)
         {
             Barrels.Clear();

@@ -15,7 +15,13 @@ public class PortPriceTests
                 .SelectMany(root => root.GetComponentsInChildren<UnlockManager>(true)).Single();
             manager.UpdateWeaponStates(new() { "Harpoon" });
             Assert.IsTrue(manager.weaponUnlocks.isHarpoonUnlocked);
+            manager.UpdateWeaponStates(new() { UnlockManager.CrewName });
+            Assert.True(manager.weaponUnlocks.MusketeersActive);
+            manager.UpdateWeaponStates(new() { UnlockManager.CrewName }, true);
+            Assert.True(manager.weaponUnlocks.isMusketeersUnlocked);
+            Assert.False(manager.weaponUnlocks.MusketeersActive);
             manager.UpdateWeaponStates(new());
+            Assert.False(manager.weaponUnlocks.isMusketeersUnlocked);
             Assert.IsTrue(manager.weaponUnlocks.isHandCannonUnlocked);
             Assert.IsFalse(manager.weaponUnlocks.isHarpoonUnlocked);
             foreach (var weapon in manager.weapons)
@@ -73,6 +79,7 @@ public class PortPriceTests
             var unlocks = roots.SelectMany(r => r.GetComponentsInChildren<UnlockManager>(true)).Single();
             int unlockCost = unlocks.weapons.Sum(w => w.price);
             Assert.That(unlockCost, Is.InRange(rewards[5] + 1, rewards[6]));
+            Assert.That(unlockCost + UnlockManager.CrewPrice, Is.InRange(rewards[6] + 1, rewards[7]));
             Assert.AreEqual(0, unlocks.weapons.Single(w => w.name == "Cannon").price);
             Assert.LessOrEqual(ship.maxHealthPrice + prices.artilleryUpgrades.damagePrice, rewards[3]);
         }

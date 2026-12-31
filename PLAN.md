@@ -1,6 +1,6 @@
 # Sea of Eternal — plan de implementare
 
-**Progres: 26/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează Musketeers în etapa 27. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
+**Progres: 27/40.** [Auditul etapei 01](AUDIT.md) documentează starea inițială. Urmează evoluțiile Musketeers în etapa 28. [Ghidul de arhitectură](ARCHITECTURE.md) descrie statisticile, progresia, soldul permanent Souls și aurul expediției.
 
 ## Experiența urmărită
 
@@ -78,7 +78,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 
 ## Faza 4 — Cuferele și cărțile
 
-- [x] **16. Cărți de statistici.** Cele 76 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Selecția apare la deschiderea cuferelor.
+- [x] **16. Cărți de statistici.** Cele 80 de cărți din catalog arată statisticile înainte și după alegere. Doar confirmarea aplică efectele pentru expediția curentă. Se păstrează filtrele de arme, limitele și unicitatea numelor. Selecția apare la deschiderea cuferelor.
 - [x] **17. Tipuri de cufere.** [Catalogul](Assets/Scripts/Currency/VoyageChest.cs) stabilește prețurile provizorii în aur și pragul minim pentru fiecare carte, inclusiv după reroll. Wood costă 30 (Common), Iron 60 (Rare), Gold 100 (Epic) și Legendary 160 (Legendary).
 - [x] **18. Recompense.** [Luck](Assets/Scripts/Currency/VoyageLuck.cs) modifică probabilitățile pe tip de cufăr și aurul de la inamici și boși. Raritățile indisponibile sunt excluse înainte de extragere, păstrând pragul minim. Aurul variază între −25% și +50% față de recompensa la Luck 0.
 - [x] **19. Cufere plutitoare.** Cu harponul deblocat, apare un cufăr cu cărți în valurile 1, 4, 7 (Wood), 10, 13, 16 (Iron), 19, 22, 25 (Gold) și 28 (Legendary). Click dreapta pe cufărul aflat în raza harponului îl aduce la navă. Cuferele ignorate nu blochează valul.
@@ -95,7 +95,7 @@ Două victorii finanțează în total 23 de îmbunătățiri mixte ale navei, ia
 ## Faza 6 — Toate cele cinci arme și combinațiile dintre ele
 
 - [x] **26. Harpoon.** Click dreapta prioritizează cuferele și comorile țintite. În luptă, harponul străpunge inamicii chiar înainte de prima evoluție. Cele 27 de trasee includ atragere, electricitate, imobilizare și [A01–A10](COMBOS.md).
-- [ ] **27. Musketeers.** Introdu a cincea și ultima armă, cu echipaj vizibil, țintire automată și reîncărcare. Integrează deblocarea în port, echiparea, salvările vechi, cărțile și cele 15 iteme propuse, 76–90. Verifică funcționarea ca armă secundară înainte de evoluții.
+- [x] **27. Musketeers.** A cincea armă se deblochează în port pentru 45 Souls. Focurile pornesc automat din puncte diferite ale punții, fără personaje vizibile. După fiecare serie urmează reîncărcarea. Salvările păstrează proprietatea și echiparea. Patru cărți și [15 obiecte](ITEME.txt) modifică statisticile în expediție. Până la etapa 28, arma este secundară.
 - [ ] **28. Evoluțiile Musketeers.** Adaugă lunetiști, salve și echipaj spectral, apoi M01–M10. Limitează numărul aliaților și împiedică fantomele să invoce alte fantome. Verifică toate cele cinci arme în selectorul de la valul 5.
 - [ ] **29. Relicve și echipamente.** După valurile 10 și 20 oferă câte o relicvă din trei pasive distincte, fără duplicate. Două relicve pe expediție. Organizează echipamentele pe bordaj, pânze, ancore și muniție. Păstrează efectele cumpărăturilor existente și verifică înlocuirea echipamentului fără dublarea bonusurilor.
 - [ ] **30. Combinații între arme și prezentarea Legendary.** Implementează X01–X07 din [COMBOS.md](COMBOS.md) cu o singură armă evoluată. Adaugă transformarea vizuală și sunetul fiecărei opțiuni Legendary. Verifică declanșările simultane, eliminarea itemelor și limitele reacțiilor în lanț.

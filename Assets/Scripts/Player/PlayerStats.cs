@@ -31,7 +31,18 @@ public enum ShipStat
     LaunchSpeed,
     ReturnSpeed,
     MaxDistance,
-    DamageTaken
+    DamageTaken,
+    MusketDamage,
+    MusketRange,
+    MusketDetection,
+    MusketReload,
+    MusketRate,
+    MusketCrit,
+    MusketMultiplier,
+    MusketFinish,
+    MusketClose,
+    MusketBoss,
+    MusketCount
 }
 
 public sealed class StatBonus
@@ -113,6 +124,17 @@ public class PlayerStats : ShipStats
         float amount = bonus.Amount;
         switch (bonus.Stat)
         {
+            case ShipStat.MusketDamage: musketDamage = musketDamage + amount; break;
+            case ShipStat.MusketRange: musketRange = musketRange + amount; break;
+            case ShipStat.MusketDetection: musketDetection = musketDetection + amount; break;
+            case ShipStat.MusketReload: musketReload = Mathf.Max(.45f, musketReload + amount); break;
+            case ShipStat.MusketRate: musketRate = Mathf.Clamp(musketRate + amount, 1, 15); break;
+            case ShipStat.MusketCrit: musketCrit = Mathf.Clamp01(musketCrit + amount); break;
+            case ShipStat.MusketMultiplier: musketMultiplier = musketMultiplier + amount; break;
+            case ShipStat.MusketFinish: musketFinish = musketFinish + amount; break;
+            case ShipStat.MusketClose: musketClose = musketClose + amount; break;
+            case ShipStat.MusketBoss: musketBoss = musketBoss + amount; break;
+            case ShipStat.MusketCount: musketCount = Mathf.Min(10, musketCount + (int)amount); break;
             case ShipStat.DamageTaken:
                 DamageTakenMultiplier += amount;
                 break;

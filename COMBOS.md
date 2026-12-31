@@ -12,7 +12,7 @@
 
 ## Iteme pentru magazin
 
-ID-urile 01–75 și 91–97 sunt disponibile în [catalogul comerciantului](ITEME.txt). Se păstrează cele trei oferte ale comerciantului. Itemele de efect intră în rotație când arma echipată le poate folosi. ID-urile 91–97 sunt generale și pot fi folosite și de arme secundare compatibile.
+ID-urile 01–97 sunt disponibile în [catalogul comerciantului](ITEME.txt). Se păstrează cele trei oferte ale comerciantului. Itemele de efect intră în rotație când arma echipată le poate folosi. ID-urile 91–97 sunt generale și pot fi folosite și de arme secundare compatibile.
 
 | ID | Item | Efect de bază propus |
 |---|---|---|
@@ -39,7 +39,7 @@ ID-urile 01–75 și 91–97 sunt disponibile în [catalogul comerciantului](ITE
 | 96 | Lucky Bullet | 10% șansă de proiectil suplimentar la focul inițial |
 | 97 | Cursed Ammo | +100% daune de proiectil, −30% cadență |
 
-76–90 aparțin Musketeers (etapa 27). Muniția 91–97 nu se cumulează în exemplare multiple. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
+Obiectele 76–90 sunt active pentru Musketeers din etapa 27. Rețetele M01–M10 urmează în etapa 28. Muniția 91–97 nu se cumulează în exemplare multiple. Burning Oil (92) este distinct de Fire Oil (52), obiectul existent pentru butoaie. ID-urile 85–90 au doar bonusul de bază în această versiune.
 
 ## Hand Cannon
 

@@ -357,7 +357,12 @@ public sealed partial class VoyageHud
                 : selling ? $"+{item.Price / 2} Gold" : market.Sold(i) ? "Sold"
                 : market.Reserved == i ? $"Held   •   {item.Price} Gold" : $"{item.Price} Gold";
             var icon = symbols[i];
-            if (hunting || item.Group == GearGroup.Ship)
+            if (!hunting && item.Group == GearGroup.Musketeers)
+            {
+                icon.texture = MusketeerArt.Soldier.texture;
+                icon.uvRect = new Rect(0, 0, 1, 1);
+            }
+            else if (hunting || item.Group == GearGroup.Ship)
             {
                 icon.texture = goods;
                 icon.uvRect = new Rect((hunting ? 5 : 3) / 6f, 0, 1f / 6, 1);

@@ -20,7 +20,7 @@ public class PlayerStatsTests
     {
         var fields = typeof(ShipStats).GetFields(System.Reflection.BindingFlags.Instance |
                                                 System.Reflection.BindingFlags.Public);
-        Assert.AreEqual(26, fields.Length);
+        Assert.AreEqual(37, fields.Length); // 26 ship fields plus 11 musketeer values.
         int value = 10;
         foreach (var field in fields) field.SetValue(stats, ++value);
         stats.BeginVoyage();

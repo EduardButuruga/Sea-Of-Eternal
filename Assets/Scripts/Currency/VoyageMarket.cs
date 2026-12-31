@@ -62,6 +62,7 @@ public sealed class VoyageMarket
             {
                 GearGroup.Broadside => weapons && weapons.isDoubleCannonUnlocked,
                 GearGroup.Barrel => weapons && weapons.isBarrelUnlocked,
+                GearGroup.Musketeers => weapons && weapons.MusketeersActive,
                 GearGroup.Harpoon => weapons && weapons.isHarpoonUnlocked,
                 _ => true // Every ship starts with the hand cannon.
             };
@@ -99,11 +100,16 @@ public sealed class VoyageMarket
         var item = stock[slot];
         if (!item.CanApply(stats) || !gold.TrySpend(item.Price)) return false;
         sold[slot] = true;
-        if (item.Unique) purchasedUnique.Add(item);
         if (slot == Reserved) Reserved = -1;
+        AddItem(item, stats);
+        return true;
+    }
+
+    internal void AddItem(MerchantItem item, PlayerStats stats)
+    {
+        if (item.Unique) purchasedUnique.Add(item);
         cargo.Add((item, item.Apply(stats)));
         Ammunition |= item.Modifier;
-        return true;
     }
 
     public bool TrySell(int index, PlayerStats stats, VoyageGold gold)

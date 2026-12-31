@@ -20,7 +20,7 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
     void Start()
     {
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
-        currentHealth = baseHealth;
+        currentHealth = fullHealth = baseHealth;
         Invoke(nameof(Overheat), 45f);
 
         healthBarParent = GameObject.FindWithTag("HBossBar");
@@ -53,6 +53,8 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
             hull.color = new Color(1f, 0.35f, 0.1f, hull.color.a);
     }
 
+    private float fullHealth;
+    float IFlatDamageTarget.HealthFraction => currentHealth / Mathf.Max(1f, fullHealth);
     bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
     public void TakeDamage(float amount, bool isCriticalHit)
@@ -82,7 +84,7 @@ public class HellBossHealth : MonoBehaviour, IFlatDamageTarget
 
     public void IncreaseHealth(int waveNumber)
     {
-        currentHealth = baseHealth * Mathf.Pow(1.2f, waveNumber);
+        currentHealth = fullHealth = baseHealth * Mathf.Pow(1.2f, waveNumber);
 
         if (healthBar != null)
         {

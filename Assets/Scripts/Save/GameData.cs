@@ -41,6 +41,8 @@ public class GameData
     public float returnSpeed;
     public float maxDistance;
 
+    public bool crewDisabled;
+
     // Unlocked Weapons
     public List<string> unlockedWeapons = new List<string>();
 
@@ -165,4 +167,3 @@ public class ArsenalHubUpgradesData
     public int bulletsPerSidePrice;
     public int attackVelocityPrice;
 }
-

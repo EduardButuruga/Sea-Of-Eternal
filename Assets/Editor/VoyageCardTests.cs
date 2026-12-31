@@ -62,6 +62,20 @@ public class VoyageCardTests
     }
 
     [Test]
+    public void MusketeersRequireOwnershipAndEquipmentWithoutTakingThePrimarySlot()
+    {
+        stats.BeginVoyage();
+        var cards = catalog.allCards.Where(c => c.category == CardCategory.Musketeers).ToList();
+        Assert.AreEqual(4, cards.Select(c => c.rarity).Distinct().Count());
+        Assert.False(CardDatabase.IsAvailable(cards[0], unlocks, equipped, stats));
+        unlocks.isMusketeersUnlocked = true;
+        Assert.True(cards.All(c => CardDatabase.IsAvailable(c, unlocks, equipped, stats)));
+        Assert.IsEmpty(EvolutionOffer.Available(new WeaponEvolution(), 5, unlocks, equipped));
+        unlocks.equipMusketeers = false;
+        Assert.False(cards.Any(c => CardDatabase.IsAvailable(c, unlocks, equipped, stats)));
+    }
+
+    [Test]
     public void HarpoonIsAvailableWhenUnlockedAndSupportsEveryPath()
     {
         unlocks.isDoubleCannonUnlocked = unlocks.isHandCannonUnlocked = unlocks.isBarrelUnlocked = true;
@@ -210,7 +224,7 @@ public class VoyageCardTests
     [Test]
     public void AllCatalogEffectsApplyOnlyAtSeaAndResetInPort()
     {
-        Assert.AreEqual(76, catalog.allCards.Count);
+        Assert.AreEqual(80, catalog.allCards.Count);
         var fields = typeof(ShipStats).GetFields();
         var initial = fields.Select(f => f.GetValue(stats)).ToArray();
         foreach (var card in catalog.allCards)

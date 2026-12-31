@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon }
+public enum GearGroup { Ship, HandCannon, Broadside, Barrel, Harpoon, Musketeers }
 
 [System.Flags]
 public enum Ammo : long
@@ -63,6 +63,13 @@ public sealed class MerchantItem
         string percent = (value > 0 ? "+" : "") + value + "% ";
         return stat switch
         {
+            ShipStat.MusketRange => percent + "firing range",
+            ShipStat.MusketReload => percent + "reload time",
+            ShipStat.MusketDetection => percent + "detection range",
+            ShipStat.MusketFinish => percent + "damage below 30% HP",
+            ShipStat.MusketBoss => percent + "boss damage",
+            ShipStat.MusketClose => percent + "damage within 5 units",
+            ShipStat.MusketCount => "+1 musketeer (max 10)",
             ShipStat.MaxHealth => percent + "max HP",
             ShipStat.DmgMultiplier => percent + "all damage",
             ShipStat.DamageTaken => percent + "damage taken",
@@ -72,10 +79,10 @@ public sealed class MerchantItem
             ShipStat.LifeRegen => $"+{value} HP/s",
             ShipStat.Luck => $"+{value} luck",
             ShipStat.Armor => $"+{value} armor",
-            ShipStat.HandCannonAttackSpeed or ShipStat.DoubleCannonAttackSpeed => percent + "fire rate",
+            ShipStat.HandCannonAttackSpeed or ShipStat.DoubleCannonAttackSpeed or ShipStat.MusketRate => percent + "fire rate",
             ShipStat.HandCannonCannonballSpeed or ShipStat.DoubleCannonCannonballSpeed => percent + "shot speed",
-            ShipStat.HandCannonCriticalStrikeChance or ShipStat.DoubleCannonCriticalStrikeChance => $"+{value}% crit chance",
-            ShipStat.HandCannonCriticalDamageMultiplier or ShipStat.DoubleCannonCriticalDamageMultiplier => $"+{value / 100f:0.##}x crit damage",
+            ShipStat.HandCannonCriticalStrikeChance or ShipStat.DoubleCannonCriticalStrikeChance or ShipStat.MusketCrit => $"+{value}% crit chance",
+            ShipStat.HandCannonCriticalDamageMultiplier or ShipStat.DoubleCannonCriticalDamageMultiplier or ShipStat.MusketMultiplier => $"+{value / 100f:0.##}x crit damage",
             ShipStat.DoubleCannonBulletsPerSide => $"+{value} shot per side",
             ShipStat.BarrelExplosionRadius => percent + "blast radius",
             ShipStat.BarrelCooldown => percent + "cooldown",
@@ -92,6 +99,14 @@ public sealed class MerchantItem
         float fraction = value / 100f;
         return stat switch
         {
+            ShipStat.MusketCount => Mathf.Min(value, 10 - p.musketCount),
+            ShipStat.MusketRange => p.musketRange * fraction,
+            ShipStat.MusketDetection => p.musketDetection * fraction,
+            ShipStat.MusketDamage => p.musketDamage * fraction,
+            ShipStat.MusketRate => Mathf.Clamp(p.musketRate * fraction, 1 - p.musketRate, 15 - p.musketRate),
+            ShipStat.MusketReload => Mathf.Max(.45f - p.musketReload, p.musketReload * fraction),
+            ShipStat.MusketCrit => Mathf.Min(1 - p.musketCrit, fraction),
+            ShipStat.MusketMultiplier or ShipStat.MusketBoss or ShipStat.MusketFinish or ShipStat.MusketClose => fraction,
             ShipStat.MaxHealth => Mathf.RoundToInt(p.maxHealth * fraction),
             ShipStat.DmgMultiplier => p.dmgMultiplier * fraction,
             ShipStat.DamageTaken => p.DamageTakenMultiplier * fraction,
@@ -217,7 +232,23 @@ public sealed class MerchantItem
         new(GearGroup.Harpoon, "Abyssal Line", 69, ShipStat.MaxDistance, 40, ShipStat.ReturnSpeed, 20, modifier: Ammo.AbyssalLine),
         new(GearGroup.Harpoon, "Whaler's Gear", 72, ShipStat.LaunchSpeed, 35, ShipStat.ReturnSpeed, 25, modifier: Ammo.WhalersGear),
         new(GearGroup.Harpoon, "Poseidon's Fork", 92, ShipStat.LaunchSpeed, 30, ShipStat.ReturnSpeed, 30, ShipStat.MaxDistance, 25, modifier: Ammo.PoseidonsFork),
-        // IDs 91–97. IDs 76–90 are reserved for Musketeers.
+        // Musketeers, IDs 76–90
+        new(GearGroup.Musketeers, "Long Rifle", 35, ShipStat.MusketRange, 15),
+        new(GearGroup.Musketeers, "Powder Pouch", 36, ShipStat.MusketReload, -10),
+        new(GearGroup.Musketeers, "Haunted Coin", 40, ShipStat.MusketCrit, 5),
+        new(GearGroup.Musketeers, "Spyglass", 32, ShipStat.MusketDetection, 20),
+        new(GearGroup.Musketeers, "Drill Manual", 42, ShipStat.MusketRate, 12),
+        new(GearGroup.Musketeers, "Silver Bullets", 46, ShipStat.MusketDamage, 15),
+        new(GearGroup.Musketeers, "Royal Seal", 48, ShipStat.MusketMultiplier, 25),
+        new(GearGroup.Musketeers, "War Drum", 54, ShipStat.MusketRate, 15),
+        new(GearGroup.Musketeers, "Ghost Lantern", 50, ShipStat.MusketFinish, 20),
+        new(GearGroup.Musketeers, "Bayonet", 45, ShipStat.MusketClose, 25),
+        new(GearGroup.Musketeers, "Lead Ball", 52, ShipStat.MusketDamage, 20, ShipStat.MusketRate, -5),
+        new(GearGroup.Musketeers, "Bandolier", 58, ShipStat.MusketReload, -15),
+        new(GearGroup.Musketeers, "Crow's Nest", 68, ShipStat.MusketRange, 10, ShipStat.MusketCrit, 5),
+        new(GearGroup.Musketeers, "Veteran's Badge", 72, ShipStat.MusketBoss, 20),
+        new(GearGroup.Musketeers, "Captain's Whistle", 125, ShipStat.MusketCount, 1),
+        // IDs 91–97
         new(Ammo.Gunpowder, "Gunpowder", 45, "+30% explosion radius"),
         new(Ammo.BurningOil, "Burning Oil", 50, "+25% fire damage"),
         new(Ammo.Splitter, "Splitter", 60, "+2 shards per fragmentation"),

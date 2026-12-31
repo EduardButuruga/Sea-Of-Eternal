@@ -31,6 +31,7 @@ public class maxHealth : MonoBehaviour, IFlatDamageTarget
 
 
 
+    float IFlatDamageTarget.HealthFraction => currentHealth / Mathf.Max(1f, Health);
     bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
     public void TakeDamage(float amount, bool isCriticalHit)

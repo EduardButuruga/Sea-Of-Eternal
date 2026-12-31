@@ -40,8 +40,32 @@ public abstract class ShipStats : MonoBehaviour
     public float returnSpeed = 5f;
     public float maxDistance = 10f;
 
+    // Voyage bonuses are rebuilt from these defaults, including for legacy saves.
+    [System.NonSerialized] public float musketDamage = 12f;
+    [System.NonSerialized] public float musketRange = 14f;
+    [System.NonSerialized] public float musketDetection = 16f;
+    [System.NonSerialized] public float musketReload = 1.8f;
+    [System.NonSerialized] public float musketRate = 4f;
+    [System.NonSerialized] public float musketCrit = 0.08f;
+    [System.NonSerialized] public float musketMultiplier = 2f;
+    [System.NonSerialized] public float musketFinish = 0f;
+    [System.NonSerialized] public float musketClose = 0f;
+    [System.NonSerialized] public float musketBoss = 0f;
+    [System.NonSerialized] public int musketCount = 3;
+
     internal void CopyFrom(ShipStats source)
     {
+        musketDamage = source.musketDamage;
+        musketRange = source.musketRange;
+        musketDetection = source.musketDetection;
+        musketReload = source.musketReload;
+        musketRate = source.musketRate;
+        musketCrit = source.musketCrit;
+        musketMultiplier = source.musketMultiplier;
+        musketFinish = source.musketFinish;
+        musketClose = source.musketClose;
+        musketBoss = source.musketBoss;
+        musketCount = source.musketCount;
         luck = source.luck;
         armor = source.armor;
         lifeRegen = source.lifeRegen;

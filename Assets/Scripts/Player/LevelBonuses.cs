@@ -36,6 +36,8 @@ public static class LevelBonuses
         stats.IncreaseHandCannonDamage(basis.HandCannonDamage * DamageRate(ShipStat.HandCannonDamage));
         stats.IncreaseDoubleCannonDamage(basis.damage * DamageRate(ShipStat.DoubleCannonDamage));
         stats.IncreaseBarrelDamage(basis.BarrelDamage * DamageRate(ShipStat.BarrelDamage));
+        stats.AddBonus(ShipStat.MusketDamage, basis.musketDamage * DamageRate(ShipStat.MusketDamage));
+        stats.AddBonus(ShipStat.MusketRate, basis.musketRate * RatePercent / 100f);
         const float rateBonus = RatePercent / 100f;
         stats.IncreaseHandCannonAttackSpeed(basis.HandCannonAttackSpeed * rateBonus);
         stats.IncreaseDoubleCannonAttackSpeed(basis.attackSpeed * rateBonus);

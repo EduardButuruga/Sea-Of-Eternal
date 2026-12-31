@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public enum CardRarity { Common, Rare, Epic, Legendary }
-public enum CardCategory { HandCannon, DoubleCannon, Barrel, OverallStats }
+public enum CardCategory { HandCannon, DoubleCannon, Barrel, OverallStats, Musketeers }
 
 [CreateAssetMenu(fileName = "NewCard", menuName = "Card")]
 public class Card : ScriptableObject
@@ -18,6 +18,7 @@ public class Card : ScriptableObject
     {
         CardCategory.HandCannon => "Hand cannon",
         CardCategory.DoubleCannon => "Side cannons",
+        CardCategory.Musketeers => "Musketeers",
         CardCategory.Barrel => "Barrels",
         _ => "Ship"
     };
@@ -43,10 +44,11 @@ public class Card : ScriptableObject
             float after = before + Amount;
             return Stat switch
             {
-                ShipStat.DoubleCannonCriticalStrikeChance or ShipStat.HandCannonCriticalStrikeChance
+                ShipStat.DoubleCannonCriticalStrikeChance or ShipStat.HandCannonCriticalStrikeChance or ShipStat.MusketCrit
                     => $"{label}  {before * 100:0.#}% to {Mathf.Min(1, after) * 100:0.#}%",
                 ShipStat.MaxHealth => $"{label}  {before} to {Mathf.Max(1, after)}",
                 ShipStat.MoveSpeed => $"{label}  {before:0.##} to {Mathf.Max(3, after):0.##}",
+                ShipStat.MusketReload => $"{label}  {before:0.##}s to {Mathf.Max(.45f, after):0.##}s",
                 ShipStat.BarrelCooldown => $"{label}  {before:0.##}s to {Mathf.Max(.5f, after):0.##}s",
                 _ => $"{label}  {before:0.##} to {after:0.##}"
             };
@@ -55,6 +57,10 @@ public class Card : ScriptableObject
 
     private Change Primary(PlayerStats p) => cardName switch
     {
+        "Rifle Drill" => new(ShipStat.MusketDamage, "Damage", p.musketDamage, effect),
+        "Quick Hands" => new(ShipStat.MusketReload, "Reload", p.musketReload, -effect),
+        "Sharpshooter" => new(ShipStat.MusketCrit, "Crit chance", p.musketCrit, effect),
+        "Reinforcements" => new(ShipStat.MusketCount, "Crew", p.musketCount, effect),
         "Stone Skin" or "Painful Tastes" => new(ShipStat.Armor, "Armor", p.armor, effect),
         "Barrel Mania" => new(ShipStat.BarrelCooldown, "Cooldown", p.barrelCooldown, -effect),
         "Barrel DMG" => new(ShipStat.BarrelDamage, "Damage", p.BarrelDamage, effect),
@@ -99,6 +105,9 @@ public class Card : ScriptableObject
         if (change.Amount == 0) return false;
         return change.Stat switch
         {
+            ShipStat.MusketCrit => stats.musketCrit < 1,
+            ShipStat.MusketReload => stats.musketReload > .45f,
+            ShipStat.MusketCount => stats.musketCount < 10,
             ShipStat.Luck => stats.luck < 1000,
             ShipStat.HandCannonCriticalDamageMultiplier => stats.HandCannonCriticalStrikeChance > 0,
             ShipStat.HandCannonCriticalStrikeChance => stats.HandCannonCriticalStrikeChance < 1,

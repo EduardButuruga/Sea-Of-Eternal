@@ -104,7 +104,7 @@ public class VoyageMarketTests
     public void CatalogHasFifteenItemsPerGroupPlusSevenAmmunitionTypes()
     {
         var items = MerchantItem.Catalog;
-        Assert.AreEqual(82, items.Select(i => i.Name).Distinct().Count());
+        Assert.AreEqual(97, items.Select(i => i.Name).Distinct().Count());
         Assert.AreEqual(7, items.Where(i => i.IsAmmo).Select(i => i.Modifier).Distinct().Count());
         foreach (GearGroup group in System.Enum.GetValues(typeof(GearGroup)))
             Assert.AreEqual(15, items.Count(i => i.Group == group && !i.IsAmmo));
@@ -119,6 +119,39 @@ public class VoyageMarketTests
             Assert.AreEqual(1f, stats.dmgMultiplier);
             stats.BeginVoyage();
         }
+    }
+
+    [Test]
+    public void FireMovesBetweenDistinctDeckPositionsInEveryView()
+    {
+        foreach (var facing in new[] {"Right","Left","UP","Down","Up Right","Down Right","Up Left","Down Left"})
+        for (int count = 3; count <= Musketeers.Limit; count++)
+        {
+            var points = Enumerable.Range(0, count).Select(i => Musketeers.DeckPoint(facing, i, count)).ToArray();
+            Assert.AreEqual(count, points.Distinct().Count());
+            Assert.True(points.All(p => Mathf.Abs(p.x) < 1.1f && p.y < 0 && p.y >= -.9f));
+            Assert.Greater(Vector2.Distance(points[0], points[1]), 1.2f);
+        }
+    }
+
+    [Test]
+    public void MusketGearRespectsLimitsAndResetsBetweenVoyages()
+    {
+        var items = MerchantItem.Catalog;
+        Assert.AreEqual("Long Rifle", items[75].Name);
+        Assert.AreEqual("Captain's Whistle", items[89].Name);
+        Assert.AreEqual("Gunpowder", items[90].Name);
+        for (int i = 0; i < 7; i++) items[89].Apply(stats);
+        Assert.False(items[89].CanApply(stats));
+        Assert.AreEqual(10, stats.musketCount);
+        items[83].Apply(stats);
+        items[84].Apply(stats);
+        items[88].Apply(stats);
+        Assert.AreEqual(12, Musketeers.Damage(stats, 6, .3f, false, false));
+        Assert.AreEqual(39.6f, Musketeers.Damage(stats, 5, .29f, true, true), .001f);
+        stats.RemoveBonuses(BonusSource.Equipment);
+        Assert.AreEqual(3, stats.musketCount);
+        Assert.AreEqual(12, Musketeers.Damage(stats, 5, .29f, true, false));
     }
 
     [Test]

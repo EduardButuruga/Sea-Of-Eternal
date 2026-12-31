@@ -19,7 +19,7 @@ public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
     void Start()
     {
         playerXp = GameObject.FindWithTag("Player").GetComponent<PlayerXp>();
-        currentHealth = baseHealth;
+        currentHealth = fullHealth = baseHealth;
 
         healthBarParent = GameObject.FindWithTag("OBossBar");
         if (healthBarParent != null)
@@ -38,6 +38,8 @@ public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
         }
     }
 
+    private float fullHealth;
+    float IFlatDamageTarget.HealthFraction => currentHealth / Mathf.Max(1f, fullHealth);
     bool IFlatDamageTarget.Alive => !isDead && currentHealth > 0;
 
     public void TakeDamage(float amount, bool isCriticalHit)
@@ -80,7 +82,7 @@ public class OrcaBossHealth : MonoBehaviour, IFlatDamageTarget
 
     public void IncreaseHealth(int waveNumber)
     {
-        currentHealth = baseHealth * Mathf.Pow(1.2f, waveNumber);
+        currentHealth = fullHealth = baseHealth * Mathf.Pow(1.2f, waveNumber);
 
         if (healthBar != null)
         {
