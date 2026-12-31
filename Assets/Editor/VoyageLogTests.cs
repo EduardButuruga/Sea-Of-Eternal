@@ -4,6 +4,48 @@ using UnityEngine;
 
 public class VoyageLogTests
 {
+    [Test]
+    public void DpsUsesOnlyTheLastFiveGameSecondsAndKeepsReportTotals()
+    {
+        var log = new WaveManager.VoyageTotals(new SoulWallet()).Log;
+        log.RecordDamage(WeaponKind.HandCannon, 50, 1);
+        log.RecordDamage(WeaponKind.Harpoon, 75, 4);
+        Assert.AreEqual(25, log.Dps(5));
+        Assert.AreEqual(25, log.Dps(5));
+        Assert.AreEqual(15, log.Dps(6));
+        Assert.AreEqual(0, log.Dps(9));
+        Assert.AreEqual(125, log.Damage.Sum());
+    }
+
+    [Test]
+    public void MapCountsPendingBossAndBountyButSkipsTreasures()
+    {
+        var unit = new GameObject("Enemy");
+        var treasure = new GameObject("Loot") { tag = "Treasure" };
+        try
+        {
+            var plan = new WaveManager.WaveConfig
+            {
+                bossPrefab = unit,
+                enemyConfigs = new()
+                {
+                    new() { enemyPrefab = treasure, count = 9 },
+                    new() { enemyPrefab = unit, count = 400, bounty = true }
+                }
+            };
+            Assert.AreEqual(401, WaveManager.CountPlannedEnemies(plan));
+            Assert.AreEqual(Vector2.zero, VoyageMap.Project(Vector2.zero));
+            var far = VoyageMap.Project(new Vector2(100, -100));
+            Assert.Less(far.magnitude, 130);
+            Assert.AreEqual(-far.y, far.x);
+        }
+        finally
+        {
+            Object.DestroyImmediate(unit);
+            Object.DestroyImmediate(treasure);
+        }
+    }
+
     private static bool Combat(WeaponEvolution state, Ammo flags, int index)
     {
         var h = new CannonBuild(state, flags);

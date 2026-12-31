@@ -177,6 +177,7 @@ public class WaveManager : MonoBehaviour
 
     private IEnumerator SpawnWaves()
     {
+        PendingEnemies = CountPlannedEnemies(waves[currentWave]);
         ShowWaveAnnouncement();
         yield return new WaitForSeconds(3f);
         HideWaveAnnouncement();
@@ -188,6 +189,7 @@ public class WaveManager : MonoBehaviour
             var chosen = Run.Market.Wave == number ? Run.Market.Contract : null;
             Run.Market.CloseOffers();
             var waveConfig = BountyScroll.Plan(waves[currentWave], number, chosen, ResolveBountyEnemy(chosen));
+            PendingEnemies = CountPlannedEnemies(waveConfig);
             var contract = waveConfig.contract;
             Horde = contract == null ? null : new HordePool(contract);
             foreach (var group in waveConfig.enemyConfigs)
@@ -201,6 +203,7 @@ public class WaveManager : MonoBehaviour
                         yield return new WaitForSeconds(.65f);
                     }
                     SpawnEnemy(group.enemyPrefab, group.bounty);
+                    if (!group.enemyPrefab.CompareTag("Treasure")) PendingEnemies--;
                     yield return delay;
                 }
             }
@@ -213,6 +216,7 @@ public class WaveManager : MonoBehaviour
                 if (!bossSpawned && remaining <= 3 && waveConfig.bossPrefab != null)
                 {
                     SpawnBoss(waveConfig.bossPrefab);
+                    PendingEnemies--;
                     bossSpawned = true;
                     isBossWave = true;
                 }
@@ -289,6 +293,20 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    public IReadOnlyList<GameObject> WaveObjects => activeEnemies;
+    public GameObject ActiveBoss { get; private set; }
+    public int PendingEnemies { get; private set; }
+
+    public static int CountPlannedEnemies(WaveConfig plan)
+    {
+        int count = plan.bossPrefab ? 1 : 0;
+        if (plan.enemyConfigs == null) return count;
+        foreach (var group in plan.enemyConfigs)
+            if (group?.enemyPrefab && !group.enemyPrefab.CompareTag("Treasure"))
+                count += Mathf.Max(0, group.count);
+        return count;
+    }
+
     public int CountActiveEnemies()
     {
         activeEnemies.RemoveAll(enemy => !enemy || !enemy.activeSelf);
@@ -323,6 +341,7 @@ public class WaveManager : MonoBehaviour
     {
         Vector2 spawnPosition = GetRandomSpawnPosition();
         GameObject boss = Instantiate(bossPrefab, spawnPosition, Quaternion.identity);
+        ActiveBoss = boss;
         activeEnemies.Add(boss);
     }
 
@@ -417,6 +436,8 @@ public class WaveManager : MonoBehaviour
         Run?.Supplies.EndWave();
         Run?.Souls.Finish(false);
         Run?.Gold.Close();
+        ActiveBoss = null;
+        PendingEnemies = 0;
         Run = null;
     }
 

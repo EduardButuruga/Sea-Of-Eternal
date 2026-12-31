@@ -10,6 +10,31 @@ public sealed class VoyageLog
     public readonly List<string> Cards = new();
     public readonly List<string> Hunts = new();
     public readonly float[] Damage = new float[5];
+    private const float Window = 5f;
+    private readonly Queue<(float time, float amount)> hits = new();
+    private double recentDamage;
+
+    public void RecordDamage(WeaponKind source, float amount, float time)
+    {
+        if (amount <= 0) return;
+        Damage[(int)source] += amount;
+        ExpireHits(time);
+        hits.Enqueue((time, amount));
+        recentDamage += amount;
+    }
+
+    public float Dps(float time)
+    {
+        ExpireHits(time);
+        return (float)(recentDamage / Window);
+    }
+
+    private void ExpireHits(float time)
+    {
+        while (hits.Count > 0 && hits.Peek().time <= time - Window)
+            recentDamage -= hits.Dequeue().amount;
+        if (hits.Count == 0) recentDamage = 0;
+    }
     public string Secret { get; private set; }
     public int Completed { get; private set; }
     public int Prizes { get; private set; }
@@ -100,6 +125,6 @@ public static class VoyageDamage
         float before = target.CurrentHealth;
         if (critical.HasValue) target.TakeDamage(amount, critical.Value);
         else target.TakeFlatDamage(amount);
-        if (log != null) log.Damage[(int)source] += Mathf.Max(0, before - Mathf.Max(0, target.CurrentHealth));
+        log?.RecordDamage(source, before - Mathf.Max(0, target.CurrentHealth), Time.time);
     }
 }

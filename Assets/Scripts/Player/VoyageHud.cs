@@ -263,8 +263,45 @@ public sealed partial class VoyageHud : MonoBehaviour
         noticeGroup.alpha = Mathf.Clamp01(.4f + age * 6) * Mathf.SmoothStep(1, 0, (age - 1.85f) / .55f);
     }
 
+    private VoyageMap chart;
+    private Text damageRate, enemiesLeft;
+    private float nextMapUpdate;
+
+    private void UpdateMap()
+    {
+        var waves = WaveManager.Instance;
+        bool show = waves && waves.Run != null && waves.CombatActive && !book && Time.timeScale > 0;
+        if (!show)
+        {
+            if (chart && chart.gameObject.activeSelf) chart.gameObject.SetActive(false);
+            return;
+        }
+        if (!chart)
+        {
+            var canvas = player.levelText.canvas.rootCanvas.transform;
+            chart = new GameObject("Minimap", typeof(RectTransform), typeof(VoyageMap)).GetComponent<VoyageMap>();
+            chart.raycastTarget = false;
+            var rect = chart.rectTransform;
+            rect.SetParent(canvas, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
+            Place(rect, -174, 166, 280, 280);
+            var panel = WoodButton(rect, "Combat stats", 0, 196, 306, 104);
+            panel.raycastTarget = false;
+            ShopLabel(panel.transform, "DPS", -53, 18, 148, 35, 29, Brass);
+            ShopLabel(panel.transform, "Enemies left", -53, -17, 148, 35, 28, Cream);
+            damageRate = ShopLabel(panel.transform, "0", 76, 18, 102, 35, 31, Brass);
+            enemiesLeft = ShopLabel(panel.transform, "0", 76, -17, 102, 35, 31, Cream);
+        }
+        if (chart.gameObject.activeSelf && Time.time < nextMapUpdate) return;
+        chart.gameObject.SetActive(true);
+        nextMapUpdate = Time.time + .1f;
+        enemiesLeft.text = chart.Refresh(waves, player.transform.position).ToString();
+        damageRate.text = waves.Run.Log.Dps(Time.time).ToString("N0");
+    }
+
     private void OnDisable()
     {
+        if (chart) chart.gameObject.SetActive(false);
         CloseLog();
         CloseComboMenu();
         CloseEvolution();
@@ -408,6 +445,7 @@ public sealed partial class VoyageHud : MonoBehaviour
             soulBalance.text = $"Souls {shownSouls}";
         }
         UpdateLog();
+        UpdateMap();
         UpdatePreparation();
         UpdateChestHint();
         UpdateSupplyTimers(WaveManager.Instance?.Run?.Supplies);
